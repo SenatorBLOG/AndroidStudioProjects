@@ -28,7 +28,7 @@
 ## Features
 
 - **7 breathing techniques** — 4-7-8, Box, Coherent, Wim Hof, Belly, Alternate Nostril, Morning — plus fully custom rhythms, driven by an animated breathing circle with haptic phase transitions and optional voice guidance
-- **Guest mode** — breathing sessions, music and FAQ work without an account; guest sessions stay on the device
+- **Guest mode** — breathing sessions, music and FAQ work without an account; guest sessions stay on the device until you sign in
 - **Session tracking** — history with mood & focus ratings, streak counter, weekly / annual progress charts
 - **Sleep analytics** — hypnogram, sleep-stage donut, sleep score trends, and locally computed insights from Health Connect data
 - **AI coach & emotional journal** — NLP-analyzed journal entries and personalized technique recommendations
