@@ -110,7 +110,7 @@ class ProfileViewModel @Inject constructor(
 ) : ViewModel() {
 
     companion object {
-        private const val API_BASE = "https://breathe-api-amut.onrender.com/api"
+        private const val API_BASE = "https://breatheonline.app/api"
         val HC_PERMISSIONS = setOf(
             HealthPermission.getReadPermission(HeartRateRecord::class),
             HealthPermission.getReadPermission(RestingHeartRateRecord::class),

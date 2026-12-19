@@ -28,7 +28,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object RetrofitClient {
 
-    private const val BASE_URL        = "https://breathe-api-amut.onrender.com/api/"
+    private const val BASE_URL        = "https://breatheonline.app/api/"
     private const val TIMEOUT_SECONDS = 30L
 
     // ── OkHttpClient ──────────────────────────────────────────────────────────

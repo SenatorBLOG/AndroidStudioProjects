@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/SenatorBLOG/AndroidStudioProjects/actions/workflows/breathe-android.yml"><img src="https://github.com/SenatorBLOG/AndroidStudioProjects/actions/workflows/breathe-android.yml/badge.svg?branch=main" alt="Android CI"/></a>
   <img src="https://img.shields.io/badge/Kotlin-2.x-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin"/>
   <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white" alt="Compose"/>
   <img src="https://img.shields.io/badge/Min%20SDK-26-3DDC84?logo=android&logoColor=white" alt="Min SDK 26"/>
@@ -85,7 +86,7 @@ worker/      WorkManager background sync (Hilt-injected workers)
    ./gradlew assembleDebug
    ```
 
-The app talks to a companion REST API (`https://breathe-api-amut.onrender.com`). The free-tier server sleeps when idle, so the first request after a long pause may take ~30 s.
+The app talks to a companion REST API at `https://breatheonline.app/api`, the same production backend (hosted on Fly.io) that serves the Breathe website.
 
 > **Windows note:** if Gradle fails with "Unable to establish loopback connection" on JDK 21, prefix builds with `JAVA_TOOL_OPTIONS="-Djdk.net.unixdomain.tmpdir=C:/Temp"` (JDK bug with 8.3 short paths in the socket directory).
 
