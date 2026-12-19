@@ -5,6 +5,7 @@ import com.breatheonline.breathe.data.api.ApiService
 import com.breatheonline.breathe.data.models.CreateSessionRequest
 import com.breatheonline.breathe.data.models.MeditationSession
 import com.breatheonline.breathe.data.repository.MeditationRepository
+import com.breatheonline.breathe.utils.TokenManager
 import com.breatheonline.breathe.worker.SyncWorker
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -17,6 +18,7 @@ import javax.inject.Inject
 class SessionSaveHandler @Inject constructor(
     private val apiService:      ApiService,
     private val meditationRepo:  MeditationRepository,
+    private val tokenManager:    TokenManager,
     @ApplicationContext private val context: Context,
 ) {
 
@@ -25,6 +27,8 @@ class SessionSaveHandler @Inject constructor(
      * 1. Attempts to POST to the API immediately.
      * 2. Persists to Room with [isSynced] = true/false based on the API result.
      * 3. If the API call failed, schedules [SyncWorker] to retry when network is available.
+     *
+     * Guests (no token) skip the API: the session is only stored in Room.
      */
     suspend fun save(
         exerciseType:  String,
@@ -35,7 +39,8 @@ class SessionSaveHandler @Inject constructor(
     ) {
         if (elapsedSeconds <= 0) return
 
-        val synced = runCatching {
+        val loggedIn = tokenManager.isLoggedIn()
+        val synced = loggedIn && runCatching {
             apiService.createSession(
                 CreateSessionRequest(
                     type             = exerciseType,
@@ -77,6 +82,6 @@ class SessionSaveHandler @Inject constructor(
             )
         )
 
-        if (!synced) SyncWorker.schedule(context)
+        if (loggedIn && !synced) SyncWorker.schedule(context)
     }
 }

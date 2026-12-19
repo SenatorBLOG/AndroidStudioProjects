@@ -10,11 +10,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
-import com.breatheonline.breathe.ui.screens.BreatheScreen
-import com.breatheonline.breathe.ui.screens.FaqScreen
 import com.breatheonline.breathe.ui.screens.GlobeScreen
-import com.breatheonline.breathe.ui.screens.MusicScreen
-import com.breatheonline.breathe.ui.screens.PrivacyPolicyScreen
 import com.breatheonline.breathe.ui.theme.AppColors
 import com.breatheonline.breathe.ui.theme.BreatheTheme
 import com.breatheonline.breathe.ui.theme.OceanThemeColors
@@ -26,8 +22,8 @@ import org.junit.runner.RunWith
 /**
  * Smoke walkthrough of the app without an account. No credentials are entered.
  *
- * Splash, login and register are reached through the real UI. The other screens sit
- * behind login, so they are hosted directly in [MainActivity] to check they render.
+ * Everything a guest can open is reached through the real UI. The community screen sits
+ * behind login, so it is hosted directly in [MainActivity] to check rendering and the API.
  * Screenshots go to /sdcard/breathe-shots.
  */
 @RunWith(AndroidJUnit4::class)
@@ -80,46 +76,48 @@ class WalkthroughTest {
         }
     }
 
-    @Test
-    fun breathingSessionRunsPausesAndResumes() {
-        host { nav, colors -> BreatheScreen(nav, colors, "4-7-8") }.use {
-            waitFor(text(R.string.breathe_start_button))
-            shot("04-breathe-ready")
-            tap(text(R.string.breathe_start_button))
-            waitFor(text(R.string.breathe_pause_button))
-            shot("05-breathe-inhale")
-            Thread.sleep(4_000)
-            shot("06-breathe-hold")
-            tap(text(R.string.breathe_pause_button))
-            waitFor(text(R.string.breathe_resume_button))
-            tap(text(R.string.breathe_resume_button))
-            waitFor(text(R.string.breathe_pause_button))
+    private fun fromLogin(label: Int, block: () -> Unit) =
+        ActivityScenario.launch(MainActivity::class.java).use {
+            tap(text(label))
+            block()
         }
+
+    @Test
+    fun guestCanFinishABreathingSessionAndReturnToLogin() = fromLogin(R.string.login_continue_guest) {
+        waitFor(text(R.string.breathe_start_button))
+        shot("04-guest-breathe-ready")
+        tap(text(R.string.breathe_start_button))
+        waitFor(text(R.string.breathe_pause_button))
+        shot("05-guest-breathe-running")
+        tap(text(R.string.breathe_pause_button))
+        tap(text(R.string.breathe_resume_button))
+        tap(text(R.string.breathe_end_button))
+        tap(text(R.string.feedback_skip))
+        // Give a wrongly sent request time to come back with 401 and bounce the guest to login
+        Thread.sleep(4_000)
+        waitFor(text(R.string.session_complete))
+        shot("06-guest-session-complete")
+        tap(text(R.string.btn_done))
+        waitFor(text(R.string.login_continue_guest))
     }
 
     @Test
-    fun faqOpens() {
-        host { nav, colors -> FaqScreen(colors, nav) }.use {
-            waitFor(text(R.string.faq_title))
-            shot("07-faq")
-        }
+    fun faqOpensFromLogin() = fromLogin(R.string.faq_title) {
+        waitFor(text(R.string.faq_subtitle))
+        shot("07-faq")
     }
 
     @Test
-    fun privacyPolicyOpens() {
-        host { nav, colors -> PrivacyPolicyScreen(colors, nav) }.use {
-            waitFor(text(R.string.privacy_title))
-            shot("08-privacy")
-        }
+    fun privacyPolicyOpensFromLogin() = fromLogin(R.string.login_link_privacy) {
+        waitFor(text(R.string.privacy_title))
+        shot("08-privacy")
     }
 
     @Test
-    fun musicOpens() {
-        host { _, colors -> MusicScreen(colors) }.use {
-            Thread.sleep(8_000)
-            assertTrue(device.hasObject(By.pkg(BuildConfig.APPLICATION_ID)))
-            shot("09-music")
-        }
+    fun musicOpensFromLogin() = fromLogin(R.string.login_link_music) {
+        waitFor(text(R.string.music_library_title))
+        Thread.sleep(8_000)
+        shot("09-music")
     }
 
     @Test

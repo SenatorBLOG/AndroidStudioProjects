@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import com.breatheonline.breathe.data.api.ApiService
 import com.breatheonline.breathe.data.models.CreateSessionRequest
 import com.breatheonline.breathe.data.models.MeditationSession
+import com.breatheonline.breathe.utils.TokenManager
 import com.breatheonline.breathe.utils.UserPrefsKeys
 import com.breatheonline.breathe.utils.userPrefs
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -23,6 +24,7 @@ import javax.inject.Inject
 class SessionRepository @Inject constructor(
     private val meditationRepo: MeditationRepository,
     private val apiService: ApiService,
+    private val tokenManager: TokenManager,
     @ApplicationContext private val context: Context,
 ) {
     /** All sessions from Room, ordered newest-first. Reacts to DB changes. */
@@ -34,6 +36,9 @@ class SessionRepository @Inject constructor(
      * On failure: leaves the record untouched — it will retry on the next call.
      */
     suspend fun sync() {
+        // Guests have no account to sync to; their sessions stay in Room until they sign in
+        if (!tokenManager.isLoggedIn()) return
+
         // Respect the user's data-collection preference — don't upload if opted out
         val prefs = context.userPrefs.data
             .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }

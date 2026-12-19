@@ -273,6 +273,20 @@ fun LoginScreen(
                     colors = colors
                 )
 
+                Spacer(Modifier.height(8.dp))
+
+                // Guest mode: LOGIN stays on the back stack, so Back returns here
+                TextButton(
+                    onClick = { navController.navigate(Route.breathe()) },
+                    enabled = !isLoading,
+                ) {
+                    Text(
+                        text  = stringResource(R.string.login_continue_guest),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.title,
+                    )
+                }
+
                 if (loginState is AuthUiState.Error) {
                     Spacer(Modifier.height(16.dp))
                     Text(
@@ -332,8 +346,7 @@ fun LoginScreen(
                 }
 
                 TextButton(
-                    onClick  = { navController.navigate(Route.REGISTER) },
-                    modifier = Modifier.padding(bottom = 24.dp),
+                    onClick = { navController.navigate(Route.REGISTER) },
                 ) {
                     Row {
                         Text(
@@ -346,6 +359,26 @@ fun LoginScreen(
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                             color = colors.primary,
                         )
+                    }
+                }
+
+                // ── Screens that need no account ──────────────────────────────
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    modifier              = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                ) {
+                    listOf(
+                        R.string.login_link_music to Route.MUSIC,
+                        R.string.faq_title        to Route.FAQ,
+                        R.string.login_link_privacy to Route.PRIVACY_POLICY,
+                    ).forEach { (labelRes, route) ->
+                        TextButton(onClick = { navController.navigate(route) }) {
+                            Text(
+                                text  = stringResource(labelRes),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors.subtitle,
+                            )
+                        }
                     }
                 }
             }

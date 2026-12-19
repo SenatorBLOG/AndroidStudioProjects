@@ -65,7 +65,7 @@ fun AuthTextField(
     OutlinedTextField(
         value          = value,
         onValueChange  = onValueChange,
-        label          = { Text(label) },
+        label          = { Text(label, style = MaterialTheme.typography.bodyMedium) },
         singleLine     = true,
         isError        = error != null,
         supportingText = error?.let { { Text(it) } },
@@ -96,7 +96,7 @@ fun PasswordTextField(
     OutlinedTextField(
         value               = value,
         onValueChange       = onValueChange,
-        label               = { Text(label) },
+        label               = { Text(label, style = MaterialTheme.typography.bodyMedium) },
         singleLine          = true,
         isError             = error != null,
         supportingText      = error?.let { { Text(it) } },

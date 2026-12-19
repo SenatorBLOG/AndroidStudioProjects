@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white" alt="Compose"/>
   <img src="https://img.shields.io/badge/Min%20SDK-26-3DDC84?logo=android&logoColor=white" alt="Min SDK 26"/>
   <img src="https://img.shields.io/badge/Target%20SDK-35-3DDC84?logo=android&logoColor=white" alt="Target SDK 35"/>
-  <img src="https://img.shields.io/badge/Unit%20Tests-89%20passing-success" alt="Tests"/>
+  <img src="https://img.shields.io/badge/Unit%20Tests-94%20passing-success" alt="Tests"/>
 </p>
 
 ---
@@ -28,6 +28,7 @@
 ## Features
 
 - **7 breathing techniques** — 4-7-8, Box, Coherent, Wim Hof, Belly, Alternate Nostril, Morning — plus fully custom rhythms, driven by an animated breathing circle with haptic phase transitions and optional voice guidance
+- **Guest mode** — breathing sessions, music and FAQ work without an account; guest sessions stay on the device
 - **Session tracking** — history with mood & focus ratings, streak counter, weekly / annual progress charts
 - **Sleep analytics** — hypnogram, sleep-stage donut, sleep score trends, and locally computed insights from Health Connect data
 - **AI coach & emotional journal** — NLP-analyzed journal entries and personalized technique recommendations
@@ -96,7 +97,7 @@ The app talks to a companion REST API at `https://breatheonline.app/api`, the sa
 ./gradlew testDebugUnitTest
 ```
 
-89 unit tests cover breathing-phase timing, breathing-preset integrity, streak/BMI/session calculations, sleep aggregation and insights, health-data merging, API model parsing, the sign-in error flow, music cache, and integration-repository logic.
+94 unit tests cover guest mode, breathing-phase timing, breathing-preset integrity, streak/BMI/session calculations, sleep aggregation and insights, health-data merging, API model parsing, the sign-in error flow, music cache, and integration-repository logic.
 
 An emulator walkthrough (`app/src/androidTest/walkthrough.sh`) opens the main screens on a real Android 14 image in CI and saves screenshots and logs.
 

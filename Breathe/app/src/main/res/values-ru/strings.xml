@@ -177,6 +177,9 @@
     <string name="login_continue_google">Войти через Google</string>
     <string name="login_no_account">Нет аккаунта?</string>
     <string name="login_register_link">Зарегистрироваться</string>
+    <string name="login_continue_guest">Продолжить без аккаунта</string>
+    <string name="login_link_music">Музыка</string>
+    <string name="login_link_privacy">Приватность</string>
     <string name="login_email_error">Введите корректный адрес электронной почты</string>
     <string name="login_password_error">Пароль должен содержать не менее 6 символов</string>
 

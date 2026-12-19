@@ -177,6 +177,9 @@
     <string name="login_continue_google">Continue with Google</string>
     <string name="login_no_account">Don\'t have an account?</string>
     <string name="login_register_link">Register</string>
+    <string name="login_continue_guest">Continue without an account</string>
+    <string name="login_link_music">Music</string>
+    <string name="login_link_privacy">Privacy</string>
     <string name="login_email_error">Enter a valid email address</string>
     <string name="login_password_error">Password must be at least 6 characters</string>
 

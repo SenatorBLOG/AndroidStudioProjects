@@ -10,6 +10,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -27,6 +28,13 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object RetrofitClient {
+
+    /**
+     * A 401 means the session expired only if the request carried a token.
+     * Guests and failed sign-ins also get 401 and must stay on their screen.
+     */
+    internal fun isSessionExpired(request: Request, code: Int): Boolean =
+        code == 401 && request.header("Authorization") != null
 
     private const val BASE_URL        = "https://breatheonline.app/api/"
     private const val TIMEOUT_SECONDS = 30L
@@ -46,10 +54,10 @@ object RetrofitClient {
                 } ?: chain.request()
                 chain.proceed(request)
             }
-            // 401 interceptor: clear token and signal logout on Unauthorized response
+            // 401 interceptor: clear token and signal logout when a signed-in request is rejected
             .addInterceptor { chain ->
                 val response = chain.proceed(chain.request())
-                if (response.code == 401) {
+                if (isSessionExpired(chain.request(), response.code)) {
                     tokenManager.clearToken()
                     AuthEventBus.emit(AuthEvent.Unauthorized)
                 }

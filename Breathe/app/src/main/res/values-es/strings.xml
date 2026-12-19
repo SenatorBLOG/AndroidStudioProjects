@@ -162,6 +162,9 @@
     <string name="login_continue_google">Continuar con Google</string>
     <string name="login_no_account">¿No tienes cuenta?</string>
     <string name="login_register_link">Registrarse</string>
+    <string name="login_continue_guest">Continuar sin cuenta</string>
+    <string name="login_link_music">Música</string>
+    <string name="login_link_privacy">Privacidad</string>
     <string name="login_email_error">Ingresa una dirección de correo válida</string>
     <string name="login_password_error">La contraseña debe tener al menos 6 caracteres</string>
 
