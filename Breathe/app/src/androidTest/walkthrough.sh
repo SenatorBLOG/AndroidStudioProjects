@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the on-device smoke tests and collects screenshots and logs in ./walkthrough.
+# Runs the on-device checks and collects screenshots and logs in ./walkthrough.
 # Needs a running emulator or device. Run from the Breathe/ folder.
 set -u
 mkdir -p walkthrough
@@ -11,4 +11,17 @@ adb logcat -d > walkthrough/logcat.txt
 adb logcat -b crash -d > walkthrough/crash.txt
 adb pull /sdcard/breathe-shots walkthrough/ || true
 cp -r app/build/outputs/androidTest-results walkthrough/results || true
-exit $status
+
+# Minified release build, signed with the debug key for this test only
+smoke=1
+if bash ./gradlew assembleRelease --no-configuration-cache; then
+  tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+  "$tools/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android \
+    --out walkthrough/release-smoke.apk app/build/outputs/apk/release/app-release-unsigned.apk \
+    && python3 app/src/androidTest/release_smoke.py walkthrough/release-smoke.apk walkthrough
+  smoke=$?
+fi
+adb logcat -b crash -d > walkthrough/release-crash.txt
+rm -f walkthrough/release-smoke.apk
+
+[ "$status" -eq 0 ] && [ "$smoke" -eq 0 ]
