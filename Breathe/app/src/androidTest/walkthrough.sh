@@ -12,11 +12,13 @@ adb logcat -b crash -d > walkthrough/crash.txt
 adb pull /sdcard/breathe-shots walkthrough/ || true
 cp -r app/build/outputs/androidTest-results walkthrough/results || true
 
-# Minified release build, signed with the debug key for this test only
+# Minified release build, signed with a throwaway key for this test only
 smoke=1
 if bash ./gradlew assembleRelease --no-configuration-cache; then
   tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-  "$tools/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android \
+  keytool -genkeypair -keystore /tmp/smoke.keystore -storepass android -keypass android -alias smoke \
+    -keyalg RSA -keysize 2048 -validity 2 -dname CN=smoke
+  "$tools/apksigner" sign --ks /tmp/smoke.keystore --ks-pass pass:android \
     --out walkthrough/release-smoke.apk app/build/outputs/apk/release/app-release-unsigned.apk \
     && python3 app/src/androidTest/release_smoke.py walkthrough/release-smoke.apk walkthrough
   smoke=$?
