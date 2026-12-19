@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white" alt="Compose"/>
   <img src="https://img.shields.io/badge/Min%20SDK-26-3DDC84?logo=android&logoColor=white" alt="Min SDK 26"/>
   <img src="https://img.shields.io/badge/Target%20SDK-35-3DDC84?logo=android&logoColor=white" alt="Target SDK 35"/>
-  <img src="https://img.shields.io/badge/Unit%20Tests-56%20passing-success" alt="Tests"/>
+  <img src="https://img.shields.io/badge/Unit%20Tests-89%20passing-success" alt="Tests"/>
 </p>
 
 ---
@@ -96,7 +96,9 @@ The app talks to a companion REST API at `https://breatheonline.app/api`, the sa
 ./gradlew testDebugUnitTest
 ```
 
-56 unit tests cover breathing-preset integrity, streak/BMI/session calculations, sleep aggregation, music cache, and integration-repository logic.
+89 unit tests cover breathing-phase timing, breathing-preset integrity, streak/BMI/session calculations, sleep aggregation and insights, health-data merging, API model parsing, the sign-in error flow, music cache, and integration-repository logic.
+
+An emulator walkthrough (`app/src/androidTest/walkthrough.sh`) opens the main screens on a real Android 14 image in CI and saves screenshots and logs.
 
 ## Release
 
