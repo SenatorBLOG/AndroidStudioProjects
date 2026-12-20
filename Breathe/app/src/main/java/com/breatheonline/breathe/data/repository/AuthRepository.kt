@@ -6,6 +6,8 @@ import com.breatheonline.breathe.data.models.AuthResponse
 import com.breatheonline.breathe.data.models.LoginRequest
 import com.breatheonline.breathe.data.models.RegisterRequest
 import com.breatheonline.breathe.utils.TokenManager
+import com.google.gson.JsonParser
+import retrofit2.Response
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -16,50 +18,59 @@ class AuthRepository @Inject constructor(
 ) {
 
     suspend fun login(email: String, password: String): Result<AuthResponse> = runCatching {
-        val response = apiService.login(LoginRequest(email.trim(), password))
-        if (response.isSuccessful) {
-            val body = requireNotNull(response.body()) { "Empty response body" }
-            tokenManager.saveToken(body.token)
-            body
-        } else {
-            error(httpError(response.code(), response.errorBody()?.string()))
-        }
+        // The server answers 400 for a wrong password as well as for a malformed request
+        apiService.login(LoginRequest(email.trim(), password))
+            .saveTokenOrThrow(badRequest = { WRONG_CREDENTIALS }, noToken = "Sign-in failed. Please try again.")
     }
 
     suspend fun register(name: String, email: String, password: String): Result<AuthResponse> = runCatching {
-        val response = apiService.register(RegisterRequest(name.trim(), email.trim(), password))
-        if (response.isSuccessful) {
-            val body = requireNotNull(response.body()) { "Empty response body" }
-            tokenManager.saveToken(body.token)
-            body
-        } else {
-            error(httpError(response.code(), response.errorBody()?.string()))
-        }
+        // For an existing email the server answers 200 without a token
+        apiService.register(RegisterRequest(name.trim(), email.trim(), password))
+            .saveTokenOrThrow(
+                badRequest = { serverMessage(it) ?: "Please check your details and try again." },
+                noToken    = "This email may already have an account. Try signing in instead.",
+            )
     }
 
     suspend fun loginWithGoogle(idToken: String): Result<AuthResponse> = runCatching {
-        // Теперь передаем idToken в поле accessToken, как того требует бэкенд
-        val response = apiService.loginWithGoogle(GoogleLoginRequest(accessToken = idToken))
-        if (response.isSuccessful) {
-            val body = requireNotNull(response.body()) { "Empty response body" }
-            tokenManager.saveToken(body.token)
-            body
-        } else {
-            error(httpError(response.code(), response.errorBody()?.string()))
-        }
+        val failed = "Google sign-in failed. Please try again."
+        apiService.loginWithGoogle(GoogleLoginRequest(accessToken = idToken))
+            .saveTokenOrThrow(badRequest = { failed }, unauthorized = failed, noToken = failed)
     }
-
-    fun logout() = tokenManager.clearToken()
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    private fun httpError(code: Int, rawBody: String?): String = when (code) {
-        400  -> "Invalid request. Check your inputs."
-        401  -> "Email or password is incorrect."
-        409  -> "An account with this email already exists."
-        422  -> "Please check your inputs and try again."
-        429  -> "Too many attempts. Please wait a moment."
-        in 500..599 -> "Server error ($code). Please try again later."
-        else -> rawBody?.take(120) ?: "Something went wrong ($code)."
+    private fun Response<AuthResponse>.saveTokenOrThrow(
+        badRequest: (rawBody: String?) -> String,
+        noToken: String,
+        unauthorized: String = WRONG_CREDENTIALS,
+    ): AuthResponse {
+        if (isSuccessful) {
+            val body  = body()
+            val token = body?.token ?: error(noToken)
+            tokenManager.saveToken(token)
+            return body
+        }
+        val rawBody = errorBody()?.string()
+        error(
+            when (code()) {
+                400         -> badRequest(rawBody)
+                401         -> unauthorized
+                409         -> "An account with this email already exists."
+                422         -> "Please check your inputs and try again."
+                429         -> "Too many attempts. Please wait a moment."
+                in 500..599 -> "Server error (${code()}). Please try again later."
+                else        -> rawBody?.take(120) ?: "Something went wrong (${code()})."
+            }
+        )
+    }
+
+    /** Reads {"error": "..."} from an error response. */
+    private fun serverMessage(rawBody: String?): String? = runCatching {
+        JsonParser.parseString(rawBody).asJsonObject["error"].asString
+    }.getOrNull()
+
+    private companion object {
+        const val WRONG_CREDENTIALS = "Email or password is incorrect."
     }
 }

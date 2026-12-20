@@ -18,7 +18,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.breatheonline.breathe.data.api.ApiService
 import com.breatheonline.breathe.data.models.*
-import com.breatheonline.breathe.data.repository.AuthRepository
+import com.breatheonline.breathe.BuildConfig
+import com.breatheonline.breathe.data.repository.AccountRepository
+import com.breatheonline.breathe.utils.unescapeHtml
+import java.io.File
 import com.breatheonline.breathe.data.repository.MeditationRepository
 import com.breatheonline.breathe.utils.NotificationScheduler
 import com.breatheonline.breathe.utils.SessionCalculations
@@ -97,12 +100,16 @@ data class ProfileState(
     val isLoading:                    Boolean = false,
     val error:                        String? = null,
     val notificationPermissionNeeded: Boolean = false,
+    val accountBusy:                  Boolean = false,
+    val accountError:                 Boolean = false,
+    val accountDeleted:               Boolean = false,
+    val exportFile:                   File?   = null,
 )
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val apiService: ApiService,
-    private val authRepository: AuthRepository,
+    private val accountRepository: AccountRepository,
     private val meditationRepo: MeditationRepository,
     private val scheduler: NotificationScheduler,
     private val tokenManager: TokenManager,
@@ -110,7 +117,6 @@ class ProfileViewModel @Inject constructor(
 ) : ViewModel() {
 
     companion object {
-        private const val API_BASE = "https://breatheonline.app/api"
         val HC_PERMISSIONS = setOf(
             HealthPermission.getReadPermission(HeartRateRecord::class),
             HealthPermission.getReadPermission(RestingHeartRateRecord::class),
@@ -139,9 +145,6 @@ class ProfileViewModel @Inject constructor(
     private fun observeLocalSessions() {
         viewModelScope.launch {
             meditationRepo.getAllSessions().collect { local ->
-                // Don't overwrite a successful API response
-                if (_state.value.sessions.isNotEmpty()) return@collect
-                if (local.isEmpty()) return@collect
                 val zone  = ZoneId.systemDefault()
                 val today = LocalDate.now(zone)
                 val mapped = local.sortedByDescending { it.date }.map { s ->
@@ -150,7 +153,7 @@ class ProfileViewModel @Inject constructor(
                         type = s.type,
                         duration = s.duration,
                         completedAt = Instant.ofEpochMilli(s.date).toString(),
-                        sessionLength = (s.duration / 60).toDouble(),
+                        sessionLength = s.duration / 60.0,
                     )
                 }
                 val dates = local.map { s ->
@@ -160,7 +163,7 @@ class ProfileViewModel @Inject constructor(
                     it.copy(
                         sessions      = mapped,
                         totalSessions = mapped.size,
-                        totalMinutes  = mapped.sumOf { (it.sessionLength?.toInt() ?: 0) },
+                        totalMinutes  = local.sumOf { s -> s.duration } / 60,
                         currentStreak = SessionCalculations.computeCurrentStreak(dates, today),
                         longestStreak = SessionCalculations.computeLongestStreak(dates),
                     )
@@ -193,7 +196,7 @@ class ProfileViewModel @Inject constructor(
                     resp.body()?.let { user ->
                         _state.update {
                             it.copy(
-                                userName  = user.nickname ?: user.name ?: "User",
+                                userName  = (user.nickname ?: user.name)?.unescapeHtml() ?: "User",
                                 userEmail = user.email,
                                 avatar    = user.avatar,
                                 gender    = user.bodyProfile?.gender,
@@ -285,7 +288,7 @@ class ProfileViewModel @Inject constructor(
     fun connectIntegration(provider: String, context: Context) {
         val token = tokenManager.getToken() ?: return
         // provider values: "fitbit" or "google-fit"
-        val url = "$API_BASE/integrations/$provider/connect?token=$token"
+        val url = "${BuildConfig.API_BASE_URL}integrations/$provider/connect?token=$token"
         _state.update { it.copy(isConnecting = true) }
         CustomTabsIntent.Builder()
             .setShowTitle(false)
@@ -545,5 +548,27 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    fun logout() = authRepository.logout()
+    fun logout() { viewModelScope.launch { accountRepository.signOut() } }
+
+    fun deleteAccount() = accountAction {
+        accountRepository.deleteAccount()
+        _state.update { it.copy(accountDeleted = true) }
+    }
+
+    fun exportData() = accountAction {
+        val file = accountRepository.exportData()
+        _state.update { it.copy(exportFile = file) }
+    }
+
+    fun consumeExport()       = _state.update { it.copy(exportFile = null) }
+    fun consumeAccountError() = _state.update { it.copy(accountError = false) }
+
+    private fun accountAction(block: suspend () -> Unit) {
+        if (_state.value.accountBusy) return
+        viewModelScope.launch {
+            _state.update { it.copy(accountBusy = true, accountError = false) }
+            runCatching { block() }.onFailure { _state.update { it.copy(accountError = true) } }
+            _state.update { it.copy(accountBusy = false) }
+        }
+    }
 }

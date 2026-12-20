@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.breatheonline.breathe.data.models.MeditationSession
 import kotlinx.coroutines.flow.Flow
 
@@ -13,6 +14,9 @@ data class DayTotal(val date: String, val totalDuration: Int)
 interface MeditationDao {
     @Query("SELECT * FROM meditation_sessions ORDER BY date DESC")
     fun getAllSessions(): Flow<List<MeditationSession>>
+
+    @Query("SELECT * FROM meditation_sessions ORDER BY date DESC")
+    suspend fun getSessionsOnce(): List<MeditationSession>
 
     @Query("""
         SELECT date(date/1000, 'unixepoch', 'localtime') as date, SUM(duration) as totalDuration 
@@ -24,12 +28,31 @@ interface MeditationDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSession(session: MeditationSession): Long
 
-    @Query("UPDATE meditation_sessions SET isSynced = 1 WHERE id = :id")
-    suspend fun markAsSynced(id: Long): Unit
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(sessions: List<MeditationSession>)
 
-    @Query("UPDATE meditation_sessions SET remoteId = :remoteId WHERE id = :id")
-    suspend fun updateRemoteId(id: Long, remoteId: String): Unit
+    @Query("UPDATE meditation_sessions SET isSynced = 1, remoteId = :remoteId WHERE id = :id")
+    suspend fun linkToServer(id: Int, remoteId: String)
 
-    @Query("SELECT * FROM meditation_sessions WHERE isSynced = 0")
-    suspend fun getUnsyncedSessions(): List<MeditationSession>
+    @Query("DELETE FROM meditation_sessions WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<Int>)
+
+    @Query("DELETE FROM meditation_sessions WHERE isSynced = 1")
+    suspend fun deleteSynced()
+
+    @Query("DELETE FROM meditation_sessions")
+    suspend fun deleteAll()
+
+    /** One transaction, so screens never see a half-applied sync. */
+    @Transaction
+    suspend fun applyServerState(
+        link: Map<Int, String>,
+        insert: List<MeditationSession>,
+        delete: List<Int>,
+    ) {
+        link.forEach { (id, remoteId) -> linkToServer(id, remoteId) }
+        if (insert.isNotEmpty()) insertAll(insert)
+        // SQLite limits the number of bound arguments per statement
+        delete.chunked(500).forEach { deleteByIds(it) }
+    }
 }

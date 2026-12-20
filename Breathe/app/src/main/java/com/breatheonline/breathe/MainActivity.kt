@@ -31,11 +31,19 @@ import kotlinx.coroutines.launch
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
+private val HEALTH_RATIONALE_ACTIONS = setOf(
+    "android.intent.action.VIEW_PERMISSION_USAGE",          // Android 14+
+    "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE",    // Android 13 and older
+)
+
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Health Connect opens the app to show how health data is used
+        val startDestination =
+            if (intent?.action in HEALTH_RATIONALE_ACTIONS) Route.PRIVACY_POLICY else Route.SPLASH
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
             val context       = LocalContext.current
@@ -66,6 +74,7 @@ class MainActivity : AppCompatActivity() {
                 AppNavGraph(
                     navController = navController,
                     colors        = colors,
+                    startDestination = startDestination,
                     onThemeChange = { newTheme ->
                         lifecycleScope.launch(Dispatchers.IO) {
                             context.dataStore.edit { it[themeKey] = newTheme }

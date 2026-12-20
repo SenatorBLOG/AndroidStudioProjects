@@ -13,6 +13,7 @@ import com.breatheonline.breathe.data.models.SleepDayDto
 import com.breatheonline.breathe.data.models.SleepInsightFeedback
 import com.breatheonline.breathe.data.repository.IntegrationRepository
 import com.breatheonline.breathe.data.repository.MeditationRepository
+import com.breatheonline.breathe.data.repository.SessionRepository
 import com.breatheonline.breathe.data.repository.SleepInsightFeedbackRepository
 import com.breatheonline.breathe.utils.mergeHeartRateDays
 import com.breatheonline.breathe.utils.mergeSleepDays
@@ -171,6 +172,7 @@ data class StatsState(
 class StatsViewModel @Inject constructor(
     private val repository: MeditationRepository,
     private val apiService: ApiService,
+    private val sessionRepository: SessionRepository,
     private val sleepInsightFeedbackRepository: SleepInsightFeedbackRepository,
     private val integrationRepository: IntegrationRepository,
     @ApplicationContext private val context: Context,
@@ -186,7 +188,6 @@ class StatsViewModel @Inject constructor(
 
     // Caches to skip recomputation when input data hasn't changed
     private var lastLocalList: List<MeditationSession>? = null
-    private var lastRemoteList: List<RemoteSession>? = null
 
     // Sleep aggregation caches
     private var allSleepCache: List<com.breatheonline.breathe.data.models.SleepDayDto> = emptyList()
@@ -207,23 +208,15 @@ class StatsViewModel @Inject constructor(
                 _sessions.value = list
                 if (list == lastLocalList) return@collect
                 lastLocalList = list
-                updateFromLocal(list)
+                // Room mirrors the server after a sync, so one source feeds every chart
+                if (list.isEmpty()) updateFromLocal(list) else updateFromSessions(list.map { it.toRemote() })
             }
         }
     }
 
     private suspend fun fetchRemote() {
-        runCatching { apiService.getSessions() }
-            .onSuccess { resp ->
-                if (resp.isSuccessful) {
-                    val body = resp.body() ?: emptyList()
-                    if (body != lastRemoteList) {
-                        lastRemoteList = body
-                        updateFromRemote(body)
-                    }
-                } else _state.update { it.copy(isLoading = false) }
-            }
-            .onFailure { _state.update { it.copy(isLoading = false) } }
+        runCatching { sessionRepository.sync() }
+        _state.update { it.copy(isLoading = false) }
     }
 
     fun refresh() = viewModelScope.launch { fetchRemote() }
@@ -411,14 +404,6 @@ class StatsViewModel @Inject constructor(
         }
     }
 
-    fun saveSession(duration: Long, date: Long, type: String = "deep") {
-        viewModelScope.launch {
-            repository.insertSession(
-                MeditationSession(duration = duration.toInt(), date = date, type = type)
-            )
-        }
-    }
-
     // ── Stats from local Room ──────────────────────────────────────────────────
 
     private suspend fun updateFromLocal(list: List<MeditationSession>) = withContext(Dispatchers.Default) {
@@ -468,9 +453,27 @@ class StatsViewModel @Inject constructor(
         }
     }
 
-    // ── Stats from API ─────────────────────────────────────────────────────────
+    private fun MeditationSession.toRemote() = RemoteSession(
+        id             = id.toString(),
+        type           = type,
+        duration       = duration,
+        completedAt    = Instant.ofEpochMilli(date).toString(),
+        sessionLength  = duration / 60.0,
+        cycles         = cycles,
+        moodBefore     = moodBefore,
+        moodAfter      = moodAfter,
+        focusLevel     = focusLevel,
+        stressLevel    = stressLevel,
+        breathingDepth = breathingDepth,
+        calmnessScore  = calmnessScore,
+        distractionCount = distractionCount,
+        timeOfDay      = timeOfDay,
+        notes          = notes,
+    )
 
-    private suspend fun updateFromRemote(rawList: List<RemoteSession>) = withContext(Dispatchers.Default) {
+    // ── Stats from sessions ─────────────────────────────────────────────────────────
+
+    private suspend fun updateFromSessions(rawList: List<RemoteSession>) = withContext(Dispatchers.Default) {
         if (rawList.isEmpty()) { _state.update { it.copy(isLoading = false) }; return@withContext }
 
         val today = LocalDate.now(ZoneId.systemDefault())
@@ -488,7 +491,8 @@ class StatsViewModel @Inject constructor(
 
         val startWeek   = today.with(DayOfWeek.MONDAY)
         val dates       = list.map { it.d() }.toSet()
-        val totalMin    = list.sumOf { s -> (s.sessionLength?.roundToInt() ?: (s.duration / 60)) }
+        // Round the total, not each session: the website does the same
+        val totalMin    = (list.sumOf { s -> s.durationSeconds } / 60.0).roundToInt()
         val totalCyc    = list.sumOf { s -> s.cycles ?: 0 }
         val calmList    = list.mapNotNull { it.calmnessScore }
         val focusList   = list.mapNotNull { it.focusLevel }
@@ -519,8 +523,7 @@ class StatsViewModel @Inject constructor(
                 bestStreakDays         = SessionCalculations.computeLongestStreak(dates),
                 currentStreak          = SessionCalculations.computeCurrentStreak(dates, today),
                 sessionsThisWeek       = list.count { s -> s.d() >= startWeek },
-                todayMinutes           = list.filter { s -> s.d() == today }
-                    .sumOf { s -> (s.sessionLength?.roundToInt() ?: (s.duration / 60)) },
+                todayMinutes           = list.filter { s -> s.d() == today }.sumOf { s -> s.durationSeconds } / 60,
                 avgCalmness            = if (calmList.isEmpty()) 0f else calmList.average().toFloat(),
                 avgFocus               = if (focusList.isEmpty()) 0f else focusList.average().toFloat(),
                 weeklyData             = buildWeeklyRemote(list, today, datesById),

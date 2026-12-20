@@ -407,7 +407,7 @@
 
     <!-- Achievements screen -->
     <string name="achievements_title_text">Achievements</string>
-    <string name="achievements_subtitle_text">Shared progress across app, web and connected health data.</string>
+    <string name="achievements_subtitle_text">Based on your sessions and connected health data.</string>
     <string name="achievements_no_achievements">No achievements yet</string>
     <string name="achievements_levels">Levels</string>
     <string name="achievements_one_system">One achievement system for mobile, web and health sync.</string>
@@ -422,7 +422,6 @@
     <string name="achievements_unlocked_on">Unlocked %1$s</string>
 
     <!-- Fallback achievements -->
-    <string name="achievements_api_unavailable">Achievements API unavailable (%1$d)</string>
     <string name="achievement_unit_sessions">sessions</string>
     <string name="achievement_unit_minutes">minutes</string>
     <string name="achievement_unit_sources">sources</string>
@@ -430,7 +429,7 @@
     <string name="achievement_unit_hours">hours</string>
 
     <string name="achievement_first_breath_title">First Breath</string>
-    <string name="achievement_first_breath_desc">Finish meditation sessions from the app or website. Progress is shared across both.</string>
+    <string name="achievement_first_breath_desc">Finish breathing sessions in the app or on the website.</string>
     <string name="achievement_first_breath_level_1_title">Starter</string>
     <string name="achievement_first_breath_level_1_desc">Complete your first session.</string>
     <string name="achievement_first_breath_level_2_title">Settled</string>
@@ -755,4 +754,34 @@
         <item quantity="one">%d active month</item>
         <item quantity="other">%d active months</item>
     </plurals>
+
+    <!-- Account, comments, support -->
+    <string name="account_section_title">Account</string>
+    <string name="account_export">Export my data</string>
+    <string name="account_delete">Delete account</string>
+    <string name="account_delete_title">Delete your account?</string>
+    <string name="account_delete_body">Your account, sessions, health data, posts and comments will be deleted permanently. This cannot be undone.</string>
+    <string name="account_delete_type">Type %1$s to confirm</string>
+    <string name="account_delete_word">DELETE</string>
+    <string name="account_delete_confirm">Delete</string>
+    <string name="account_action_failed">That did not work. Check your connection and try again.</string>
+    <string name="register_password_error">Password must be at least 8 characters</string>
+    <string name="history_delete">Delete</string>
+    <string name="history_delete_title">Delete this session?</string>
+    <string name="history_delete_body">It will be removed from the app and the website.</string>
+    <string name="history_delete_failed">Could not delete the session. Check your connection and try again.</string>
+    <string name="session_unlocked">🏆 Unlocked: %1$s</string>
+    <string name="support_title">Contact support</string>
+    <string name="support_message">Your message (at least 10 characters)</string>
+    <string name="support_send">Send</string>
+    <string name="support_sent">Thank you! Your message was sent.</string>
+    <string name="support_failed">Could not send. Please try again later.</string>
+    <string name="comments_title">Comments</string>
+    <string name="comments_empty">No comments yet</string>
+    <string name="comments_hint">Write a comment</string>
+    <string name="comments_delete">Delete comment</string>
+    <string name="post_menu">Post options</string>
+    <string name="post_report">Report</string>
+    <string name="post_block">Block user</string>
+    <string name="post_delete">Delete post</string>
 </resources>

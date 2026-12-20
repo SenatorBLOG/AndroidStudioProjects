@@ -29,7 +29,3 @@ data class AchievementDto(
     @SerializedName("lastProgressAt") val lastProgressAt: String? = null,
     @SerializedName("completedAt") val completedAt: String? = null,
 )
-
-data class AchievementHighlightsResponse(
-    @SerializedName("items") val items: List<AchievementDto> = emptyList(),
-)

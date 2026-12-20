@@ -1,12 +1,7 @@
 package com.breatheonline.breathe
 
-import android.content.Context
-import android.content.ContextWrapper
-import android.content.SharedPreferences
 import com.breatheonline.breathe.data.api.ApiService
 import com.breatheonline.breathe.data.api.RetrofitClient
-import com.breatheonline.breathe.data.local.dao.MeditationDao
-import com.breatheonline.breathe.data.models.MeditationSession
 import com.breatheonline.breathe.data.models.RemoteSession
 import com.breatheonline.breathe.data.repository.MeditationRepository
 import com.breatheonline.breathe.data.repository.SessionRepository
@@ -17,74 +12,76 @@ import kotlinx.coroutines.test.runTest
 import okhttp3.Request
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import retrofit2.Response
-import java.lang.reflect.Proxy
+import java.time.Instant
 
 /** Guests use the app without a token: nothing may reach the API or force a login. */
 class GuestModeTest {
 
-    private var token: String? = null
     private val apiCalls = mutableListOf<String>()
-    private val saved = mutableListOf<MeditationSession>()
-
-    private inline fun <reified T> fake(crossinline handler: (String, Array<Any?>) -> Any?): T =
-        Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, method, args ->
-            handler(method.name, args ?: emptyArray())
-        } as T
-
-    // The Android Keystore does not exist on the JVM, so TokenManager uses its plain-prefs fallback
-    private val context = object : ContextWrapper(null) {
-        override fun getApplicationContext(): Context = this
-        override fun getSharedPreferences(name: String?, mode: Int): SharedPreferences =
-            fake { method, _ -> if (method == "getString") token else error("Unexpected prefs call: $method") }
-    }
-
     private val api = fake<ApiService> { method, _ ->
         apiCalls += method
-        Response.success(RemoteSession(id = "remote", type = "box", duration = 60))
+        when (method) {
+            "getSessions" -> Response.success(emptyList<RemoteSession>())
+            else -> Response.success(RemoteSession(id = "remote", type = "box", duration = 60))
+        }
     }
 
-    private val meditationRepo = MeditationRepository(
-        fake<MeditationDao> { method, args ->
-            check(method == "insertSession") { "Unexpected DAO call: $method" }
-            saved += args[0] as MeditationSession
-            1L
-        },
-    )
-
+    private val dao = FakeMeditationDao()
+    private val context = FakeContext()
     private val tokenManager = TokenManager(context)
-    private val handler = SessionSaveHandler(api, meditationRepo, tokenManager, context)
+    private val repository = SessionRepository(MeditationRepository(dao), api, tokenManager, context)
+    private val handler = SessionSaveHandler(repository, tokenManager, context)
 
-    private suspend fun save(seconds: Int) =
-        handler.save("box", seconds, cycles = 2, completedAt = "2026-01-10T08:00:00Z", feedback = SessionFeedback())
+    private suspend fun save(seconds: Int, feedback: SessionFeedback? = SessionFeedback()) =
+        handler.save("box", seconds, cycles = 2, completedAt = Instant.parse("2026-01-10T08:00:00Z"), feedback = feedback)
 
     @Test
     fun `guest session is stored locally without calling the api`() = runTest {
         save(seconds = 90)
         assertEquals(emptyList<String>(), apiCalls)
-        assertEquals(90, saved.single().duration)
-        assertFalse(saved.single().isSynced)
+        assertEquals(90, dao.rows.value.single().duration)
+        assertFalse(dao.rows.value.single().isSynced)
+    }
+
+    @Test
+    fun `guest session is uploaded after signing in`() = runTest {
+        save(seconds = 90)
+        context.token = "jwt"
+        repository.sync()
+        assertEquals(listOf("getSessions", "createSession"), apiCalls)
+        assertTrue(dao.rows.value.single().isSynced)
     }
 
     @Test
     fun `signed-in session is uploaded and stored as synced`() = runTest {
-        token = "jwt"
+        context.token = "jwt"
         save(seconds = 90)
-        assertEquals(listOf("createSession"), apiCalls)
-        assertTrue(saved.single().isSynced)
+        assertEquals(listOf("getSessions", "createSession"), apiCalls)
+        assertTrue(dao.rows.value.single().isSynced)
     }
 
     @Test
     fun `empty session is not stored`() = runTest {
         save(seconds = 0)
-        assertEquals(emptyList<MeditationSession>(), saved)
+        assertEquals(0, dao.rows.value.size)
+    }
+
+    @Test
+    fun `skipping feedback does not invent ratings`() = runTest {
+        save(seconds = 90, feedback = null)
+        val row = dao.rows.value.single()
+        assertNull(row.moodBefore)
+        assertNull(row.moodAfter)
+        assertNull(row.calmnessScore)
     }
 
     @Test
     fun `background sync does nothing for a guest`() = runTest {
-        SessionRepository(meditationRepo, api, tokenManager, context).sync()
+        repository.sync()
         assertEquals(emptyList<String>(), apiCalls)
     }
 

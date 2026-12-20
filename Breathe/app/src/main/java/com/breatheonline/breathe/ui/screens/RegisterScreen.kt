@@ -91,7 +91,7 @@ fun RegisterScreen(
     val isLoading = registerState is AuthUiState.Loading
     val nameErrMsg    = stringResource(R.string.register_name_error)
     val emailErrMsg   = stringResource(R.string.login_email_error)
-    val passErrMsg    = stringResource(R.string.login_password_error)
+    val passErrMsg    = stringResource(R.string.register_password_error)
     val confirmErrMsg = stringResource(R.string.register_passwords_no_match)
 
     Box(
@@ -338,7 +338,7 @@ private fun submitRegister(
         onEmailError(emailErr)
         ok = false
     }
-    if (password.length < 6) {
+    if (password.length < 8) {   // server minimum
         onPassError(passErr)
         ok = false
     }

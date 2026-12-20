@@ -48,3 +48,71 @@ jobs:
           name: breathe-walkthrough
           path: Breathe/walkthrough
           if-no-files-found: warn
+
+  signed-in:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
+    steps:
+      - uses: actions/checkout@v4
+
+      # The website's real backend, with an empty throwaway database
+      - uses: actions/checkout@v4
+        with:
+          repository: SenatorBLOG/Breathe
+          path: website
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Start the backend
+        working-directory: website/api
+        env:
+          PORT: '5000'
+          MONGO_URI: mongodb://127.0.0.1:27017/breathe-test
+          JWT_SECRET: ci-only-secret
+          GLOBAL_RATE_MAX: '100000'
+          LOGIN_RATE_MAX: '1000'
+          REGISTER_RATE_MAX: '1000'
+        run: |
+          npm ci --omit=dev
+          nohup node server.js > "$GITHUB_WORKSPACE/server.log" 2>&1 &
+          curl --retry 20 --retry-delay 1 --retry-all-errors -sf http://127.0.0.1:5000/api/ping
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Sign up, use every screen, delete the account
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          working-directory: Breathe
+          script: bash app/src/androidTest/signed_in.sh
+
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: breathe-signed-in
+          path: |
+            Breathe/signed-in
+            server.log
+          if-no-files-found: warn

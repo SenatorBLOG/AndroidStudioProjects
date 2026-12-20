@@ -38,6 +38,8 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import com.breatheonline.breathe.ui.components.SupportDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -407,6 +409,7 @@ private fun AccordionItem(item: FaqItem, index: Int, colors: AppColors) {
 
 @Composable
 private fun CtaCard(colors: AppColors) {
+    var showSupport by remember { mutableStateOf(false) }
     Spacer(Modifier.height(4.dp))
     Column(
         modifier = Modifier
@@ -419,12 +422,16 @@ private fun CtaCard(colors: AppColors) {
     ) {
         Text(stringResource(R.string.faq_still_questions), style = MaterialTheme.typography.bodyMedium, color = colors.title, fontWeight = FontWeight.SemiBold)
         Text(
-            "Can't find what you're looking for? Ask in the community - our members and the team are happy to help.",
+            "Can't find what you're looking for? Write to us, or ask in the community.",
             style = MaterialTheme.typography.bodySmall,
             color = colors.subtitle,
             lineHeight = 18.sp,
         )
+        TextButton(onClick = { showSupport = true }) {
+            Text(stringResource(R.string.support_title), color = colors.primary, style = MaterialTheme.typography.labelLarge)
+        }
     }
+    if (showSupport) SupportDialog(colors = colors, onDismiss = { showSupport = false })
 }
 
 private fun faqCategoryIcon(iconKey: String): ImageVector = when (iconKey) {

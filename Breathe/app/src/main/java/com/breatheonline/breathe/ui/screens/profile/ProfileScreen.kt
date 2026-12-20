@@ -129,6 +129,17 @@ fun ProfileScreen(
         }
     }
 
+    LaunchedEffect(state.exportFile) {
+        state.exportFile?.let { file ->
+            shareExport(context, file)
+            viewModel.consumeExport()
+        }
+    }
+
+    LaunchedEffect(state.accountDeleted) {
+        if (state.accountDeleted) navController.navigate(Route.LOGIN) { popUpTo(0) { inclusive = true } }
+    }
+
     LaunchedEffect(state.needsHcPermissions) {
         if (state.needsHcPermissions && state.healthConnectAvailable) {
             hcPermissionsLauncher.launch(ProfileViewModel.HC_PERMISSIONS)
@@ -251,7 +262,17 @@ fun ProfileScreen(
             )
         }
 
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(16.dp))
+        AccountSection(
+            colors          = colors,
+            busy            = state.accountBusy,
+            failed          = state.accountError,
+            onPrivacyPolicy = { navController.navigate(Route.PRIVACY_POLICY) },
+            onExport        = { viewModel.exportData() },
+            onDelete        = { viewModel.deleteAccount() },
+        )
+
+        Spacer(Modifier.height(16.dp))
 
         // ── Sign out ──────────────────────────────────────────────────────────
         Box(

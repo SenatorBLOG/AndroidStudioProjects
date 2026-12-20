@@ -131,24 +131,7 @@ fun AchievementDetailScreen(
     viewModel: AchievementsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
-    var achievement by remember(slug) { mutableStateOf<AchievementDto?>(null) }
-    var isResolved by remember(slug) { mutableStateOf(false) }
-
-    LaunchedEffect(slug) {
-        viewModel.getAchievement(slug) {
-            achievement = it
-            isResolved = true
-        }
-    }
-
-    LaunchedEffect(slug, state.achievements) {
-        if (achievement == null) {
-            state.achievements.firstOrNull { it.slug == slug }?.let {
-                achievement = it
-                isResolved = true
-            }
-        }
-    }
+    val achievement = state.achievements.firstOrNull { it.slug == slug }
 
     Column(
         modifier = Modifier
@@ -170,7 +153,7 @@ fun AchievementDetailScreen(
 
         val item = achievement
         when {
-            !isResolved -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = colors.primary)
             }
             item == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -438,7 +421,7 @@ private fun AchievementMetaCard(achievement: AchievementDto, colors: AppColors) 
     ) {
         MetaRow("Sources", achievement.sourceTypes.joinToString(" · ").ifBlank { "app · web" }, colors)
         MetaRow("Last progress", formatAchievementDate(achievement.lastProgressAt) ?: "Not started yet", colors)
-        MetaRow("Completed", formatAchievementDate(achievement.completedAt) ?: "Not completed yet", colors)
+        MetaRow("Completed", if (achievement.status == "completed") "Yes" else "Not yet", colors)
         val nextLevel = achievement.levels.firstOrNull { it.targetValue > achievement.currentValue }
         MetaRow(
             "Next target",

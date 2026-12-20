@@ -1,87 +1,66 @@
 package com.breatheonline.breathe.viewmodel
 
 import android.content.Context
-import com.breatheonline.breathe.data.api.ApiService
-import com.breatheonline.breathe.data.models.CreateSessionRequest
 import com.breatheonline.breathe.data.models.MeditationSession
-import com.breatheonline.breathe.data.repository.MeditationRepository
+import com.breatheonline.breathe.data.models.UnlockedAchievement
+import com.breatheonline.breathe.data.repository.SessionRepository
 import com.breatheonline.breathe.utils.TokenManager
 import com.breatheonline.breathe.worker.SyncWorker
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.Instant
 import javax.inject.Inject
 
 /**
- * Handles persisting a completed breathing session to Room and the API.
- * Extracted from [BreatheViewModel] to keep the ViewModel as an orchestrator
- * and isolate the save/sync logic for easier testing and reuse.
+ * Persists a completed breathing session.
+ * Extracted from [BreatheViewModel] to isolate the save/sync logic for testing and reuse.
  */
 class SessionSaveHandler @Inject constructor(
-    private val apiService:      ApiService,
-    private val meditationRepo:  MeditationRepository,
-    private val tokenManager:    TokenManager,
+    private val sessionRepository: SessionRepository,
+    private val tokenManager:      TokenManager,
     @ApplicationContext private val context: Context,
 ) {
 
     /**
-     * Saves the session:
-     * 1. Attempts to POST to the API immediately.
-     * 2. Persists to Room with [isSynced] = true/false based on the API result.
-     * 3. If the API call failed, schedules [SyncWorker] to retry when network is available.
+     * Stores the session in Room first, so it survives anything that happens next, then
+     * uploads it. If the upload fails, [SyncWorker] retries when the network is back.
+     * Guests (no token) only get the local copy.
      *
-     * Guests (no token) skip the API: the session is only stored in Room.
+     * @param feedback null when the user skipped the form: no ratings are made up for them
+     * @return achievements unlocked by this session
      */
     suspend fun save(
-        exerciseType:  String,
+        exerciseType:   String,
         elapsedSeconds: Int,
         cycles:         Int,
-        completedAt:    String,
-        feedback:       SessionFeedback,
-    ) {
-        if (elapsedSeconds <= 0) return
+        completedAt:    Instant,
+        feedback:       SessionFeedback?,
+    ): List<UnlockedAchievement> {
+        if (elapsedSeconds <= 0) return emptyList()
 
-        val loggedIn = tokenManager.isLoggedIn()
-        val synced = loggedIn && runCatching {
-            apiService.createSession(
-                CreateSessionRequest(
-                    type             = exerciseType,
-                    sessionLength    = (elapsedSeconds / 60).coerceAtLeast(1),
-                    cycles           = cycles,
-                    completedAt      = completedAt,
-                    sessionDate      = completedAt,
-                    timeOfDay        = feedback.timeOfDay,
-                    moodBefore       = feedback.moodBefore,
-                    moodAfter        = feedback.moodAfter,
-                    focusLevel       = feedback.focusLevel,
-                    stressLevel      = feedback.stressLevel,
-                    breathingDepth   = feedback.breathingDepth,
-                    calmnessScore    = feedback.calmnessScore,
-                    distractionCount = feedback.distractionCount,
-                    notes            = feedback.notes,
-                    noiseLevel       = feedback.noiseLevel,
-                )
-            )
-        }.map { it.isSuccessful }.getOrDefault(false)
-
-        meditationRepo.insertSession(
+        sessionRepository.add(
             MeditationSession(
                 duration         = elapsedSeconds,
-                date             = System.currentTimeMillis(),
-                isSynced         = synced,
+                date             = completedAt.toEpochMilli(),
                 type             = exerciseType,
                 cycles           = cycles,
-                moodBefore       = feedback.moodBefore,
-                moodAfter        = feedback.moodAfter,
-                focusLevel       = feedback.focusLevel,
-                stressLevel      = feedback.stressLevel,
-                breathingDepth   = feedback.breathingDepth,
-                calmnessScore    = feedback.calmnessScore,
-                distractionCount = feedback.distractionCount,
-                noiseLevel       = feedback.noiseLevel,
-                notes            = feedback.notes,
-                timeOfDay        = feedback.timeOfDay,
+                moodBefore       = feedback?.moodBefore,
+                moodAfter        = feedback?.moodAfter,
+                focusLevel       = feedback?.focusLevel,
+                stressLevel      = feedback?.stressLevel,
+                breathingDepth   = feedback?.breathingDepth,
+                calmnessScore    = feedback?.calmnessScore,
+                distractionCount = feedback?.distractionCount ?: 0,
+                noiseLevel       = feedback?.noiseLevel.orEmpty(),
+                notes            = feedback?.notes.orEmpty(),
+                timeOfDay        = feedback?.timeOfDay.orEmpty(),
             )
         )
 
-        if (loggedIn && !synced) SyncWorker.schedule(context)
+        if (!tokenManager.isLoggedIn()) return emptyList()
+        return runCatching { sessionRepository.sync() }
+            .getOrElse {
+                SyncWorker.schedule(context)
+                emptyList()
+            }
     }
 }

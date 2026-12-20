@@ -28,18 +28,28 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CropSquare
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.WifiOff
+import android.widget.Toast
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,7 +61,7 @@ import androidx.compose.ui.unit.dp
 import com.breatheonline.breathe.R
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.breatheonline.breathe.data.models.RemoteSession
+import com.breatheonline.breathe.data.models.MeditationSession
 import com.breatheonline.breathe.ui.theme.AppColors
 import com.breatheonline.breathe.viewmodel.HistoryViewModel
 import com.breatheonline.breathe.viewmodel.SessionsStatus
@@ -71,6 +81,33 @@ fun HistoryScreen(
     viewModel: HistoryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    var toDelete by remember { mutableStateOf<MeditationSession?>(null) }
+
+    toDelete?.let { session ->
+        AlertDialog(
+            onDismissRequest = { toDelete = null },
+            containerColor   = colors.surface,
+            title = { Text(stringResource(R.string.history_delete_title), color = colors.title, style = MaterialTheme.typography.titleLarge) },
+            text  = { Text(stringResource(R.string.history_delete_body), color = colors.subtitle, style = MaterialTheme.typography.bodyMedium) },
+            confirmButton = {
+                TextButton(onClick = { viewModel.delete(session); toDelete = null }) {
+                    Text(stringResource(R.string.history_delete), color = Color(0xFFFF7070))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { toDelete = null }) { Text(stringResource(R.string.profile_cancel), color = colors.primary) }
+            },
+        )
+    }
+
+    val context = LocalContext.current
+    val deleteFailedText = stringResource(R.string.history_delete_failed)
+    LaunchedEffect(state.deleteFailed) {
+        if (state.deleteFailed) {
+            Toast.makeText(context, deleteFailedText, Toast.LENGTH_LONG).show()
+            viewModel.consumeDeleteFailed()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -224,7 +261,7 @@ fun HistoryScreen(
                         .padding(horizontal = 20.dp),
                 ) {
                     items(state.sessions, key = { it.id }) { session ->
-                        SessionHistoryRow(session, colors)
+                        SessionHistoryRow(session, colors, onDelete = { toDelete = session })
                     }
                     item { Spacer(Modifier.height(16.dp)) }
                 }
@@ -236,7 +273,7 @@ fun HistoryScreen(
 // ── Session row ───────────────────────────────────────────────────────────────
 
 @Composable
-private fun SessionHistoryRow(session: RemoteSession, colors: AppColors) {
+private fun SessionHistoryRow(session: MeditationSession, colors: AppColors, onDelete: () -> Unit) {
     Row(
         verticalAlignment     = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -269,7 +306,7 @@ private fun SessionHistoryRow(session: RemoteSession, colors: AppColors) {
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text     = formatDateTime(session.effectiveDate),
+                    text     = formatDateTime(Instant.ofEpochMilli(session.date)),
                     style    = MaterialTheme.typography.labelSmall,
                     color    = colors.subtitle,
                     modifier = Modifier.padding(top = 3.dp),
@@ -283,6 +320,14 @@ private fun SessionHistoryRow(session: RemoteSession, colors: AppColors) {
             style = MaterialTheme.typography.bodySmall,
             color = colors.primary,
         )
+        IconButton(onClick = onDelete) {
+            Icon(
+                Icons.Filled.Delete,
+                contentDescription = stringResource(R.string.history_delete),
+                tint     = colors.subtitle,
+                modifier = Modifier.size(20.dp),
+            )
+        }
     }
 }
 
@@ -368,8 +413,7 @@ private fun fmtMin(seconds: Int): String {
 }
 
 @Composable
-private fun formatDateTime(completedAt: String): String {
-    val instant = runCatching { Instant.parse(completedAt) }.getOrNull() ?: return completedAt
+private fun formatDateTime(instant: Instant): String {
     val zdt     = instant.atZone(ZoneId.systemDefault())
     val date    = zdt.toLocalDate()
     val today   = LocalDate.now()

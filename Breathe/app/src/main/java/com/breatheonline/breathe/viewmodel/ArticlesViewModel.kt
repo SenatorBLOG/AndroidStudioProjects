@@ -3,9 +3,12 @@ package com.breatheonline.breathe.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.breatheonline.breathe.data.api.ApiService
+import com.breatheonline.breathe.data.models.CommentDto
+import com.breatheonline.breathe.data.models.CreateCommentRequest
 import com.breatheonline.breathe.data.models.CreatePostRequest
 import com.breatheonline.breathe.data.models.PostDto
 import com.breatheonline.breathe.data.models.ReportRequest
+import com.breatheonline.breathe.utils.TokenManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +37,15 @@ data class PostsUiState(
     val isLoadingMore:   Boolean       = false,
     val isPosting:       Boolean       = false,
     val snackbarMessage: String?       = null,
+    val myUserId:        String?       = null,
+    val comments:        CommentsState? = null,
+)
+
+/** The open comment thread. [items] is null while loading. */
+data class CommentsState(
+    val postId:    String,
+    val items:     List<CommentDto>? = null,
+    val isSending: Boolean           = false,
 )
 
 // ── ViewModel ─────────────────────────────────────────────────────────────────
@@ -41,16 +53,21 @@ data class PostsUiState(
 @HiltViewModel
 class PostsViewModel @Inject constructor(
     private val apiService: ApiService,
+    private val tokenManager: TokenManager,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(PostsUiState())
+    private val _state = MutableStateFlow(PostsUiState(myUserId = tokenManager.userId()))
     val state: StateFlow<PostsUiState> = _state.asStateFlow()
+
+    // The server keeps the block list but does not filter the feed by it
+    private var blockedUsers: Set<String> = emptySet()
 
     init { load() }
 
     fun load() {
         viewModelScope.launch {
             _state.update { it.copy(status = PostsStatus.Loading, currentPage = 1) }
+            loadBlockedUsers()
             fetchPage(1, reset = true)
         }
     }
@@ -118,18 +135,18 @@ class PostsViewModel @Inject constructor(
                             )
                         }
                     } else {
-                        _state.update { it.copy(isPosting = false) }
+                        _state.update { it.copy(isPosting = false, snackbarMessage = "Could not publish the post. Try again.") }
                     }
                 }
                 .onFailure {
-                    _state.update { it.copy(isPosting = false) }
+                    _state.update { it.copy(isPosting = false, snackbarMessage = "Could not publish the post. Try again.") }
                 }
         }
     }
 
     fun reportPost(postId: String) {
         viewModelScope.launch {
-            runCatching { apiService.reportPost(postId, ReportRequest()) }
+            runCatching { check(apiService.reportPost(postId, ReportRequest()).isSuccessful) }
                 .onSuccess { _state.update { it.copy(snackbarMessage = "Report submitted. Thank you.") } }
                 .onFailure { _state.update { it.copy(snackbarMessage = "Could not submit report. Try again.") } }
         }
@@ -137,8 +154,9 @@ class PostsViewModel @Inject constructor(
 
     fun blockUser(userId: String) {
         viewModelScope.launch {
-            runCatching { apiService.blockUser(userId) }
+            runCatching { check(apiService.blockUser(userId).isSuccessful) }
                 .onSuccess {
+                    blockedUsers = blockedUsers + userId
                     _state.update { s ->
                         s.copy(
                             posts           = s.posts.filter { it.author?.id != userId },
@@ -148,6 +166,65 @@ class PostsViewModel @Inject constructor(
                 }
                 .onFailure { _state.update { it.copy(snackbarMessage = "Could not block user. Try again.") } }
         }
+    }
+
+    fun deletePost(postId: String) {
+        viewModelScope.launch {
+            runCatching { check(apiService.deletePost(postId).isSuccessful) }
+                .onSuccess { _state.update { s -> s.copy(posts = s.posts.filter { it.id != postId }) } }
+                .onFailure { _state.update { it.copy(snackbarMessage = "Could not delete the post. Try again.") } }
+        }
+    }
+
+    // ── Comments ──────────────────────────────────────────────────────────────
+
+    fun openComments(postId: String) {
+        _state.update { it.copy(comments = CommentsState(postId)) }
+        viewModelScope.launch {
+            val items = runCatching { apiService.getComments(postId) }.getOrNull()
+                ?.takeIf { it.isSuccessful }?.body()
+            updateComments(postId) { it.copy(items = items.orEmpty().filter { c -> c.author?.id !in blockedUsers }) }
+            if (items == null) _state.update { it.copy(snackbarMessage = "Could not load comments. Try again.") }
+        }
+    }
+
+    fun closeComments() = _state.update { it.copy(comments = null) }
+
+    fun sendComment(text: String) {
+        val postId = _state.value.comments?.takeIf { !it.isSending }?.postId ?: return
+        updateComments(postId) { it.copy(isSending = true) }
+        viewModelScope.launch {
+            val created = runCatching { apiService.createComment(postId, CreateCommentRequest(text.trim())) }
+                .getOrNull()?.takeIf { it.isSuccessful }?.body()
+            updateComments(postId) { it.copy(isSending = false, items = it.items.orEmpty() + listOfNotNull(created)) }
+            if (created != null) changeCommentCount(postId, +1)
+            else _state.update { it.copy(snackbarMessage = "Could not send the comment. Try again.") }
+        }
+    }
+
+    fun deleteComment(commentId: String) {
+        val postId = _state.value.comments?.postId ?: return
+        viewModelScope.launch {
+            runCatching { check(apiService.deleteComment(postId, commentId).isSuccessful) }
+                .onSuccess {
+                    updateComments(postId) { it.copy(items = it.items?.filter { c -> c.id != commentId }) }
+                    changeCommentCount(postId, -1)
+                }
+                .onFailure { _state.update { it.copy(snackbarMessage = "Could not delete the comment. Try again.") } }
+        }
+    }
+
+    /** Ignores late responses for a thread that is no longer open. */
+    private fun updateComments(postId: String, change: (CommentsState) -> CommentsState) =
+        _state.update { s -> if (s.comments?.postId == postId) s.copy(comments = change(s.comments)) else s }
+
+    private fun changeCommentCount(postId: String, delta: Int) = _state.update { s ->
+        s.copy(posts = s.posts.map { if (it.id == postId) it.copy(commentCount = it.commentCount + delta) else it })
+    }
+
+    private suspend fun loadBlockedUsers() {
+        if (!tokenManager.isLoggedIn()) return
+        runCatching { apiService.getProfile().body()?.blockedUsers }.getOrNull()?.let { blockedUsers = it.toSet() }
     }
 
     fun consumeSnackbar() { _state.update { it.copy(snackbarMessage = null) } }
@@ -161,7 +238,8 @@ class PostsViewModel @Inject constructor(
                 if (resp.isSuccessful) {
                     val body = resp.body()
                     if (body != null) {
-                        val merged = if (reset) body.posts else _state.value.posts + body.posts
+                        val page   = body.posts.filter { it.author?.id !in blockedUsers }
+                        val merged = if (reset) page else (_state.value.posts + page).distinctBy { it.id }
                         _state.update {
                             it.copy(
                                 posts         = merged,

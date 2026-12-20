@@ -36,7 +36,6 @@ object RetrofitClient {
     internal fun isSessionExpired(request: Request, code: Int): Boolean =
         code == 401 && request.header("Authorization") != null
 
-    private const val BASE_URL        = "https://breatheonline.app/api/"
     private const val TIMEOUT_SECONDS = 30L
 
     // ── OkHttpClient ──────────────────────────────────────────────────────────
@@ -85,7 +84,7 @@ object RetrofitClient {
     @Singleton
     fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit {
         return Retrofit.Builder()
-            .baseUrl(BASE_URL)
+            .baseUrl(BuildConfig.API_BASE_URL)
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()

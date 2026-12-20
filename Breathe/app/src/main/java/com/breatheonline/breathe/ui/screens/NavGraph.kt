@@ -94,6 +94,7 @@ fun AppNavGraph(
     navController: NavHostController = rememberNavController(),
     colors: AppColors,
     onThemeChange: (String) -> Unit,
+    startDestination: String = Route.SPLASH,
 ) {
     // Activity-scoped MusicViewModel — same instance as MusicScreen uses
     val activity   = LocalContext.current as ComponentActivity
@@ -124,7 +125,7 @@ fun AppNavGraph(
         Box(Modifier.fillMaxSize()) {
             NavHost(
                 navController      = navController,
-                startDestination   = Route.SPLASH,
+                startDestination   = startDestination,
                 modifier           = Modifier.padding(innerPadding),
                 enterTransition    = { fadeIn(tween(300)) },
                 exitTransition     = { fadeOut(tween(300)) },

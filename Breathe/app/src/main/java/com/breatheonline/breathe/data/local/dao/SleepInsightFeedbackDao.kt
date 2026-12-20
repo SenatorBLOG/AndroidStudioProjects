@@ -14,4 +14,7 @@ interface SleepInsightFeedbackDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(feedback: SleepInsightFeedback)
+
+    @Query("DELETE FROM sleep_insight_feedback")
+    suspend fun deleteAll()
 }

@@ -131,7 +131,7 @@ class GlobePinsViewModel @Inject constructor(
 
     fun reportPin(pinId: String) {
         viewModelScope.launch {
-            runCatching { apiService.reportPin(pinId, ReportRequest()) }
+            runCatching { check(apiService.reportPin(pinId, ReportRequest()).isSuccessful) }
                 .onSuccess { _state.update { it.copy(snackbarMessage = context.getString(R.string.globe_report_submitted)) } }
                 .onFailure { _state.update { it.copy(snackbarMessage = context.getString(R.string.globe_report_failed)) } }
         }

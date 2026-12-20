@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import com.breatheonline.breathe.data.api.ApiService
 import com.breatheonline.breathe.data.models.CreateSessionRequest
 import com.breatheonline.breathe.data.models.MeditationSession
+import com.breatheonline.breathe.data.models.UnlockedAchievement
 import com.breatheonline.breathe.utils.TokenManager
 import com.breatheonline.breathe.utils.UserPrefsKeys
 import com.breatheonline.breathe.utils.userPrefs
@@ -12,73 +13,111 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.IOException
 import java.time.Instant
-import java.time.ZoneId
 import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
- * Single source of truth for sessions.
- * Room is the local store; the API is synced in the background.
+ * Single source of truth for sessions: every screen reads Room, and [sync] keeps Room
+ * and the server identical, so the phone and the website show the same history.
  */
+@Singleton
 class SessionRepository @Inject constructor(
     private val meditationRepo: MeditationRepository,
     private val apiService: ApiService,
     private val tokenManager: TokenManager,
     @ApplicationContext private val context: Context,
 ) {
+    // One sync at a time, otherwise two of them could upload the same session
+    private val mutex = Mutex()
+
     /** All sessions from Room, ordered newest-first. Reacts to DB changes. */
     fun getAll(): Flow<List<MeditationSession>> = meditationRepo.getAllSessions()
 
-    /**
-     * Push every unsynced Room session to the backend.
-     * On success: updates [MeditationSession.remoteId] and sets [MeditationSession.isSynced].
-     * On failure: leaves the record untouched — it will retry on the next call.
-     */
-    suspend fun sync() {
-        // Guests have no account to sync to; their sessions stay in Room until they sign in
-        if (!tokenManager.isLoggedIn()) return
+    /** Stores a finished session on the device. Call [sync] afterwards to upload it. */
+    suspend fun add(session: MeditationSession) {
+        meditationRepo.insertSession(session)
+    }
 
-        // Respect the user's data-collection preference — don't upload if opted out
+    /**
+     * Two-way sync: uploads local sessions the server lacks, and brings in sessions made
+     * elsewhere. The server list is read first, so a retry after a lost response links
+     * the existing session instead of creating a duplicate.
+     *
+     * @return achievements the server unlocked for the uploaded sessions
+     * @throws IOException if the server could not be reached or refused something; safe to retry
+     */
+    suspend fun sync(): List<UnlockedAchievement> = mutex.withLock {
+        // Guests have no account to sync to; their sessions stay in Room until they sign in
+        if (!tokenManager.isLoggedIn()) return@withLock emptyList()
+
+        val response = apiService.getSessions()
+        if (!response.isSuccessful) throw IOException("Could not load sessions (${response.code()})")
+
+        val plan = planSessionSync(meditationRepo.getSessionsOnce(), response.body().orEmpty())
+        meditationRepo.applyServerState(plan.link, plan.insert, plan.delete)
+
+        if (plan.upload.isEmpty() || !uploadAllowed()) return@withLock emptyList()
+
+        val unlocked = mutableListOf<UnlockedAchievement>()
+        var failures = 0
+        plan.upload.forEach { session ->
+            val created = apiService.createSession(session.toRequest())
+            val body = created.body()
+            if (created.isSuccessful && body != null) {
+                meditationRepo.linkToServer(session.id, body.id)
+                unlocked += body.newAchievements.orEmpty()
+                // Same as the website: notes feed the emotional journal. Not critical if it fails.
+                if (session.notes.isNotBlank()) runCatching { apiService.analyzeNotes(body.id) }
+            } else {
+                failures++
+            }
+        }
+        if (failures > 0) throw IOException("$failures session(s) were not accepted by the server")
+        unlocked
+    }
+
+    /** Deletes a session here and, if it was uploaded, on the server too. */
+    suspend fun delete(session: MeditationSession) = mutex.withLock {
+        session.remoteId?.takeIf { tokenManager.isLoggedIn() }?.let { remoteId ->
+            val response = apiService.deleteSession(remoteId)
+            // 404: already deleted on the website
+            if (!response.isSuccessful && response.code() != 404) {
+                throw IOException("Could not delete the session (${response.code()})")
+            }
+        }
+        meditationRepo.deleteSessions(listOf(session.id))
+    }
+
+    /** The user can opt out of uploading in Profile. Reading their own history still works. */
+    private suspend fun uploadAllowed(): Boolean {
         val prefs = context.userPrefs.data
             .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
             .first()
-        if (prefs[UserPrefsKeys.DATA_COLLECTION_ENABLED] == false) return
-
-        val unsynced = meditationRepo.getUnsyncedSessions()
-        unsynced.forEach { session ->
-            runCatching {
-                val instant     = Instant.ofEpochMilli(session.date)
-                val completedAt = instant.toString()
-                val sessionDate = instant.atZone(ZoneId.systemDefault()).toLocalDate().toString()
-                apiService.createSession(
-                    CreateSessionRequest(
-                        type             = session.type,
-                        sessionLength    = (session.duration / 60).coerceAtLeast(1),
-                        cycles           = session.cycles,
-                        completedAt      = completedAt,
-                        sessionDate      = sessionDate,
-                        timeOfDay        = session.timeOfDay,
-                        moodBefore       = session.moodBefore,
-                        moodAfter        = session.moodAfter,
-                        focusLevel       = session.focusLevel,
-                        stressLevel      = session.stressLevel,
-                        breathingDepth   = session.breathingDepth,
-                        calmnessScore    = session.calmnessScore,
-                        distractionCount = session.distractionCount,
-                        notes            = session.notes,
-                        noiseLevel       = session.noiseLevel,
-                    )
-                )
-            }.onSuccess { resp ->
-                if (resp.isSuccessful) {
-                    meditationRepo.markAsSynced(session.id.toLong())
-                    resp.body()?.let { remote ->
-                        meditationRepo.updateRemoteId(session.id.toLong(), remote.id)
-                    }
-                }
-            }
-            // Failures are silently ignored — isSynced stays false for the next sync attempt
-        }
+        return prefs[UserPrefsKeys.DATA_COLLECTION_ENABLED] != false
     }
+}
+
+private fun MeditationSession.toRequest(): CreateSessionRequest {
+    val completedAt = Instant.ofEpochMilli(date).toString()
+    return CreateSessionRequest(
+        type             = type,
+        sessionLength    = secondsToMinutes(duration),
+        cycles           = cycles,
+        completedAt      = completedAt,
+        sessionDate      = completedAt,   // full time, not just the day: a bare date means midnight UTC
+        timeOfDay        = timeOfDay,
+        moodBefore       = moodBefore,
+        moodAfter        = moodAfter,
+        focusLevel       = focusLevel,
+        stressLevel      = stressLevel,
+        breathingDepth   = breathingDepth,
+        calmnessScore    = calmnessScore,
+        distractionCount = distractionCount,
+        notes            = notes,
+        noiseLevel       = noiseLevel,
+    )
 }

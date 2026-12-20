@@ -87,6 +87,8 @@ data class BreatheState(
     val totalMinutes:      Int          = 0,
     val totalSessions:     Int          = 0,
     val heartRate:         Int?         = null,
+    // Achievements the server unlocked for the session just finished
+    val unlockedAchievements: List<String> = emptyList(),
 )
 
 // ── ViewModel — orchestrates state; delegates business logic to controllers ────
@@ -113,7 +115,7 @@ class BreatheViewModel @Inject constructor(
     private var sessionSaved       = false
     private var pendingElapsed     = 0
     private var pendingCycles      = 0
-    private var pendingCompletedAt = ""
+    private var pendingCompletedAt = Instant.EPOCH
 
     init {
         guidance.init()
@@ -156,7 +158,7 @@ class BreatheViewModel @Inject constructor(
         timer.stop()
         pendingElapsed     = _state.value.elapsedSeconds
         pendingCycles      = _state.value.cyclesCompleted
-        pendingCompletedAt = Instant.now().toString()
+        pendingCompletedAt = Instant.now()
         _state.update {
             it.copy(
                 phase             = BreathPhase.DONE,
@@ -169,22 +171,26 @@ class BreatheViewModel @Inject constructor(
 
     // ── Feedback ──────────────────────────────────────────────────────────────
 
-    fun submitFeedback(feedback: SessionFeedback) {
+    fun submitFeedback(feedback: SessionFeedback) = saveOnce(feedback)
+
+    /** Saves the session without ratings. */
+    fun skipFeedback() = saveOnce(null)
+
+    private fun saveOnce(feedback: SessionFeedback?) {
         if (sessionSaved) return
         sessionSaved = true
         _state.update { it.copy(showFeedbackModal = false) }
         viewModelScope.launch {
-            saveHandler.save(
+            val unlocked = saveHandler.save(
                 exerciseType   = exerciseType,
                 elapsedSeconds = pendingElapsed,
                 cycles         = pendingCycles,
                 completedAt    = pendingCompletedAt,
                 feedback       = feedback,
             )
+            _state.update { it.copy(unlockedAchievements = unlocked.mapNotNull { a -> a.title }) }
         }
     }
-
-    fun skipFeedback() = submitFeedback(SessionFeedback())
 
     // ── Pattern editor (only when IDLE) ───────────────────────────────────────
 

@@ -60,6 +60,8 @@ def launch():
     adb("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity")
 
 
+# UI dumps never finish while the breathing orb is animating
+adb("shell", "settings", "put", "global", "animator_duration_scale", "0")
 adb("uninstall", PKG, check=False)
 adb("install", apk)
 adb("logcat", "-c")
@@ -74,8 +76,7 @@ shot("2-music")
 
 launch()
 tap("Continue without an account")
-tap("▶  Start Breathing")
-# The running screen animates constantly, which makes UI dumps slow. Stop via the dialog.
+tap("▶ Start Breathing")
 time.sleep(6)
 shot("3-session")
 tap("End")

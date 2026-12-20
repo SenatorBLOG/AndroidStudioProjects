@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white" alt="Compose"/>
   <img src="https://img.shields.io/badge/Min%20SDK-26-3DDC84?logo=android&logoColor=white" alt="Min SDK 26"/>
   <img src="https://img.shields.io/badge/Target%20SDK-36-3DDC84?logo=android&logoColor=white" alt="Target SDK 36"/>
-  <img src="https://img.shields.io/badge/Unit%20Tests-94%20passing-success" alt="Tests"/>
+  <img src="https://img.shields.io/badge/Unit%20Tests-120%20passing-success" alt="Tests"/>
 </p>
 
 ---
@@ -32,12 +32,13 @@
 - **Session tracking** — history with mood & focus ratings, streak counter, weekly / annual progress charts
 - **Sleep analytics** — hypnogram, sleep-stage donut, sleep score trends, and locally computed insights from Health Connect data
 - **AI coach & emotional journal** — NLP-analyzed journal entries and personalized technique recommendations
-- **Health Connect integration** — read-only heart rate, resting HR, respiratory rate, sleep, and steps from wearables (Amazfit, Xiaomi, Samsung)
-- **Achievements & challenges** — level-based milestones synced across mobile and web via a shared backend
-- **Community globe** — share meditation spots and posts with other users
+- **Health Connect integration** — read-only heart rate, resting HR, sleep, and steps from wearables (Amazfit, Xiaomi, Samsung)
+- **Achievements & challenges** — level-based milestones computed from your synced sessions and health data
+- **Community** — posts and comments, shared meditation spots, reporting and blocking
 - **Meditation music** — ambient track library with a global mini-player
 - **Localization** — English, Russian, Spanish (650+ strings per locale); light & dark themes
-- **Offline-first** — sessions are stored in Room immediately and synced to the REST API in the background via WorkManager
+- **Offline-first, two-way sync** — sessions are saved to Room immediately and kept identical with the website; retries never create duplicates
+- **Your data** — export everything or delete the account from the app
 
 ## Architecture
 
@@ -97,9 +98,9 @@ The app talks to a companion REST API at `https://breatheonline.app/api`, the sa
 ./gradlew testDebugUnitTest
 ```
 
-94 unit tests cover guest mode, breathing-phase timing, breathing-preset integrity, streak/BMI/session calculations, sleep aggregation and insights, health-data merging, API model parsing, the sign-in error flow, music cache, and integration-repository logic.
+120 unit tests cover two-way session sync, guest mode, breathing-phase timing, breathing-preset integrity, streak/BMI/session calculations, sleep aggregation and insights, health-data merging, API model parsing, the sign-in error flow, music cache, and integration-repository logic.
 
-An emulator walkthrough (`app/src/androidTest/walkthrough.sh`) opens the main screens on a real Android 16 image in CI and saves screenshots and logs.
+Two emulator runs in CI use a real Android 16 image: `walkthrough.sh` opens the guest screens and checks the minified release build, and `signed_in.sh` goes from sign-up to account deletion against the website's real backend with a throwaway database.
 
 ## Release
 

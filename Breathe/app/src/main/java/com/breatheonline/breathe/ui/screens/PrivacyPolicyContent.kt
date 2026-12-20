@@ -6,7 +6,7 @@ package com.breatheonline.breathe.ui.screens
  * and prepares the content for future string-resource localisation.
  */
 
-internal const val PRIVACY_LAST_UPDATED = "March 23, 2026"
+internal const val PRIVACY_LAST_UPDATED = "December 20, 2026"
 internal const val PRIVACY_CONTACT_EMAIL = "privacy@breatheapp.co"
 
 /** A single bullet-level entry within a policy section. */
@@ -36,7 +36,7 @@ internal val PRIVACY_SECTIONS: List<PolicySectionData> = listOf(
             PolicyItem.Plain("We collect only what is necessary to provide Breathe's features:"),
             PolicyItem.Bullet(PolicyItem.BoldPrefix("Account data", " — email address and display name, provided voluntarily when you sign up. Google OAuth provides only your name and email.")),
             PolicyItem.Bullet(PolicyItem.BoldPrefix("Session data", " — breathing technique used, session duration, phase timings, and optional notes you write.")),
-            PolicyItem.Bullet(PolicyItem.BoldPrefix("Biometric data (opt-in)", " — heart rate readings from your device, collected only with your explicit consent via the Data Consent screen.")),
+            PolicyItem.Bullet(PolicyItem.BoldPrefix("Health data (opt-in)", " — if you connect Health Connect, Breathe reads your heart rate, resting heart rate, sleep and steps. Access is read-only and starts only after you grant it in Health Connect. If you connect Fitbit or Google Fit, Breathe receives sleep, heart rate and heart rate variability from them.")),
             PolicyItem.Bullet(PolicyItem.BoldPrefix("Globe pins", " — latitude, longitude, and optional public message if you choose to drop a pin on the community globe.")),
             PolicyItem.Bullet(PolicyItem.BoldPrefix("Usage data", " — anonymous analytics such as page views and feature interactions. No personally identifiable information is attached.")),
             PolicyItem.Plain("You can use all core breathing features without creating an account. Account creation is optional."),
@@ -49,6 +49,7 @@ internal val PRIVACY_SECTIONS: List<PolicySectionData> = listOf(
             PolicyItem.Plain("Your data is used solely to operate and improve Breathe:"),
             PolicyItem.Bullet(PolicyItem.Plain("Saving and displaying your session history and streaks.")),
             PolicyItem.Bullet(PolicyItem.Plain("Personalising your breathing statistics and progress charts.")),
+            PolicyItem.Bullet(PolicyItem.Plain("Showing your health data next to your breathing practice, such as sleep and heart rate trends. Health data is never used for advertising.")),
             PolicyItem.Bullet(PolicyItem.Plain("Powering the community globe (only pins you explicitly create are shown publicly).")),
             PolicyItem.Bullet(PolicyItem.Plain("Sending optional push notifications for streak reminders (only if you enable them).")),
             PolicyItem.Bullet(PolicyItem.Plain("Improving app performance and fixing bugs using anonymised usage analytics.")),
@@ -61,7 +62,7 @@ internal val PRIVACY_SECTIONS: List<PolicySectionData> = listOf(
         items = listOf(
             PolicyItem.Bullet(PolicyItem.Plain("All data is encrypted in transit via HTTPS/TLS and encrypted at rest in our database.")),
             PolicyItem.Bullet(PolicyItem.Plain("Passwords are hashed using bcrypt. We never store plaintext passwords.")),
-            PolicyItem.Bullet(PolicyItem.Plain("Biometric (heart rate) data is stored separately and access-controlled so only you can read it.")),
+            PolicyItem.Bullet(PolicyItem.Plain("Health data is stored separately from your sessions and access-controlled so only you can read it.")),
             PolicyItem.Bullet(PolicyItem.Plain("We use industry-standard practices to protect against unauthorised access, alteration, and deletion.")),
             PolicyItem.Plain("Despite our best efforts, no system is 100% secure. If you discover a security issue, please contact us at $PRIVACY_CONTACT_EMAIL."),
         )
@@ -73,7 +74,8 @@ internal val PRIVACY_SECTIONS: List<PolicySectionData> = listOf(
             PolicyItem.Plain("Breathe uses a small number of third-party services:"),
             PolicyItem.Bullet(PolicyItem.BoldPrefix("Google OAuth", " — for social sign-in. Google receives only the authentication request. We store only your name and email.")),
             PolicyItem.Bullet(PolicyItem.BoldPrefix("MongoDB Atlas", " — our database host. Data is stored in encrypted clusters with strict access controls.")),
-            PolicyItem.Bullet(PolicyItem.BoldPrefix("Web Speech API", " — voice guidance runs entirely in your browser. No audio is sent to any server.")),
+            PolicyItem.Bullet(PolicyItem.BoldPrefix("Google Gemini", " — processes the messages you send to the AI coach and the notes you add to a session, to reply and to build your emotional journal.")),
+            PolicyItem.Bullet(PolicyItem.BoldPrefix("Jamendo", " — provides the music library. Tracks are streamed from its servers.")),
             PolicyItem.Plain("No data is shared with advertising networks, data brokers, or social media platforms."),
         )
     ),
@@ -83,10 +85,10 @@ internal val PRIVACY_SECTIONS: List<PolicySectionData> = listOf(
         items = listOf(
             PolicyItem.Plain("You have full control over your data:"),
             PolicyItem.Bullet(PolicyItem.BoldPrefix("Access", " — view all your session history and stats from your Profile page at any time.")),
-            PolicyItem.Bullet(PolicyItem.BoldPrefix("Delete sessions", " — remove individual sessions from your session history.")),
-            PolicyItem.Bullet(PolicyItem.BoldPrefix("Delete biometric data", " — revoke heart-rate consent and erase all stored readings from Profile → Data & Privacy.")),
-            PolicyItem.Bullet(PolicyItem.BoldPrefix("Delete account", " — permanently erase your account and all associated data. Contact us at the email below.")),
-            PolicyItem.Bullet(PolicyItem.BoldPrefix("Export", " — request a copy of your data at any time by emailing us.")),
+            PolicyItem.Bullet(PolicyItem.BoldPrefix("Delete sessions", " — remove individual sessions from your session history in the app.")),
+            PolicyItem.Bullet(PolicyItem.BoldPrefix("Delete health data", " — disconnect the source in Profile → Devices. This erases the stored readings. You can also revoke access in Health Connect.")),
+            PolicyItem.Bullet(PolicyItem.BoldPrefix("Delete account", " — permanently erase your account and all associated data in Profile → Delete account.")),
+            PolicyItem.Bullet(PolicyItem.BoldPrefix("Export", " — download a copy of your data in Profile → Export my data.")),
             PolicyItem.Plain("If you are in the EU/EEA, you also have rights under GDPR including the right to object to processing and to lodge a complaint with your supervisory authority."),
         )
     ),

@@ -29,6 +29,12 @@ class IntegrationRepository @Inject constructor(
     private var lastFetchMs = 0L
     private val mutex = Mutex()
 
+    /** Forgets cached health data, e.g. on sign-out. */
+    suspend fun clear() = mutex.withLock {
+        _integrations.value = emptyList()
+        lastFetchMs = 0L
+    }
+
     suspend fun refresh(force: Boolean = false) {
         val now = System.currentTimeMillis()
         if (!force && (now - lastFetchMs) < CACHE_TTL_MS) return

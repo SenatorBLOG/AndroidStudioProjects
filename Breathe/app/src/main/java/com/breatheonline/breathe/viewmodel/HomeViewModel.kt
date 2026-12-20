@@ -5,9 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.breatheonline.breathe.data.api.ApiService
 import com.breatheonline.breathe.data.repository.IntegrationRepository
 import com.breatheonline.breathe.data.repository.MeditationRepository
+import com.breatheonline.breathe.data.repository.SessionRepository
 import com.breatheonline.breathe.utils.SessionCalculations
 import com.breatheonline.breathe.utils.mergeHeartRateDays
 import com.breatheonline.breathe.utils.mergeSleepDays
+import com.breatheonline.breathe.utils.unescapeHtml
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +34,7 @@ class HomeViewModel @Inject constructor(
     private val apiService: ApiService,
     private val meditationRepository: MeditationRepository,
     private val integrationRepository: IntegrationRepository,
+    private val sessionRepository: SessionRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeUiState())
@@ -42,6 +45,8 @@ class HomeViewModel @Inject constructor(
         observeLocalSessions()
         observeIntegrations()
         viewModelScope.launch { integrationRepository.refresh() }
+        // Home opens right after sign-in, so this brings in sessions made on the website
+        viewModelScope.launch { runCatching { sessionRepository.sync() } }
     }
 
     private fun fetchProfile() {
@@ -49,7 +54,7 @@ class HomeViewModel @Inject constructor(
             runCatching { apiService.getProfile() }
                 .onSuccess { resp ->
                     if (resp.isSuccessful) {
-                        val first = resp.body()?.name?.split(" ")?.firstOrNull().orEmpty()
+                        val first = resp.body()?.name?.unescapeHtml()?.split(" ")?.firstOrNull().orEmpty()
                         _state.update { it.copy(userName = first) }
                     }
                 }

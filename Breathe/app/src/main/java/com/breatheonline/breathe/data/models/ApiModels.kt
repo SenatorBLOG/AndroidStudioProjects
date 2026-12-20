@@ -1,6 +1,7 @@
 package com.breatheonline.breathe.data.models
 
 import com.google.gson.annotations.SerializedName
+import kotlin.math.roundToInt
 
 // ── Auth & User ──────────────────────────────────────────────────────────────
 
@@ -15,9 +16,10 @@ data class RegisterRequest(
     @SerializedName("password") val password: String,
 )
 
+/** Both fields are null when sign-up hits an existing email: the server hides that fact. */
 data class AuthResponse(
-    @SerializedName("token") val token: String,
-    @SerializedName("user")  val user: User,
+    @SerializedName("token") val token: String?,
+    @SerializedName("user")  val user: User?,
 )
 
 data class User(
@@ -27,7 +29,8 @@ data class User(
     @SerializedName("email")       val email: String,
     @SerializedName("avatar")      val avatar: String?,
     @SerializedName("bodyProfile") val bodyProfile: BodyProfile?,
-    @SerializedName("createdAt")   val createdAt: String
+    @SerializedName("createdAt")   val createdAt: String?,
+    @SerializedName("blockedUsers") val blockedUsers: List<String>? = null,
 )
 
 data class BodyProfile(
@@ -64,14 +67,24 @@ data class RemoteSession(
     @SerializedName("notes")            val notes:            String? = null,
     @SerializedName("technique")        val technique:        String? = null,
     @SerializedName("sessionDate")      val sessionDate:      String? = null,
+    @SerializedName("newAchievements")  val newAchievements:  List<UnlockedAchievement>? = null,
 ) {
+    /** The server sends minutes in [sessionLength] and has no [duration] field. */
+    val durationSeconds: Int get() = sessionLength?.let { (it * 60).roundToInt() } ?: duration
+
     /** Resolves the best available timestamp across old (sessionDate) and new (completedAt) schema. */
     val effectiveDate: String get() = completedAt ?: sessionDate ?: ""
 }
 
+/** Returned by POST /sessions for achievements this session unlocked. */
+data class UnlockedAchievement(
+    @SerializedName("id")    val id:    String,
+    @SerializedName("title") val title: String?,
+)
+
 data class CreateSessionRequest(
     @SerializedName("type") val type: String,
-    @SerializedName("sessionLength") val sessionLength: Int,
+    @SerializedName("sessionLength") val sessionLength: Double,   // minutes
     @SerializedName("cycles") val cycles: Int,
     @SerializedName("completedAt") val completedAt: String,
     @SerializedName("sessionDate") val sessionDate: String,
@@ -295,6 +308,19 @@ data class PostDto(
     @SerializedName("createdAt")    val createdAt:    String         = "",
 )
 
+data class CommentDto(
+    @SerializedName("_id")       val id:        String,
+    @SerializedName("author")    val author:    PostAuthorDto? = null,
+    @SerializedName("text")      val text:      String,
+    @SerializedName("likeCount") val likeCount: Int            = 0,
+    @SerializedName("likedByMe") val likedByMe: Boolean        = false,
+    @SerializedName("createdAt") val createdAt: String?        = null,
+)
+
+data class CreateCommentRequest(
+    @SerializedName("text") val text: String,
+)
+
 data class PostsPage(
     @SerializedName("posts") val posts: List<PostDto>,
     @SerializedName("total") val total: Int,
@@ -317,6 +343,15 @@ data class LikeResponse(
 
 data class ReportRequest(
     @SerializedName("reason") val reason: String = "inappropriate",
+)
+
+// ── Support ───────────────────────────────────────────────────────────────────
+
+data class SupportRequest(
+    @SerializedName("name")     val name:     String,
+    @SerializedName("email")    val email:    String,
+    @SerializedName("message")  val message:  String,
+    @SerializedName("category") val category: String = "android",
 )
 
 // ── Integrations ──────────────────────────────────────────────────────────────

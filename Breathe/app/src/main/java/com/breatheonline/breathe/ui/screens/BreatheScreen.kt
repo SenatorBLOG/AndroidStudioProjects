@@ -1195,6 +1195,15 @@ private fun CompletionOverlay(state: BreatheState, colors: AppColors, onDone: ()
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.subtitle,
             )
+            if (state.unlockedAchievements.isNotEmpty()) {
+                Spacer(Modifier.height(20.dp))
+                Text(
+                    text      = stringResource(R.string.session_unlocked, state.unlockedAchievements.joinToString(", ")),
+                    style     = MaterialTheme.typography.bodyMedium,
+                    color     = colors.primary,
+                    textAlign = TextAlign.Center,
+                )
+            }
             Spacer(Modifier.height(48.dp))
             GlowButton(
                 text     = stringResource(R.string.btn_done),

@@ -1,4 +1,4 @@
-﻿package com.breatheonline.breathe.ui.screens
+package com.breatheonline.breathe.ui.screens
 
 import android.Manifest
 import android.content.Context
@@ -39,7 +39,14 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import android.widget.Toast
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.IconButton
+import com.breatheonline.breathe.ui.components.CommentsSheet
+import com.breatheonline.breathe.utils.unescapeHtml
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -160,7 +167,7 @@ private fun timeAgo(iso: String): String = try {
 } catch (_: Exception) { "" }
 
 private fun authorName(post: PostDto, fallback: String): String =
-    post.author?.name?.takeIf { it.isNotBlank() }
+    post.author?.name?.takeIf { it.isNotBlank() }?.unescapeHtml()
         ?: post.author?.username?.takeIf { it.isNotBlank() }
         ?: fallback
 
@@ -325,6 +332,25 @@ private fun PostsTab(
     var composeText by remember { mutableStateOf("") }
     var composeCat  by remember { mutableStateOf("experience") }
 
+    val context = LocalContext.current
+    LaunchedEffect(state.snackbarMessage) {
+        state.snackbarMessage?.let { message ->
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            viewModel.consumeSnackbar()
+        }
+    }
+
+    state.comments?.let { comments ->
+        CommentsSheet(
+            state     = comments,
+            myUserId  = state.myUserId,
+            colors    = colors,
+            onSend    = viewModel::sendComment,
+            onDelete  = viewModel::deleteComment,
+            onDismiss = viewModel::closeComments,
+        )
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             state          = listState,
@@ -422,7 +448,12 @@ private fun PostsTab(
                         PostCard(
                             post     = post,
                             colors   = colors,
+                            isMine   = state.myUserId != null && post.author?.id == state.myUserId,
                             onLike   = { viewModel.toggleLike(post.id) },
+                            onComments = { viewModel.openComments(post.id) },
+                            onReport = { viewModel.reportPost(post.id) },
+                            onBlock  = { post.author?.id?.let(viewModel::blockUser) },
+                            onDelete = { viewModel.deletePost(post.id) },
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
                         )
                     }
@@ -699,6 +730,10 @@ private fun SpotsTab(
                     selectedPin = null
                 },
                 onFlyTo = { selectedPin = null },
+                onReport = {
+                    viewModel.reportPin(pin.id)
+                    selectedPin = null
+                },
             )
         }
     }
@@ -811,6 +846,7 @@ private fun PinDetailSheet(
     colors: AppColors,
     onLike:  () -> Unit,
     onFlyTo: () -> Unit,
+    onReport: () -> Unit,
 ) {
     val tech = pin.technique ?: "other"
     val tc   = techColor(tech)
@@ -934,6 +970,10 @@ private fun PinDetailSheet(
                 }
             }
         }
+
+        TextButton(onClick = onReport) {
+            Text(stringResource(R.string.post_report), color = colors.subtitle, style = MaterialTheme.typography.labelMedium)
+        }
     }
 }
 
@@ -943,7 +983,12 @@ private fun PinDetailSheet(
 private fun PostCard(
     post:     PostDto,
     colors:   AppColors,
+    isMine:   Boolean,
     onLike:   () -> Unit,
+    onComments: () -> Unit,
+    onReport: () -> Unit,
+    onBlock:  () -> Unit,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val name    = authorName(post, stringResource(R.string.globe_author_fallback))
@@ -998,12 +1043,13 @@ private fun PostCard(
                     fontWeight = FontWeight.SemiBold,
                 )
             }
+            PostMenu(isMine, colors, onReport, onBlock, onDelete)
         }
 
         Spacer(Modifier.height(10.dp))
 
         Text(
-            text     = post.text,
+            text     = post.text.unescapeHtml(),
             style    = MaterialTheme.typography.bodySmall,
             color    = colors.title,
             maxLines = 6,
@@ -1047,21 +1093,49 @@ private fun PostCard(
                     color = heartColor,
                 )
             }
-            if (post.commentCount > 0) {
-                Spacer(Modifier.width(16.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(
-                        imageVector = LucideAppIcons.MessageCircle,
-                        contentDescription = null,
-                        tint = colors.subtitle,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(
-                        text = "${post.commentCount}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = colors.subtitle,
-                    )
-                }
+            Spacer(Modifier.width(16.dp))
+            Row(
+                verticalAlignment     = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier              = Modifier.clickable(onClick = onComments),
+            ) {
+                Icon(
+                    imageVector = LucideAppIcons.MessageCircle,
+                    contentDescription = stringResource(R.string.comments_title),
+                    tint = colors.subtitle,
+                    modifier = Modifier.size(16.dp),
+                )
+                Text(
+                    text = "${post.commentCount}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.subtitle,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PostMenu(
+    isMine: Boolean,
+    colors: AppColors,
+    onReport: () -> Unit,
+    onBlock: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.size(32.dp)) {
+            Icon(Icons.Default.MoreVert, stringResource(R.string.post_menu), tint = colors.subtitle, modifier = Modifier.size(18.dp))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = colors.surface) {
+            val actions = if (isMine) listOf(R.string.post_delete to onDelete)
+                          else listOf(R.string.post_report to onReport, R.string.post_block to onBlock)
+            actions.forEach { (labelRes, action) ->
+                DropdownMenuItem(
+                    text    = { Text(stringResource(labelRes), color = colors.title, style = MaterialTheme.typography.bodyMedium) },
+                    onClick = { open = false; action() },
+                )
             }
         }
     }

@@ -401,7 +401,7 @@
 
     <!-- Achievements screen -->
     <string name="achievements_title_text">Достижения</string>
-    <string name="achievements_subtitle_text">Общий прогресс в приложении, на сайте и по данным здоровья.</string>
+    <string name="achievements_subtitle_text">По вашим занятиям и данным о здоровье.</string>
     <string name="achievements_no_achievements">Нет достижений</string>
     <string name="achievements_levels">Уровни</string>
     <string name="achievements_one_system">Единая система достижений для мобильного, веба и синхронизации здоровья.</string>
@@ -416,7 +416,6 @@
     <string name="achievements_unlocked_on">Получено %1$s</string>
 
     <!-- Fallback achievements -->
-    <string name="achievements_api_unavailable">API достижений недоступно (%1$d)</string>
     <string name="achievement_unit_sessions">сессий</string>
     <string name="achievement_unit_minutes">минут</string>
     <string name="achievement_unit_sources">источников</string>
@@ -424,7 +423,7 @@
     <string name="achievement_unit_hours">часов</string>
 
     <string name="achievement_first_breath_title">Первый вдох</string>
-    <string name="achievement_first_breath_desc">Завершайте сессии медитации в приложении или на сайте. Прогресс общий для обеих платформ.</string>
+    <string name="achievement_first_breath_desc">Завершайте занятия в приложении или на сайте.</string>
     <string name="achievement_first_breath_level_1_title">Старт</string>
     <string name="achievement_first_breath_level_1_desc">Завершите первую сессию.</string>
     <string name="achievement_first_breath_level_2_title">Ритм</string>
@@ -725,4 +724,34 @@
         <item quantity="many">%d активных месяцев</item>
         <item quantity="other">%d активных месяцев</item>
     </plurals>
+
+    <!-- Account, comments, support -->
+    <string name="account_section_title">Аккаунт</string>
+    <string name="account_export">Скачать мои данные</string>
+    <string name="account_delete">Удалить аккаунт</string>
+    <string name="account_delete_title">Удалить аккаунт?</string>
+    <string name="account_delete_body">Аккаунт, занятия, данные о здоровье, посты и комментарии будут удалены навсегда. Отменить это нельзя.</string>
+    <string name="account_delete_type">Введите %1$s для подтверждения</string>
+    <string name="account_delete_word">УДАЛИТЬ</string>
+    <string name="account_delete_confirm">Удалить</string>
+    <string name="account_action_failed">Не получилось. Проверьте интернет и попробуйте ещё раз.</string>
+    <string name="register_password_error">Пароль должен содержать не менее 8 символов</string>
+    <string name="history_delete">Удалить</string>
+    <string name="history_delete_title">Удалить это занятие?</string>
+    <string name="history_delete_body">Оно исчезнет из приложения и с сайта.</string>
+    <string name="history_delete_failed">Не удалось удалить занятие. Проверьте интернет и попробуйте ещё раз.</string>
+    <string name="session_unlocked">🏆 Открыто: %1$s</string>
+    <string name="support_title">Написать в поддержку</string>
+    <string name="support_message">Сообщение (не менее 10 символов)</string>
+    <string name="support_send">Отправить</string>
+    <string name="support_sent">Спасибо! Сообщение отправлено.</string>
+    <string name="support_failed">Не удалось отправить. Попробуйте позже.</string>
+    <string name="comments_title">Комментарии</string>
+    <string name="comments_empty">Комментариев пока нет</string>
+    <string name="comments_hint">Написать комментарий</string>
+    <string name="comments_delete">Удалить комментарий</string>
+    <string name="post_menu">Действия с постом</string>
+    <string name="post_report">Пожаловаться</string>
+    <string name="post_block">Заблокировать пользователя</string>
+    <string name="post_delete">Удалить пост</string>
 </resources>

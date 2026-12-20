@@ -5,7 +5,8 @@ set -u
 mkdir -p walkthrough
 adb logcat -G 16M
 adb logcat -c
-bash ./gradlew connectedDebugAndroidTest --no-configuration-cache
+bash ./gradlew connectedDebugAndroidTest --no-configuration-cache \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.breatheonline.breathe.WalkthroughTest
 status=$?
 adb logcat -d > walkthrough/logcat.txt
 adb logcat -b crash -d > walkthrough/crash.txt

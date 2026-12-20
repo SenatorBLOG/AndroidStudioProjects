@@ -5,7 +5,9 @@ import android.content.SharedPreferences
 import android.util.Log
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import com.google.gson.JsonParser
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.Base64
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -34,6 +36,9 @@ class TokenManager @Inject constructor(
     }
 
     fun isLoggedIn(): Boolean = getToken() != null
+
+    /** The signed-in user's id, read from the token. Used to spot the user's own posts. */
+    fun userId(): String? = getToken()?.let(::userIdFromJwt)
 
     // ── Internal ──────────────────────────────────────────────────────────────
 
@@ -71,6 +76,11 @@ class TokenManager @Inject constructor(
     }
 
     companion object {
+        internal fun userIdFromJwt(token: String): String? = runCatching {
+            val payload = String(Base64.getUrlDecoder().decode(token.split(".")[1]))
+            JsonParser.parseString(payload).asJsonObject["userId"].asString
+        }.getOrNull()
+
         private const val PREFS_FILE = "secure_auth"
         private const val KEY_TOKEN  = "jwt_token"
         private const val TAG        = "TokenManager"

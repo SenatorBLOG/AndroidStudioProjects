@@ -7,17 +7,17 @@ import androidx.lifecycle.viewModelScope
 import com.breatheonline.breathe.data.api.ApiService
 import com.breatheonline.breathe.data.models.AchievementDto
 import com.breatheonline.breathe.data.models.AchievementLevelDto
+import com.breatheonline.breathe.data.models.IntegrationStatusDto
+import com.breatheonline.breathe.data.models.MeditationSession
 import com.breatheonline.breathe.data.repository.MeditationRepository
 import com.breatheonline.breathe.R
 import com.breatheonline.breathe.utils.mergeHeartRateDays
 import com.breatheonline.breathe.utils.mergeSleepDays
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -29,7 +29,6 @@ data class AchievementsState(
     val isLoading: Boolean = true,
     val achievements: List<AchievementDto> = emptyList(),
     val highlights: List<AchievementDto> = emptyList(),
-    val error: String? = null,
 )
 
 @HiltViewModel
@@ -46,75 +45,36 @@ class AchievementsViewModel @Inject constructor(
         refresh()
     }
 
-    fun refresh() {
+    private fun refresh() {
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, error = null) }
+            _state.update { it.copy(isLoading = true) }
 
-            val achievementsDeferred = async { runCatching { apiService.getAchievements() }.getOrNull() }
-            val highlightsDeferred = async { runCatching { apiService.getAchievementHighlights() }.getOrNull() }
-
-            val achievementsResponse = achievementsDeferred.await()
-            val highlightsResponse = highlightsDeferred.await()
-
-            val achievements = achievementsResponse
+            val integrations = runCatching { apiService.getIntegrationStatus() }
+                .getOrNull()
                 ?.takeIf { it.isSuccessful }
                 ?.body()
-                ?.takeIf { it.isNotEmpty() }
+                .orEmpty()
+                .filter { it.connected && it.data != null }
 
-            if (achievements != null) {
-                val highlights = highlightsResponse
-                    ?.takeIf { it.isSuccessful }
-                    ?.body()
-                    ?.items
-                    ?.takeIf { it.isNotEmpty() }
-                    ?: achievements.sortedByDescending { it.currentLevel }.take(3)
-
+            // Room keeps updating as sessions sync, and so do the achievements
+            meditationRepository.getAllSessions().collect { sessions ->
+                val achievements = buildAchievements(sessions, integrations)
                 _state.update {
                     it.copy(
                         isLoading = false,
-                        achievements = achievements.sortedBy { item -> item.title },
-                        highlights = highlights,
+                        achievements = achievements,
+                        highlights = achievements.sortedByDescending { a -> achievementSortScore(a) }.take(3),
                     )
                 }
-                return@launch
-            }
-
-            val fallback = buildFallbackAchievements()
-            _state.update {
-                it.copy(
-                    isLoading = false,
-                    achievements = fallback,
-                    highlights = fallback.sortedByDescending { achievementSortScore(it) }.take(3),
-                    error = achievementsResponse?.let { context.getString(R.string.achievements_api_unavailable, it.code()) },
-                )
             }
         }
     }
 
-    fun getAchievement(slug: String, onResult: (AchievementDto?) -> Unit) {
-        val cached = _state.value.achievements.firstOrNull { it.slug == slug }
-        if (cached != null) {
-            onResult(cached)
-            return
-        }
-
-        viewModelScope.launch {
-            val remote = runCatching { apiService.getAchievement(slug) }.getOrNull()
-                ?.takeIf { it.isSuccessful }
-                ?.body()
-            onResult(remote)
-        }
-    }
-
-    private suspend fun buildFallbackAchievements(): List<AchievementDto> {
-        val localSessions = meditationRepository.getAllSessions().first()
-        val integrations = runCatching { apiService.getIntegrationStatus() }
-            .getOrNull()
-            ?.takeIf { it.isSuccessful }
-            ?.body()
-            .orEmpty()
-            .filter { it.connected && it.data != null }
-
+    /** Computed on the phone from synced sessions and health data: the server has no endpoint for these. */
+    private fun buildAchievements(
+        localSessions: List<MeditationSession>,
+        integrations: List<IntegrationStatusDto>,
+    ): List<AchievementDto> {
         val zone = ZoneId.systemDefault()
         val sessionDates = localSessions.map { Instant.ofEpochMilli(it.date).atZone(zone).toLocalDate() }.toSet()
         val currentStreak = computeCurrentStreak(sessionDates, LocalDate.now(zone))
@@ -305,14 +265,10 @@ class AchievementsViewModel @Inject constructor(
         sourceTypes: List<String>,
     ): AchievementDto {
         val completedLevel = levels.count { currentValue >= it.targetValue }
-        val completedAt = if (completedLevel >= levels.size) lastProgressAt else null
         val status = when {
             completedLevel >= levels.size -> "completed"
             currentValue > 0 -> "in_progress"
             else -> "locked"
-        }
-        val decoratedLevels = levels.map { level ->
-            level.copy(earnedAt = if (currentValue >= level.targetValue) lastProgressAt else null)
         }
         return AchievementDto(
             id = slug,
@@ -327,9 +283,8 @@ class AchievementsViewModel @Inject constructor(
             currentLevel = completedLevel,
             maxLevel = levels.size,
             status = status,
-            levels = decoratedLevels,
+            levels = levels,
             lastProgressAt = lastProgressAt,
-            completedAt = completedAt,
         )
     }
 

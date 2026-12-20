@@ -9,21 +9,26 @@ import javax.inject.Inject
 class MeditationRepository @Inject constructor(
     private val dao: MeditationDao
 ) {
-    fun getAllSessions(): Flow<List<MeditationSession>> {
-        return dao.getAllSessions()
-    }
-    fun getTotalsByDay(): Flow<List<DayTotal>> =
-        dao.getTotalsByDay()
+    fun getAllSessions(): Flow<List<MeditationSession>> = dao.getAllSessions()
 
-    suspend fun insertSession(session: MeditationSession): Long =
-        dao.insertSession(session)
+    fun getTotalsByDay(): Flow<List<DayTotal>> = dao.getTotalsByDay()
 
-    suspend fun markAsSynced(id: Long) =
-        dao.markAsSynced(id)
+    suspend fun getSessionsOnce(): List<MeditationSession> = dao.getSessionsOnce()
 
-    suspend fun updateRemoteId(id: Long, remoteId: String) =
-        dao.updateRemoteId(id, remoteId)
+    suspend fun insertSession(session: MeditationSession): Long = dao.insertSession(session)
 
-    suspend fun getUnsyncedSessions(): List<MeditationSession> =
-        dao.getUnsyncedSessions()
+    suspend fun linkToServer(id: Int, remoteId: String) = dao.linkToServer(id, remoteId)
+
+    suspend fun applyServerState(
+        link: Map<Int, String>,
+        insert: List<MeditationSession>,
+        delete: List<Int>,
+    ) = dao.applyServerState(link, insert, delete)
+
+    suspend fun deleteSessions(ids: List<Int>) = dao.deleteByIds(ids)
+
+    /** Sign-out: removes what is safely on the server, keeps sessions not uploaded yet. */
+    suspend fun deleteSynced() = dao.deleteSynced()
+
+    suspend fun deleteAll() = dao.deleteAll()
 }

@@ -376,7 +376,7 @@
 
     <!-- Achievements screen -->
     <string name="achievements_title_text">Logros</string>
-    <string name="achievements_subtitle_text">Progreso compartido en la app, web y datos de salud conectados.</string>
+    <string name="achievements_subtitle_text">Según tus sesiones y datos de salud conectados.</string>
     <string name="achievements_no_achievements">Sin logros aún</string>
     <string name="achievements_levels">Niveles</string>
     <string name="achievements_one_system">Un sistema de logros para móvil, web y sincronización de salud.</string>
@@ -469,7 +469,6 @@
     <string name="result_natural_breather_technique">Respiración coherente</string>
 
     <!-- Fallback achievements -->
-    <string name="achievements_api_unavailable">La API de logros no está disponible (%1$d)</string>
     <string name="achievement_unit_sessions">sesiones</string>
     <string name="achievement_unit_minutes">minutos</string>
     <string name="achievement_unit_sources">fuentes</string>
@@ -477,7 +476,7 @@
     <string name="achievement_unit_hours">horas</string>
 
     <string name="achievement_first_breath_title">Primer aliento</string>
-    <string name="achievement_first_breath_desc">Completa sesiones de meditación desde la app o el sitio web. El progreso se comparte entre ambos.</string>
+    <string name="achievement_first_breath_desc">Completa sesiones en la app o en el sitio web.</string>
     <string name="achievement_first_breath_level_1_title">Inicio</string>
     <string name="achievement_first_breath_level_1_desc">Completa tu primera sesión.</string>
     <string name="achievement_first_breath_level_2_title">Establecido</string>
@@ -691,4 +690,34 @@
         <item quantity="one">%d mes activo</item>
         <item quantity="other">%d meses activos</item>
     </plurals>
+
+    <!-- Account, comments, support -->
+    <string name="account_section_title">Cuenta</string>
+    <string name="account_export">Exportar mis datos</string>
+    <string name="account_delete">Eliminar cuenta</string>
+    <string name="account_delete_title">¿Eliminar tu cuenta?</string>
+    <string name="account_delete_body">Tu cuenta, sesiones, datos de salud, publicaciones y comentarios se eliminarán para siempre. No se puede deshacer.</string>
+    <string name="account_delete_type">Escribe %1$s para confirmar</string>
+    <string name="account_delete_word">ELIMINAR</string>
+    <string name="account_delete_confirm">Eliminar</string>
+    <string name="account_action_failed">No se pudo completar. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="register_password_error">La contraseña debe tener al menos 8 caracteres</string>
+    <string name="history_delete">Eliminar</string>
+    <string name="history_delete_title">¿Eliminar esta sesión?</string>
+    <string name="history_delete_body">Se eliminará de la app y del sitio web.</string>
+    <string name="history_delete_failed">No se pudo eliminar la sesión. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="session_unlocked">🏆 Desbloqueado: %1$s</string>
+    <string name="support_title">Contactar con soporte</string>
+    <string name="support_message">Tu mensaje (mínimo 10 caracteres)</string>
+    <string name="support_send">Enviar</string>
+    <string name="support_sent">¡Gracias! Tu mensaje se ha enviado.</string>
+    <string name="support_failed">No se pudo enviar. Inténtalo más tarde.</string>
+    <string name="comments_title">Comentarios</string>
+    <string name="comments_empty">Aún no hay comentarios</string>
+    <string name="comments_hint">Escribe un comentario</string>
+    <string name="comments_delete">Eliminar comentario</string>
+    <string name="post_menu">Opciones de la publicación</string>
+    <string name="post_report">Denunciar</string>
+    <string name="post_block">Bloquear usuario</string>
+    <string name="post_delete">Eliminar publicación</string>
 </resources>

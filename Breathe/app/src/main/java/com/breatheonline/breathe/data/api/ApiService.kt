@@ -1,8 +1,10 @@
 package com.breatheonline.breathe.data.api
 
+import okhttp3.ResponseBody
+import com.breatheonline.breathe.data.models.SupportRequest
+import com.breatheonline.breathe.data.models.CreateCommentRequest
+import com.breatheonline.breathe.data.models.CommentDto
 import com.breatheonline.breathe.data.models.AuthResponse
-import com.breatheonline.breathe.data.models.AchievementDto
-import com.breatheonline.breathe.data.models.AchievementHighlightsResponse
 import com.breatheonline.breathe.data.models.ChallengeDto
 import com.breatheonline.breathe.data.models.ChallengeRecommendationDto
 import com.breatheonline.breathe.data.models.CoachMessageRequest
@@ -65,6 +67,12 @@ interface ApiService {
     @GET("auth/me")
     suspend fun getProfile(): Response<User>
 
+    @GET("users/me/export")
+    suspend fun exportData(): Response<ResponseBody>
+
+    @DELETE("users/me")
+    suspend fun deleteAccount(): Response<Unit>
+
     // ── Sessions ──────────────────────────────────────────────────────────────
 
     @GET("sessions")
@@ -75,21 +83,16 @@ interface ApiService {
         @Body request: CreateSessionRequest,
     ): Response<RemoteSession>
 
-    @GET("achievements")
-    suspend fun getAchievements(): Response<List<AchievementDto>>
-
-    @GET("achievements/highlights")
-    suspend fun getAchievementHighlights(
-        @Query("limit") limit: Int = 3,
-    ): Response<AchievementHighlightsResponse>
-
-    @GET("achievements/{slug}")
-    suspend fun getAchievement(@Path("slug") slug: String): Response<AchievementDto>
+    @DELETE("sessions/{id}")
+    suspend fun deleteSession(@Path("id") id: String): Response<Unit>
 
     // ── Journal / NLP ─────────────────────────────────────────────────────────
 
     @GET("nlp/insights")
     suspend fun getNlpInsights(): Response<NlpInsights>
+
+    @POST("nlp/analyze/{sessionId}")
+    suspend fun analyzeNotes(@Path("sessionId") sessionId: String): Response<Unit>
 
     // ── Challenges ────────────────────────────────────────────────────────────
 
@@ -136,6 +139,18 @@ interface ApiService {
     @POST("posts/{id}/report")
     suspend fun reportPost(@Path("id") postId: String, @Body request: ReportRequest): Response<Unit>
 
+    @DELETE("posts/{id}")
+    suspend fun deletePost(@Path("id") postId: String): Response<Unit>
+
+    @GET("posts/{id}/comments")
+    suspend fun getComments(@Path("id") postId: String): Response<List<CommentDto>>
+
+    @POST("posts/{id}/comments")
+    suspend fun createComment(@Path("id") postId: String, @Body request: CreateCommentRequest): Response<CommentDto>
+
+    @DELETE("posts/{postId}/comments/{commentId}")
+    suspend fun deleteComment(@Path("postId") postId: String, @Path("commentId") commentId: String): Response<Unit>
+
     // ── Globe pins ────────────────────────────────────────────────────────────
 
     @GET("globe")
@@ -160,6 +175,11 @@ interface ApiService {
 
     @POST("users/{id}/block")
     suspend fun blockUser(@Path("id") userId: String): Response<Unit>
+
+    // ── Support ───────────────────────────────────────────────────────────────
+
+    @POST("support")
+    suspend fun contactSupport(@Body request: SupportRequest): Response<Unit>
 
     // ── Integrations ──────────────────────────────────────────────────────────
 

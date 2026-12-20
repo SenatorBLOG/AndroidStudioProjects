@@ -86,11 +86,11 @@ internal val FAQ_DATA = listOf(
             ),
             FaqItem(
                 "Can I delete my session history?",
-                "In-app session deletion is not yet available. To remove your session history, contact support and we will process the request for you.",
+                "Yes. Open Stats, then session history, and tap the bin icon next to a session. It is removed from the app and the website.",
             ),
             FaqItem(
                 "How do I delete my account?",
-                "Account deletion is handled by our support team. Contact us and we will permanently remove all your data including sessions, mood logs, and streaks.",
+                "Open Profile and tap Delete account. Your account, sessions, health data, posts and comments are deleted permanently. You can export your data there first.",
             ),
         ),
     ),
@@ -107,7 +107,7 @@ internal val FAQ_DATA = listOf(
             ),
             FaqItem(
                 "How do I report inappropriate content?",
-                "Tap the flag icon on any post to report it. Reported posts are reviewed manually. We aim to act on reports within 24 hours.",
+                "Open the menu on any post and choose Report. Reported posts are reviewed manually. We aim to act on reports within 24 hours.",
             ),
         ),
     ),
