@@ -172,7 +172,6 @@ class SignedInTest {
             // ── Community: post, comment, delete ──────────────────────────────
             tapDesc(R.string.globe_new_post)
             type(0, "It's my first post")
-            device.pressBack()   // hide the keyboard
             device.wait(Until.findObject(By.text(text(R.string.globe_post_button))), 5_000)?.click()
                 ?: run { shot("failure"); throw AssertionError("Share button not shown") }
             waitFor("It's my first post")

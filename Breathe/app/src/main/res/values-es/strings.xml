@@ -192,7 +192,7 @@
     <string name="profile_journal_title">Diario</string>
     <string name="profile_journal_subtitle">Reflexiones y estado de ánimo</string>
     <string name="profile_achievements_title">Logros</string>
-    <string name="profile_achievements_subtitle">Progreso compartido</string>
+    <string name="profile_achievements_subtitle">Tus metas</string>
     <string name="profile_help_faq_title">Ayuda y FAQ</string>
     <string name="profile_help_faq_subtitle">Guías y respuestas</string>
     <string name="profile_music_title">Música</string>
@@ -379,7 +379,7 @@
     <string name="achievements_subtitle_text">Según tus sesiones y datos de salud conectados.</string>
     <string name="achievements_no_achievements">Sin logros aún</string>
     <string name="achievements_levels">Niveles</string>
-    <string name="achievements_one_system">Un sistema de logros para móvil, web y sincronización de salud.</string>
+    <string name="achievements_one_system">Cada sesión cuenta, en el móvil y en la web.</string>
     <string name="achievements_completed">completados</string>
     <string name="achievements_in_progress">en progreso</string>
     <string name="achievements_avg_progress">progreso promedio</string>

@@ -207,7 +207,7 @@
     <string name="profile_journal_title">Дневник</string>
     <string name="profile_journal_subtitle">Размышления и настроение</string>
     <string name="profile_achievements_title">Достижения</string>
-    <string name="profile_achievements_subtitle">Общий прогресс</string>
+    <string name="profile_achievements_subtitle">Ваши цели</string>
     <string name="profile_help_faq_title">Помощь и FAQ</string>
     <string name="profile_help_faq_subtitle">Гиды и ответы</string>
     <string name="profile_music_title">Музыка</string>
@@ -404,7 +404,7 @@
     <string name="achievements_subtitle_text">По вашим занятиям и данным о здоровье.</string>
     <string name="achievements_no_achievements">Нет достижений</string>
     <string name="achievements_levels">Уровни</string>
-    <string name="achievements_one_system">Единая система достижений для мобильного, веба и синхронизации здоровья.</string>
+    <string name="achievements_one_system">Каждое занятие засчитывается: и в приложении, и на сайте.</string>
     <string name="achievements_completed">завершено</string>
     <string name="achievements_in_progress">в процессе</string>
     <string name="achievements_avg_progress">средний прогресс</string>

@@ -207,7 +207,7 @@
     <string name="profile_journal_title">Journal</string>
     <string name="profile_journal_subtitle">Reflections &amp; mood</string>
     <string name="profile_achievements_title">Achievements</string>
-    <string name="profile_achievements_subtitle">Shared progress</string>
+    <string name="profile_achievements_subtitle">Your milestones</string>
     <string name="profile_help_faq_title">Help &amp; FAQ</string>
     <string name="profile_help_faq_subtitle">Guides &amp; answers</string>
     <string name="profile_music_title">Music</string>
@@ -410,7 +410,7 @@
     <string name="achievements_subtitle_text">Based on your sessions and connected health data.</string>
     <string name="achievements_no_achievements">No achievements yet</string>
     <string name="achievements_levels">Levels</string>
-    <string name="achievements_one_system">One achievement system for mobile, web and health sync.</string>
+    <string name="achievements_one_system">Every session counts, on your phone and on the website.</string>
     <string name="achievements_completed">completed</string>
     <string name="achievements_in_progress">in progress</string>
     <string name="achievements_avg_progress">avg progress</string>
