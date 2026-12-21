@@ -1,5 +1,7 @@
 package com.breatheonline.breathe.ui.screens
 
+import com.breatheonline.breathe.utils.localDateFormat
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -83,7 +85,7 @@ fun AchievementsScreen(
                 .padding(horizontal = 8.dp, vertical = 8.dp),
         ) {
             IconButton(onClick = { navController.popBackStack() }) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = colors.primary)
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Back"), tint = colors.primary)
             }
             Column {
                 Text(stringResource(R.string.achievements_title_text), style = MaterialTheme.typography.headlineSmall, color = colors.title)
@@ -146,7 +148,7 @@ fun AchievementDetailScreen(
                 .padding(horizontal = 8.dp, vertical = 8.dp),
         ) {
             IconButton(onClick = { navController.popBackStack() }) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = colors.primary)
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Back"), tint = colors.primary)
             }
             Text(stringResource(R.string.achievements_detail_title), style = MaterialTheme.typography.headlineSmall, color = colors.title)
         }
@@ -186,7 +188,7 @@ fun AchievementDetailScreen(
 fun AchievementHighlightsSection(
     colors: AppColors,
     navController: NavController,
-    title: String = "ACHIEVEMENTS",
+    title: String = tr("ACHIEVEMENTS"),
     viewModel: AchievementsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
@@ -419,12 +421,12 @@ private fun AchievementMetaCard(achievement: AchievementDto, colors: AppColors) 
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        MetaRow("Sources", achievement.sourceTypes.joinToString(" · ").ifBlank { "app · web" }, colors)
-        MetaRow("Last progress", formatAchievementDate(achievement.lastProgressAt) ?: "Not started yet", colors)
-        MetaRow("Completed", if (achievement.status == "completed") "Yes" else "Not yet", colors)
+        MetaRow(tr("Sources"), achievement.sourceTypes.joinToString(" · ").ifBlank { "app · web" }, colors)
+        MetaRow(tr("Last progress"), formatAchievementDate(achievement.lastProgressAt) ?: tr("Not started yet"), colors)
+        MetaRow(tr("Completed"), if (achievement.status == "completed") tr("Yes") else tr("Not yet"), colors)
         val nextLevel = achievement.levels.firstOrNull { it.targetValue > achievement.currentValue }
         MetaRow(
-            "Next target",
+            tr("Next target"),
             nextLevel?.let { "${formatValue(it.targetValue)} ${achievement.unit} · ${it.label}" } ?: "All levels complete",
             colors,
         )
@@ -463,7 +465,7 @@ private fun AchievementLevelCard(achievement: AchievementDto, level: Achievement
                 Text(level.description ?: "", color = colors.subtitle, style = MaterialTheme.typography.bodySmall)
             }
             Text(
-                text = if (unlocked) "Unlocked" else "${(levelProgress * 100).roundToInt()}%",
+                text = if (unlocked) tr("Unlocked") else "${(levelProgress * 100).roundToInt()}%",
                 color = tint,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -558,14 +560,14 @@ private fun achievementProgress(achievement: AchievementDto): Int {
 private fun progressSummary(achievement: AchievementDto): String {
     val next = achievement.levels.firstOrNull { it.targetValue > achievement.currentValue }
     return if (next == null) {
-        "Completed ${achievement.maxLevel}/${achievement.maxLevel} levels"
+        tr("Completed %1\$s/%2\$s levels", achievement.maxLevel, achievement.maxLevel)
     } else {
         "${formatValue(achievement.currentValue)} / ${formatValue(next.targetValue)} ${achievement.unit}"
     }
 }
 
 private fun levelSummary(achievement: AchievementDto): String =
-    "Level ${achievement.currentLevel}/${achievement.maxLevel}"
+    tr("Level %1\$s/%2\$s", achievement.currentLevel, achievement.maxLevel)
 
 private fun accentColor(achievement: AchievementDto, colors: AppColors): Color = when (achievement.category) {
     "sleep" -> Color(0xFF5E81FF)
@@ -616,7 +618,7 @@ private fun formatValue(value: Double): String =
 
 private fun formatAchievementDate(raw: String?): String? = raw?.let {
     runCatching {
-        DateTimeFormatter.ofPattern("MMM d, yyyy")
+        localDateFormat("MMM d, yyyy")
             .withZone(ZoneId.systemDefault())
             .format(Instant.parse(it))
     }.getOrNull()

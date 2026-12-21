@@ -1,5 +1,7 @@
 package com.breatheonline.breathe.ui.screens.profile
 
+import com.breatheonline.breathe.utils.localDateFormat
+import com.breatheonline.breathe.utils.tr
 import android.content.Context
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -357,7 +359,7 @@ private fun HealthDataRow(
         ) {
             latestSleep?.let { s ->
                 HealthMetricChip(
-                    label = "Sleep",
+                    label = tr("Sleep"),
                     value = "${s.duration / 60}h ${s.duration % 60}m",
                     color = providerColor,
                     colors = colors,
@@ -377,8 +379,8 @@ private fun HealthDataRow(
                 val rate = h.restingRate ?: h.avgRate
                 rate?.let {
                     HealthMetricChip(
-                        label  = "Heart",
-                        value  = "$it bpm",
+                        label  = tr("Heart"),
+                        value  = tr("%1\$s bpm", it),
                         color  = providerColor,
                         colors = colors,
                     )
@@ -388,7 +390,7 @@ private fun HealthDataRow(
 
         latestMetricDate?.let { rawDate ->
             Text(
-                text  = "Latest data date: ${formatMetricDate(rawDate)}",
+                text  = tr("Latest data date: %1\$s", formatMetricDate(rawDate)),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.subtitle.copy(alpha = 0.7f),
             )
@@ -642,10 +644,10 @@ private fun formatRelativeTime(isoString: String): String = runCatching {
     val instant = Instant.parse(isoString)
     val diffMin = (Instant.now().epochSecond - instant.epochSecond) / 60
     when {
-        diffMin < 1    -> "just now"
-        diffMin < 60   -> "${diffMin}m ago"
-        diffMin < 1440 -> "${diffMin / 60}h ago"
-        else           -> DateTimeFormatter.ofPattern("MMM d")
+        diffMin < 1    -> tr("just now")
+        diffMin < 60   -> tr("%1\$sm ago", diffMin)
+        diffMin < 1440 -> tr("%1\$sh ago", diffMin / 60)
+        else           -> localDateFormat("MMM d")
             .withZone(ZoneId.systemDefault())
             .format(instant)
     }
@@ -653,5 +655,5 @@ private fun formatRelativeTime(isoString: String): String = runCatching {
 
 private fun formatMetricDate(raw: String): String = runCatching {
     val date = parseHealthDate(raw) ?: return@runCatching raw
-    DateTimeFormatter.ofPattern("MMM d").format(date)
+    localDateFormat("MMM d").format(date)
 }.getOrDefault(raw)

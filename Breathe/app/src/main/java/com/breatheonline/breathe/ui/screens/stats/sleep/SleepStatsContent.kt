@@ -1,5 +1,7 @@
 package com.breatheonline.breathe.ui.screens.stats.sleep
 
+import com.breatheonline.breathe.utils.localDateFormat
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -108,9 +110,11 @@ internal fun SleepStatsContent(
         }
         item {
             SleepInsightBlock(
-                paragraph = buildLocalInsight(
-                    day = day,
-                    wakeRegularity = state.sleepWeekView?.schedule?.wakeRegularity ?: Regularity.UNKNOWN,
+                paragraph = tr(
+                    buildLocalInsight(
+                        day = day,
+                        wakeRegularity = state.sleepWeekView?.schedule?.wakeRegularity ?: Regularity.UNKNOWN,
+                    ),
                 ),
                 prompts = prompts,
                 feedback = state.sleepInsightFeedback,
@@ -226,19 +230,19 @@ private fun SleepHighlightsRow(
 ) {
     val items = when (state.sleepView) {
         SleepView.DAY -> listOf(
-            SleepHighlight("Sleep debt", state.sleepDayView?.deltaVsAvg7dMin?.let(::sleepDebtLabel) ?: "No trend"),
-            SleepHighlight("Deep sleep", state.sleepDayView?.stageTotals?.deepMin?.let(::formatCompactDuration) ?: "--"),
-            SleepHighlight("Recovery", state.sleepDayView?.qualityLabel ?: "--"),
+            SleepHighlight(tr("Sleep debt"), state.sleepDayView?.deltaVsAvg7dMin?.let(::sleepDebtLabel) ?: tr("No trend")),
+            SleepHighlight(tr("Deep sleep"), state.sleepDayView?.stageTotals?.deepMin?.let(::formatCompactDuration) ?: "--"),
+            SleepHighlight(tr("Recovery"), state.sleepDayView?.qualityLabel?.let { tr(it) } ?: "--"),
         )
         SleepView.WEEK -> listOf(
-            SleepHighlight("Avg duration", formatCompactDuration(state.sleepWeekView?.idealAvgMin ?: 0)),
-            SleepHighlight("Avg score", (state.sleepWeekView?.scoreAvg ?: 0).toString()),
-            SleepHighlight("Wake regularity", regularityLabel(state.sleepWeekView?.schedule?.wakeRegularity ?: Regularity.UNKNOWN)),
+            SleepHighlight(tr("Avg duration"), formatCompactDuration(state.sleepWeekView?.idealAvgMin ?: 0)),
+            SleepHighlight(tr("Avg score"), (state.sleepWeekView?.scoreAvg ?: 0).toString()),
+            SleepHighlight(tr("Wake regularity"), regularityLabel(state.sleepWeekView?.schedule?.wakeRegularity ?: Regularity.UNKNOWN)),
         )
         SleepView.MONTH -> listOf(
-            SleepHighlight("Avg duration", formatCompactDuration(state.sleepMonthView?.idealAvgMin ?: 0)),
-            SleepHighlight("Avg score", (state.sleepMonthView?.scoreAvg ?: 0).toString()),
-            SleepHighlight("Bedtime regularity", regularityLabel(state.sleepMonthView?.schedule?.fallAsleepRegularity ?: Regularity.UNKNOWN)),
+            SleepHighlight(tr("Avg duration"), formatCompactDuration(state.sleepMonthView?.idealAvgMin ?: 0)),
+            SleepHighlight(tr("Avg score"), (state.sleepMonthView?.scoreAvg ?: 0).toString()),
+            SleepHighlight(tr("Bedtime regularity"), regularityLabel(state.sleepMonthView?.schedule?.fallAsleepRegularity ?: Regularity.UNKNOWN)),
         )
     }
 
@@ -312,50 +316,50 @@ private data class SleepHighlight(
 
 private fun buildHeroSummary(state: StatsState): SleepHeroSummary {
     val day = state.sleepDayView ?: error("sleep day view required")
-    val dayDate = day.date.format(DateTimeFormatter.ofPattern("MMM d"))
+    val dayDate = day.date.format(localDateFormat("MMM d"))
     return when (state.sleepView) {
         SleepView.DAY -> SleepHeroSummary(
-            eyebrow = "Night overview - $dayDate",
+            eyebrow = tr("Night overview - %1\$s", dayDate),
             title = formatDuration(day.durationMin),
             qualityLabel = day.qualityLabel,
             score = day.score,
             metrics = listOf(
-                SleepHeroMetric("Bedtime", day.bedtime),
-                SleepHeroMetric("Wake-up", day.wakeTime),
-                SleepHeroMetric("Sleeping HR", day.avgSleepingHrBpm?.let { "$it bpm" } ?: "No data"),
+                SleepHeroMetric(tr("Bedtime"), day.bedtime),
+                SleepHeroMetric(tr("Wake-up"), day.wakeTime),
+                SleepHeroMetric(tr("Sleeping HR"), day.avgSleepingHrBpm?.let { tr("%1\$s bpm", it) } ?: tr("No data")),
             ),
-            deltaLine = day.deltaVsAvg7dMin?.let { deltaLabel(it, "7-day avg") },
+            deltaLine = day.deltaVsAvg7dMin?.let { deltaLabel(it, tr("7-day avg")) },
         )
 
         SleepView.WEEK -> {
             val week = state.sleepWeekView
             SleepHeroSummary(
-                eyebrow = week?.rangeLabel ?: "Weekly sleep",
+                eyebrow = week?.rangeLabel ?: tr("Weekly sleep"),
                 title = formatDuration(week?.idealAvgMin ?: day.durationMin),
                 qualityLabel = qualityLabelForScore(week?.scoreAvg ?: day.score),
                 score = week?.scoreAvg ?: day.score,
                 metrics = listOf(
-                    SleepHeroMetric("Avg bedtime", formatClock(week?.schedule?.avgFallAsleepMinOfDay)),
-                    SleepHeroMetric("Avg wake-up", formatClock(week?.schedule?.avgWakeMinOfDay)),
-                    SleepHeroMetric("Regularity", regularityLabel(week?.schedule?.wakeRegularity ?: Regularity.UNKNOWN)),
+                    SleepHeroMetric(tr("Avg bedtime"), formatClock(week?.schedule?.avgFallAsleepMinOfDay)),
+                    SleepHeroMetric(tr("Avg wake-up"), formatClock(week?.schedule?.avgWakeMinOfDay)),
+                    SleepHeroMetric(tr("Regularity"), regularityLabel(week?.schedule?.wakeRegularity ?: Regularity.UNKNOWN)),
                 ),
-                deltaLine = week?.scoreDeltaVsPrevWeek?.let { deltaLabel(it, "last week", unit = "") },
+                deltaLine = week?.scoreDeltaVsPrevWeek?.let { deltaLabel(it, tr("last week"), unit = "") },
             )
         }
 
         SleepView.MONTH -> {
             val month = state.sleepMonthView
             SleepHeroSummary(
-                eyebrow = month?.monthLabel ?: "Monthly sleep",
+                eyebrow = month?.monthLabel ?: tr("Monthly sleep"),
                 title = formatDuration(month?.idealAvgMin ?: day.durationMin),
                 qualityLabel = qualityLabelForScore(month?.scoreAvg ?: day.score),
                 score = month?.scoreAvg ?: day.score,
                 metrics = listOf(
-                    SleepHeroMetric("Avg bedtime", formatClock(month?.schedule?.avgFallAsleepMinOfDay)),
-                    SleepHeroMetric("Avg wake-up", formatClock(month?.schedule?.avgWakeMinOfDay)),
-                    SleepHeroMetric("Regularity", regularityLabel(month?.schedule?.wakeRegularity ?: Regularity.UNKNOWN)),
+                    SleepHeroMetric(tr("Avg bedtime"), formatClock(month?.schedule?.avgFallAsleepMinOfDay)),
+                    SleepHeroMetric(tr("Avg wake-up"), formatClock(month?.schedule?.avgWakeMinOfDay)),
+                    SleepHeroMetric(tr("Regularity"), regularityLabel(month?.schedule?.wakeRegularity ?: Regularity.UNKNOWN)),
                 ),
-                deltaLine = month?.idealDeltaVsPrevMonthMin?.let { deltaLabel(it, "last month") },
+                deltaLine = month?.idealDeltaVsPrevMonthMin?.let { deltaLabel(it, tr("last month")) },
             )
         }
     }
@@ -364,18 +368,18 @@ private fun buildHeroSummary(state: StatsState): SleepHeroSummary {
 private fun buildSleepPrompts(state: StatsState): List<String> {
     val day = state.sleepDayView ?: return emptyList()
     val prompts = mutableListOf<String>()
-    if (day.durationMin < 420) prompts += "Help me build an earlier bedtime routine"
-    if (day.stageTotals.deepMin < (day.durationMin * 0.15f).toInt()) prompts += "How can I increase deep sleep?"
+    if (day.durationMin < 420) prompts += tr("Help me build an earlier bedtime routine")
+    if (day.stageTotals.deepMin < (day.durationMin * 0.15f).toInt()) prompts += tr("How can I increase deep sleep?")
     if (state.sleepWeekView?.schedule?.wakeRegularity == Regularity.IRREGULAR) {
-        prompts += "How do I stabilize my wake-up time?"
+        prompts += tr("How do I stabilize my wake-up time?")
     }
-    if (prompts.size < 3) prompts += "Suggest a breathing technique before sleep"
-    if (prompts.size < 3) prompts += "Why is my sleep quality dropping?"
+    if (prompts.size < 3) prompts += tr("Suggest a breathing technique before sleep")
+    if (prompts.size < 3) prompts += tr("Why is my sleep quality dropping?")
     return prompts.distinct().take(3)
 }
 
 private fun buildSelectionLabel(state: StatsState): String = when (state.sleepView) {
-    SleepView.DAY -> state.sleepDayView?.date?.format(DateTimeFormatter.ofPattern("EEEE, MMM d")) ?: "--"
+    SleepView.DAY -> state.sleepDayView?.date?.format(localDateFormat("EEEE, MMM d")) ?: "--"
     SleepView.WEEK -> state.sleepWeekView?.rangeLabel ?: "--"
     SleepView.MONTH -> state.sleepMonthView?.monthLabel ?: "--"
 }
@@ -383,7 +387,7 @@ private fun buildSelectionLabel(state: StatsState): String = when (state.sleepVi
 private fun formatDuration(minutes: Int): String {
     val hours = minutes / 60
     val mins = minutes % 60
-    return if (mins == 0) "$hours hrs" else "$hours hrs $mins mins"
+    return if (mins == 0) tr("%1\$s hrs", hours) else tr("%1\$s hrs %2\$s mins", hours, mins)
 }
 
 private fun formatCompactDuration(minutes: Int): String {
@@ -394,29 +398,29 @@ private fun formatCompactDuration(minutes: Int): String {
 }
 
 private fun deltaLabel(delta: Int, target: String, unit: String = "m"): String {
-    if (delta == 0) return "On par with $target"
+    if (delta == 0) return tr("On par with %1\$s", target)
     val amount = if (unit.isBlank()) abs(delta).toString() else "${abs(delta)}$unit"
-    return if (delta > 0) "+$amount vs $target" else "-$amount vs $target"
+    return if (delta > 0) tr("%1\$s vs %2\$s", "+$amount", target) else tr("%1\$s vs %2\$s", "-$amount", target)
 }
 
 private fun sleepDebtLabel(delta: Int): String = when {
-    delta >= 30 -> "Ahead by ${delta}m"
-    delta <= -30 -> "Behind by ${abs(delta)}m"
-    else -> "Near baseline"
+    delta >= 30 -> tr("Ahead by %1\$sm", delta)
+    delta <= -30 -> tr("Behind by %1\$sm", abs(delta))
+    else -> tr("Near baseline")
 }
 
 private fun formatClock(minutes: Int?): String =
     if (minutes == null) "--:--" else "%02d:%02d".format((minutes / 60) % 24, minutes % 60)
 
 private fun regularityLabel(regularity: Regularity): String = when (regularity) {
-    Regularity.REGULAR -> "Regular"
-    Regularity.IRREGULAR -> "Irregular"
-    Regularity.UNKNOWN -> "Unknown"
+    Regularity.REGULAR -> tr("Regular")
+    Regularity.IRREGULAR -> tr("Irregular")
+    Regularity.UNKNOWN -> tr("Unknown")
 }
 
 private fun qualityLabelForScore(score: Int): String = when {
-    score >= 80 -> "Excellent"
-    score >= 60 -> "Good"
-    score >= 40 -> "Fair"
-    else -> "Poor"
+    score >= 80 -> tr("Excellent")
+    score >= 60 -> tr("Good")
+    score >= 40 -> tr("Fair")
+    else -> tr("Poor")
 }

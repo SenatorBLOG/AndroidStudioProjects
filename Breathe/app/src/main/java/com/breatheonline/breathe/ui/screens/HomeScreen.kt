@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -250,7 +251,7 @@ fun HomeScreen(
                         )
                         Spacer(Modifier.width(4.dp))
                         Text(
-                            text  = "$bpm bpm",
+                            text  = tr("%1\$s bpm", bpm),
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.subtitle,
                         )
@@ -546,7 +547,7 @@ private fun TechniqueCard(
         ) {
             Icon(
                 imageVector        = exercise.icon,
-                contentDescription = exercise.label,
+                contentDescription = tr(exercise.label),
                 tint               = colors.primary,
                 modifier           = Modifier.size(20.dp),
             )
@@ -554,7 +555,7 @@ private fun TechniqueCard(
         Spacer(Modifier.width(10.dp))
         Column {
             Text(
-                text       = exercise.label,
+                text       = tr(exercise.label),
                 style      = MaterialTheme.typography.titleSmall,
                 color      = colors.title,
                 fontWeight = FontWeight.SemiBold,
@@ -621,7 +622,7 @@ private fun HeroTechniqueCard(
         ) {
             Icon(
                 imageVector        = exercise.icon,
-                contentDescription = exercise.label,
+                contentDescription = tr(exercise.label),
                 tint               = colors.primary,
                 modifier           = Modifier.size(28.dp),
             )
@@ -635,7 +636,7 @@ private fun HeroTechniqueCard(
                 modifier      = Modifier.padding(bottom = 2.dp),
             )
             Text(
-                text       = exercise.label,
+                text       = tr(exercise.label),
                 style      = MaterialTheme.typography.titleMedium,
                 color      = colors.title,
                 fontWeight = FontWeight.Bold,

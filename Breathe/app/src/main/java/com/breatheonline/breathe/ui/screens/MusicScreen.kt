@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
+import com.breatheonline.breathe.utils.tr
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -118,7 +119,7 @@ fun MusicScreen(colors: AppColors) {
                     if (state.selectedGenre == MusicGenre.ALL) "meditation" else state.selectedGenre.tag
                 )
             }) {
-                Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = colors.subtitle, modifier = Modifier.size(18.dp))
+                Icon(Icons.Default.Refresh, contentDescription = tr("Refresh"), tint = colors.subtitle, modifier = Modifier.size(18.dp))
             }
         }
 
@@ -255,7 +256,7 @@ private fun SearchBar(query: String, onQueryChange: (String) -> Unit, colors: Ap
             Spacer(Modifier.width(8.dp))
             Icon(
                 imageVector        = Icons.Default.Clear,
-                contentDescription = "Clear",
+                contentDescription = tr("Clear"),
                 tint               = colors.subtitle,
                 modifier           = Modifier.size(16.dp).clickable { onQueryChange("") },
             )
@@ -504,7 +505,7 @@ private fun MiniPlayer(
                 ) {
                     Icon(
                         imageVector        = if (state.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = if (state.isPlaying) "Pause" else "Play",
+                        contentDescription = if (state.isPlaying) tr("Pause") else tr("Play"),
                         tint               = colors.onPrimary,
                         modifier           = Modifier.size(22.dp),
                     )

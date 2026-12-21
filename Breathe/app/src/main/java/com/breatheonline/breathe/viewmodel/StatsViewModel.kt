@@ -1,5 +1,7 @@
 package com.breatheonline.breathe.viewmodel
 
+import com.breatheonline.breathe.utils.localDateFormat
+import com.breatheonline.breathe.utils.tr
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -597,7 +599,7 @@ class StatsViewModel @Inject constructor(
     }
 
     private fun buildHeatmap28Local(list: List<MeditationSession>, today: LocalDate): List<HeatCell> {
-        val fmt = DateTimeFormatter.ofPattern("M/d")
+        val fmt = localDateFormat("M/d")
         val daysSinceSunday = today.dayOfWeek.value % 7   // Sun=0 … Sat=6
         val start = today.minusDays((daysSinceSunday + 21).toLong())  // 4 full Sun-Sat weeks
         val dayMins = (0..27).associate { n ->
@@ -709,7 +711,7 @@ class StatsViewModel @Inject constructor(
     }
 
     private fun buildHeatmap28(list: List<RemoteSession>, today: LocalDate, dates: Map<String, LocalDate>): List<HeatCell> {
-        val fmt = DateTimeFormatter.ofPattern("M/d")
+        val fmt = localDateFormat("M/d")
         val daysSinceSunday = today.dayOfWeek.value % 7   // Sun=0 … Sat=6
         val start = today.minusDays((daysSinceSunday + 21).toLong())  // 4 full Sun-Sat weeks
         val dayMins = (0..27).associate { n ->
@@ -737,15 +739,15 @@ class StatsViewModel @Inject constructor(
         // Sessions from the website have no technique
         list.mapNotNull { it.type?.takeIf(String::isNotBlank) }.groupingBy { it }.eachCount()
             .maxByOrNull { it.value }?.let { (type, count) ->
-                cards += InsightCard("🌟", "Favourite technique",
-                    "${typeLabel(type)} is your go-to. Sessions: $count.")
+                cards += InsightCard("🌟", tr("Favourite technique"),
+                    tr("%1\$s is your go-to. Sessions: %2\$s.", typeLabel(type), count))
             }
 
         list.mapNotNull { it.timeOfDay?.takeIf { t -> t.isNotBlank() } }
             .groupingBy { it }.eachCount()
             .maxByOrNull { it.value }?.let { (time, _) ->
-                cards += InsightCard(timeEmoji(time), "Best time of day",
-                    "You practise most in the $time. Keep that rhythm!")
+                cards += InsightCard(timeEmoji(time), tr("Best time of day"),
+                    tr("You practise most often: %1\$s. Keep that rhythm!", tr(time.lowercase())))
             }
 
         val moodDeltas = list.mapNotNull { s ->
@@ -755,8 +757,8 @@ class StatsViewModel @Inject constructor(
         }
         if (moodDeltas.isNotEmpty()) {
             val avg = moodDeltas.average()
-            cards += InsightCard(if (avg >= 0) "😌" else "📉", "Mood lift",
-                "Average mood change per session: ${if (avg >= 0) "+" else ""}${"%.1f".format(avg)} pts.")
+            cards += InsightCard(if (avg >= 0) "😌" else "📉", tr("Mood lift"),
+                tr("Average mood change per session: %1\$s pts.", "${if (avg >= 0) "+" else ""}${"%.1f".format(avg)}"))
         }
 
         val sorted = list.sortedBy { it.effectiveDate }; val half = sorted.size / 2
@@ -764,8 +766,8 @@ class StatsViewModel @Inject constructor(
         val secondCalm = sorted.drop(half).mapNotNull { it.calmnessScore }
         if (firstCalm.isNotEmpty() && secondCalm.isNotEmpty()) {
             val diff = secondCalm.average() - firstCalm.average()
-            if (diff > 0.3) cards += InsightCard("📈", "Calmness improving",
-                "Your calmness score has grown +${"%.1f".format(diff)} pts over time!")
+            if (diff > 0.3) cards += InsightCard("📈", tr("Calmness improving"),
+                tr("Your calmness score has grown +%1\$s pts over time!", "%.1f".format(diff)))
         }
         return cards
     }
@@ -815,13 +817,13 @@ class StatsViewModel @Inject constructor(
         val latest = stats.latestSleepMin
         return when {
             avgSleep == null && latest == null ->
-                "Daily sleep insight: connect sleep data to start building your nightly baseline."
+                tr("Daily sleep insight: connect sleep data to start building your nightly baseline.")
             avgSleep != null && avgSleep >= 480 ->
-                "Daily sleep insight: your recent sleep is holding near ${formatSleepDuration(avgSleep)}. Keep bedtime consistent."
+                tr("Daily sleep insight: your recent sleep is holding near %1\$s. Keep bedtime consistent.", formatSleepDuration(avgSleep))
             avgSleep != null ->
-                "Daily sleep insight: you're averaging ${formatSleepDuration(avgSleep)}. Aim for a slightly earlier wind-down tonight."
+                tr("Daily sleep insight: you're averaging %1\$s. Aim for a slightly earlier wind-down tonight.", formatSleepDuration(avgSleep))
             else ->
-                "Daily sleep insight: last night landed at ${formatSleepDuration(latest!!)}. Try to repeat the same sleep window."
+                tr("Daily sleep insight: last night landed at %1\$s. Try to repeat the same sleep window.", formatSleepDuration(latest!!))
         }
     }
 

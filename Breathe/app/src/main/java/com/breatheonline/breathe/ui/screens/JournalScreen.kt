@@ -1,5 +1,7 @@
 package com.breatheonline.breathe.ui.screens
 
+import com.breatheonline.breathe.utils.localDateFormat
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -292,9 +294,9 @@ private fun SentimentBar(dist: SentimentDist, accent: Color) {
             if (dist.negative > 0) Box(Modifier.weight(dist.negative.toFloat()).fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(NegativeRed))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            LegendDot("Positive ${dist.positive}", accent)
-            LegendDot("Neutral ${dist.neutral}",   NeutralBlue)
-            LegendDot("Difficult ${dist.negative}", NegativeRed)
+            LegendDot("${tr("Positive")} ${dist.positive}", accent)
+            LegendDot("${tr("Neutral")} ${dist.neutral}",   NeutralBlue)
+            LegendDot("${tr("Difficult")} ${dist.negative}", NegativeRed)
         }
     }
 }
@@ -351,7 +353,7 @@ private fun JournalEntry(
         runCatching {
             val inst = Instant.parse(session.sessionDate)
             val zdt  = inst.atZone(ZoneId.systemDefault())
-            val date = zdt.format(DateTimeFormatter.ofPattern("EEE, MMM d"))
+            val date = zdt.format(localDateFormat("EEE, MMM d"))
             val time = zdt.format(DateTimeFormatter.ofPattern("HH:mm"))
             date to time
         }.getOrDefault("" to "")
@@ -580,7 +582,7 @@ private fun TipRow(colors: AppColors) {
     ) {
         Icon(Icons.Default.AutoAwesome, null, tint = colors.primary, modifier = Modifier.size(12.dp).padding(top = 1.dp))
         Text(
-            "The more you journal, the better the AI understands your emotional patterns and can recommend the right technique at the right time.",
+            tr("The more you journal, the better the AI understands your emotional patterns and can recommend the right technique at the right time."),
             style      = MaterialTheme.typography.bodySmall,
             color      = colors.subtitle,
             lineHeight = 17.sp,
@@ -683,7 +685,7 @@ private fun groupByMonth(sessions: List<JournalSession>): LinkedHashMap<String, 
     sessions.forEach { s ->
         val key = runCatching {
             Instant.parse(s.sessionDate).atZone(zone).format(fmt)
-        }.getOrDefault("Unknown")
+        }.getOrDefault(tr("Unknown"))
         result.getOrPut(key) { mutableListOf() }.add(s)
     }
     return result as LinkedHashMap<String, List<JournalSession>>

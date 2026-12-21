@@ -1,5 +1,7 @@
 package com.breatheonline.breathe.ui.screens
 
+import com.breatheonline.breathe.utils.localDateFormat
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -85,7 +87,7 @@ fun HealthStatsScreen(
             IconButton(onClick = { navController.popBackStack() }) {
                 Icon(
                     imageVector        = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = tr("Back"),
                     tint               = colors.primary,
                 )
             }
@@ -172,7 +174,7 @@ private fun HealthContent(state: HealthState, colors: AppColors) {
                     AggregateTile(
                         icon   = Icons.Default.Favorite,
                         label  = stringResource(R.string.health_resting_hr),
-                        value  = "$hr bpm",
+                        value  = tr("%1\$s bpm", hr),
                         sub    = stringResource(R.string.health_latest_reading),
                         color  = accentHr,
                         colors = colors,
@@ -623,5 +625,5 @@ private fun sourceLabel(provider: String) = when (provider) {
 
 private fun formatChartDateLabel(raw: String): String {
     val parsed = parseHealthDate(raw) ?: return raw.takeLast(5)
-    return parsed.format(DateTimeFormatter.ofPattern("M/d"))
+    return parsed.format(localDateFormat("M/d"))
 }

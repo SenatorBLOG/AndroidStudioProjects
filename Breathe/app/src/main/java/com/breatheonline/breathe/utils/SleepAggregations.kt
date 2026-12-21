@@ -195,7 +195,7 @@ private fun buildNightMetrics(
         NightMetric(
             label = "Continuity",
             value = continuityLabel,
-            status = if (awakeSegments > 0) "$awakeSegments awake segments" else "$awakeMin min awake",
+            status = if (awakeSegments > 0) tr("%1\$s awake segments", awakeSegments) else tr("%1\$s min awake", awakeMin),
             supporting = "Derived from awake minutes and visible awake segments. Stable nights usually improve recovery quality.",
             tone = continuityTone,
         ),

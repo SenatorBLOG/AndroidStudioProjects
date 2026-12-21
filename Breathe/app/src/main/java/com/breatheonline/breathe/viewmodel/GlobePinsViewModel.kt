@@ -9,6 +9,7 @@ import com.breatheonline.breathe.data.models.CreatePinRequest
 import com.breatheonline.breathe.data.models.GlobePinDto
 import com.breatheonline.breathe.data.models.GlobeStatsDto
 import com.breatheonline.breathe.data.models.ReportRequest
+import com.breatheonline.breathe.utils.tr
 import com.breatheonline.breathe.utils.UserPrefsKeys
 import com.breatheonline.breathe.utils.userPrefs
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -38,6 +39,7 @@ data class GlobePinsUiState(
     val status:          PinsStatus        = PinsStatus.Loading,
     val filterTech:      String            = "all",
     val isAddingPin:     Boolean           = false,
+    val addedPinId:      String?           = null,
     val snackbarMessage: String?           = null,
 )
 
@@ -97,6 +99,16 @@ class GlobePinsViewModel @Inject constructor(
         _state.update { it.copy(filterTech = tech) }
         loadPins()
     }
+
+    /** Fetches the photo of a place that was opened. */
+    fun loadPinDetails(pinId: String) {
+        viewModelScope.launch {
+            val photo = runCatching { apiService.getPin(pinId).body()?.photoUrl }.getOrNull() ?: return@launch
+            _state.update { s -> s.copy(pins = s.pins.map { if (it.id == pinId) it.copy(photoUrl = photo) else it }) }
+        }
+    }
+
+    fun consumeAddedPin() { _state.update { it.copy(addedPinId = null) } }
 
     fun likePin(pinId: String) {
         val original = _state.value.pins.find { it.id == pinId } ?: return
@@ -196,14 +208,17 @@ class GlobePinsViewModel @Inject constructor(
                                 pins       = listOfNotNull(pin) + s.pins,
                                 status     = PinsStatus.Success,
                                 isAddingPin = false,
+                                addedPinId  = pin?.id,
                             )
                         }
+                        loadStats()
                     } else {
-                        _state.update { it.copy(isAddingPin = false) }
+                        val message = if (resp.code() == 401) tr("Sign in to add a place.") else tr("Could not add the place. Try again.")
+                        _state.update { it.copy(isAddingPin = false, snackbarMessage = message) }
                     }
                 }
                 .onFailure {
-                    _state.update { it.copy(isAddingPin = false) }
+                    _state.update { it.copy(isAddingPin = false, snackbarMessage = tr("Network error. Check your connection and try again.")) }
                 }
         }
     }

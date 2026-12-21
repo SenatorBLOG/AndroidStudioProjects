@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.profile
 
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -107,7 +108,7 @@ internal fun ProfileFormTab(
         // ── BMI — always visible outside the collapsible ──────────────────────
         if (bmi != null) {
             ProfileChip(
-                text   = "BMI ${"%.1f".format(bmi)} ${bmiLabel.orEmpty()}",
+                text   = tr("BMI %1\$s %2\$s", "%.1f".format(bmi), tr(bmiLabel.orEmpty())),
                 colors = colors,
                 active = true,
             )

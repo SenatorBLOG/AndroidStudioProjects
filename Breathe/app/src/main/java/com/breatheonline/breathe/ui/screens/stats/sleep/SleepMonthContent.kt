@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.stats.sleep
 
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +22,7 @@ internal fun SleepMonthContent(
             points = view.scorePoints,
             avg = view.scoreAvg,
             deltaLine = view.scoreDeltaVsPrevMonth?.let { d ->
-                if (d == 0) null else if (d > 0) "↑ $d vs last month" else "↓ ${-d} vs last month"
+                if (d == 0) null else if (d > 0) tr("%1\$s vs last month", "↑ $d") else tr("%1\$s vs last month", "↓ ${-d}")
             },
             baseline = view.scoreBaseline,
             colors = colors,
@@ -31,9 +32,9 @@ internal fun SleepMonthContent(
         Spacer(Modifier.height(16.dp))
         IdealSleepDurationChart(
             stacks = view.idealDuration,
-            avgLabel = "${view.idealAvgMin / 60} hrs ${view.idealAvgMin % 60} m",
+            avgLabel = tr("%1\$s hrs %2\$s mins", view.idealAvgMin / 60, view.idealAvgMin % 60),
             deltaLine = view.idealDeltaVsPrevMonthMin?.let { d ->
-                if (d == 0) null else if (d > 0) "↑ $d m vs last month" else "↓ ${-d} m vs last month"
+                if (d == 0) null else if (d > 0) tr("%1\$s vs last month", tr("%1\$s min", "↑ $d")) else tr("%1\$s vs last month", tr("%1\$s min", "↓ ${-d}"))
             },
             colors = colors,
         )

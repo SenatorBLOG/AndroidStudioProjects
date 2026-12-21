@@ -1,11 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
-import android.Manifest
-import android.content.Context
-import android.content.pm.PackageManager
-import android.location.LocationManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -35,21 +30,17 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Forum
-import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import android.widget.Toast
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.IconButton
-import com.breatheonline.breathe.ui.components.CommentsSheet
-import com.breatheonline.breathe.utils.unescapeHtml
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -68,9 +59,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -83,15 +72,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.breatheonline.breathe.R
-import com.breatheonline.breathe.data.models.GlobePinDto
 import com.breatheonline.breathe.data.models.PostDto
+import com.breatheonline.breathe.ui.components.CommentsSheet
 import com.breatheonline.breathe.ui.icons.LucideAppIcons
 import com.breatheonline.breathe.ui.theme.AppColors
+import com.breatheonline.breathe.utils.tr
+import com.breatheonline.breathe.utils.unescapeHtml
 import com.breatheonline.breathe.viewmodel.GlobePinsViewModel
-import com.breatheonline.breathe.viewmodel.PinsStatus
 import com.breatheonline.breathe.viewmodel.PostsStatus
 import com.breatheonline.breathe.viewmodel.PostsViewModel
 import java.time.Duration
@@ -120,7 +109,7 @@ private val AVATAR_COLORS = listOf(
     Color(0xFFFBBF24), Color(0xFF60A5FA), Color(0xFFF87171),
 )
 
-private val TECHNIQUE_LABELS = mapOf(
+internal val TECHNIQUE_LABELS = mapOf(
     "box"       to "Box",
     "4-7-8"     to "4-7-8",
     "wim-hof"   to "Wim Hof",
@@ -140,7 +129,7 @@ private val TECHNIQUE_COLORS = mapOf(
     "other"     to Color(0xFF94A3B8),
 )
 
-private val FILTER_TECHS = listOf("all" to "All") +
+internal val FILTER_TECHS = listOf("all" to "All") +
     TECHNIQUE_LABELS.entries.map { it.key to it.value }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -156,13 +145,13 @@ private fun catColor(cat: String): Color = when (cat) {
 private fun avatarColor(name: String): Color =
     AVATAR_COLORS[name.hashCode().absoluteValue % AVATAR_COLORS.size]
 
-private fun timeAgo(iso: String): String = try {
+internal fun timeAgo(iso: String): String = try {
     val secs = Duration.between(Instant.parse(iso), Instant.now()).seconds
     when {
         secs < 60     -> "just now"
-        secs < 3_600  -> "${secs / 60}m ago"
-        secs < 86_400 -> "${secs / 3_600}h ago"
-        else          -> "${secs / 86_400}d ago"
+        secs < 3_600  -> tr("%1\$sm ago", secs / 60)
+        secs < 86_400 -> tr("%1\$sh ago", secs / 3_600)
+        else          -> tr("%1\$sd ago", secs / 86_400)
     }
 } catch (_: Exception) { "" }
 
@@ -171,9 +160,9 @@ private fun authorName(post: PostDto, fallback: String): String =
         ?: post.author?.username?.takeIf { it.isNotBlank() }
         ?: fallback
 
-private fun techColor(tech: String): Color = TECHNIQUE_COLORS[tech] ?: Color(0xFF94A3B8)
-private fun techLabel(tech: String): String = TECHNIQUE_LABELS[tech] ?: tech.replaceFirstChar { it.uppercase() }
-private fun techIcon(tech: String): ImageVector = when (tech) {
+internal fun techColor(tech: String): Color = TECHNIQUE_COLORS[tech] ?: Color(0xFF94A3B8)
+internal fun techLabel(tech: String): String = TECHNIQUE_LABELS[tech]?.let { tr(it) } ?: tech.replaceFirstChar { it.uppercase() }
+internal fun techIcon(tech: String): ImageVector = when (tech) {
     "box" -> LucideAppIcons.MapPin
     "4-7-8" -> LucideAppIcons.MoonStar
     "wim-hof" -> LucideAppIcons.Zap
@@ -189,17 +178,6 @@ private fun postCategoryIcon(cat: String): ImageVector = when (cat) {
     "achievement" -> LucideAppIcons.Trophy
     "tip" -> LucideAppIcons.Lightbulb
     else -> LucideAppIcons.MessageCircle
-}
-
-/** Hex color string for a breathing technique — used for Mapbox circle annotations. */
-private fun techHex(tech: String?): String = when (tech) {
-    "box"       -> "#3A82F7"
-    "4-7-8"     -> "#7AC4FF"
-    "wim-hof"   -> "#FF9A5C"
-    "coherent"  -> "#4ADE80"
-    "belly"     -> "#FFD97D"
-    "alternate" -> "#C084FC"
-    else        -> "#94A3B8"
 }
 
 // ── Screen ────────────────────────────────────────────────────────────────────
@@ -376,7 +354,7 @@ private fun PostsTab(
                                 .padding(horizontal = 14.dp, vertical = 8.dp),
                         ) {
                             Text(
-                                text       = label,
+                                text       = tr(label),
                                 style      = MaterialTheme.typography.labelMedium,
                                 color      = if (selected) colors.onPrimary else colors.subtitle,
                                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
@@ -435,7 +413,7 @@ private fun PostsTab(
                             Spacer(Modifier.height(12.dp))
                             Text(stringResource(R.string.globe_no_posts), style = MaterialTheme.typography.bodyMedium, color = colors.subtitle)
                             Text(
-                                text     = "Be the first to share!",
+                                text     = tr("Be the first to share!"),
                                 style    = MaterialTheme.typography.bodySmall,
                                 color    = colors.label,
                                 modifier = Modifier.padding(top = 4.dp),
@@ -520,463 +498,6 @@ private fun PostsTab(
     }
 }
 
-// ── Spots tab — Mapbox native map ─────────────────────────────────────────────
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SpotsTab(
-    colors:    AppColors,
-    viewModel: GlobePinsViewModel,
-) {
-    val state by viewModel.state.collectAsState()
-    val scope = rememberCoroutineScope()
-    var selectedPin by remember { mutableStateOf<GlobePinDto?>(null) }
-    var showAddPin  by remember { mutableStateOf(false) }
-    val snackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
-
-    LaunchedEffect(state.snackbarMessage) {
-        state.snackbarMessage?.let { msg ->
-            scope.launch { snackbarHostState.showSnackbar(msg) }
-            viewModel.consumeSnackbar()
-        }
-    }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            item {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(FILTER_TECHS) { (key, label) ->
-                        val selected = state.filterTech == key
-                        val tc = if (key == "all") colors.primary else techColor(key)
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .background(
-                                    color = if (selected) tc else colors.surface,
-                                    shape = RoundedCornerShape(20.dp),
-                                )
-                                .clickable { viewModel.setFilterTech(key) }
-                                .padding(horizontal = 12.dp, vertical = 6.dp),
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                if (key != "all") {
-                                    Icon(
-                                        imageVector = techIcon(key),
-                                        contentDescription = null,
-                                        tint = if (selected) Color.White else tc,
-                                        modifier = Modifier.size(14.dp),
-                                    )
-                                }
-                                Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (selected) Color.White else colors.subtitle,
-                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            state.stats?.let { stats ->
-                item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        GlobeStatBadge("${stats.totalPins} spots", colors)
-                        GlobeStatBadge("${stats.countries} countries", colors)
-                    }
-                }
-            }
-            item {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(colors.surface)
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.spots_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = colors.title,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = stringResource(R.string.spots_intro),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.subtitle,
-                    )
-                }
-            }
-            when (val status = state.status) {
-                is PinsStatus.Loading -> items(5) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(112.dp)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(colors.surface.copy(alpha = 0.55f)),
-                    )
-                }
-                is PinsStatus.Error -> item {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(colors.surface)
-                            .padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(
-                            text = status.message,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.title,
-                            textAlign = TextAlign.Center,
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        TextButton(onClick = viewModel::loadPins) {
-                            Text(stringResource(R.string.btn_retry), color = colors.primary)
-                        }
-                    }
-                }
-                is PinsStatus.Empty -> item {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(colors.surface)
-                            .padding(28.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.LocationOn,
-                            contentDescription = null,
-                            tint = colors.subtitle,
-                            modifier = Modifier.size(44.dp),
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        Text(stringResource(R.string.globe_no_spots), style = MaterialTheme.typography.titleMedium, color = colors.title)
-                        Text(
-                            text = "Add the first breathing place for this technique.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.subtitle,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                }
-                is PinsStatus.Success -> items(state.pins, key = { it.id }) { pin ->
-                    SpotCard(pin = pin, colors = colors, onOpen = { selectedPin = pin })
-                }
-            }
-        }
-
-        // ── FAB — add new spot ─────────────────────────────────────────────────
-        FloatingActionButton(
-            onClick        = { showAddPin = true },
-            containerColor = colors.primary,
-            contentColor   = colors.onPrimary,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .navigationBarsPadding()
-                .padding(end = 20.dp, bottom = 20.dp),
-        ) {
-            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.globe_add_spot))
-        }
-
-        androidx.compose.material3.SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding(),
-            snackbar = { androidx.compose.material3.Snackbar(it) },
-        )
-    }
-
-    // ── Add-pin bottom sheet ──────────────────────────────────────────────────
-    if (showAddPin) {
-        ModalBottomSheet(
-            onDismissRequest = { showAddPin = false },
-            sheetState       = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor   = colors.surface,
-            dragHandle       = { BottomSheetDefaults.DragHandle(color = colors.subtitle.copy(alpha = 0.4f)) },
-        ) {
-            AddPinSheet(
-                colors    = colors,
-                isAdding  = state.isAddingPin,
-                onAdd     = { lat, lng, city, country, title, note, technique ->
-                    viewModel.createPin(lat, lng, city, country, title, note, technique)
-                    showAddPin = false
-                },
-                onDismiss = { showAddPin = false },
-            )
-        }
-    }
-
-    // ── Pin detail bottom sheet ───────────────────────────────────────────────
-    selectedPin?.let { pin ->
-        ModalBottomSheet(
-            onDismissRequest = { selectedPin = null },
-            sheetState       = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor   = colors.surface,
-            dragHandle       = { BottomSheetDefaults.DragHandle(color = colors.subtitle.copy(alpha = 0.4f)) },
-        ) {
-            PinDetailSheet(
-                pin    = pin,
-                colors = colors,
-                onLike = {
-                    viewModel.likePin(pin.id)
-                    selectedPin = null
-                },
-                onFlyTo = { selectedPin = null },
-                onReport = {
-                    viewModel.reportPin(pin.id)
-                    selectedPin = null
-                },
-            )
-        }
-    }
-}
-
-@Composable
-private fun SpotCard(
-    pin: GlobePinDto,
-    colors: AppColors,
-    onOpen: () -> Unit,
-) {
-    val tech = pin.technique ?: "other"
-    val location = listOfNotNull(
-        pin.city?.takeIf { it.isNotBlank() },
-        pin.country?.takeIf { it.isNotBlank() },
-    ).joinToString(", ")
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(colors.surface)
-            .clickable(onClick = onOpen)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(techColor(tech).copy(alpha = 0.14f)),
-            ) {
-                Icon(
-                    imageVector = techIcon(tech),
-                    contentDescription = techLabel(tech),
-                    tint = techColor(tech),
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = pin.title ?: "Meditation spot",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = colors.title,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (location.isNotBlank()) {
-                    Text(
-                        text = location,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.subtitle,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            Box(
-                modifier = Modifier
-                    .background(techColor(tech).copy(alpha = 0.14f), RoundedCornerShape(10.dp))
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-            ) {
-                Text(
-                    text = techLabel(tech),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = techColor(tech),
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-        }
-
-        if (!pin.note.isNullOrBlank()) {
-            Text(
-                text = pin.note,
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.title.copy(alpha = 0.84f),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "by ${pin.username ?: "Anonymous"}",
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.subtitle,
-            )
-            Text(
-                text = "${pin.likeCount} likes",
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.subtitle,
-            )
-        }
-    }
-}
-
-// ── Pin detail sheet ──────────────────────────────────────────────────────────
-
-@Composable
-private fun PinDetailSheet(
-    pin:    GlobePinDto,
-    colors: AppColors,
-    onLike:  () -> Unit,
-    onFlyTo: () -> Unit,
-    onReport: () -> Unit,
-) {
-    val tech = pin.technique ?: "other"
-    val tc   = techColor(tech)
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp)
-            .padding(bottom = 32.dp)
-            .navigationBarsPadding(),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(tc.copy(alpha = 0.15f)),
-            ) {
-                Icon(
-                    imageVector = techIcon(tech),
-                    contentDescription = techLabel(tech),
-                    tint = tc,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text       = pin.title ?: "Meditation spot",
-                    style      = MaterialTheme.typography.titleMedium,
-                    color      = colors.title,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                val location = listOfNotNull(
-                    pin.city?.takeIf    { it.isNotBlank() },
-                    pin.country?.takeIf { it.isNotBlank() },
-                ).joinToString(", ")
-                if (location.isNotBlank()) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(
-                            imageVector = LucideAppIcons.MapPin,
-                            contentDescription = null,
-                            tint = colors.subtitle,
-                            modifier = Modifier.size(14.dp),
-                        )
-                        Text(
-                            text = location,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.subtitle,
-                        )
-                    }
-                }
-            }
-            Box(
-                modifier = Modifier
-                    .background(tc.copy(alpha = 0.15f), RoundedCornerShape(8.dp))
-                    .padding(horizontal = 8.dp, vertical = 3.dp),
-            ) {
-                Text(
-                    text       = techLabel(tech),
-                    style      = MaterialTheme.typography.labelSmall,
-                    color      = tc,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-        }
-
-        if (!pin.note.isNullOrBlank()) {
-            Text(
-                text  = pin.note,
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.title.copy(alpha = 0.85f),
-            )
-        }
-
-        Text(
-            text  = "by ${pin.username ?: "Anonymous"} · ${timeAgo(pin.createdAt ?: "")}",
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.subtitle,
-        )
-
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(
-                onClick  = onFlyTo,
-                modifier = Modifier.weight(1f),
-                colors   = ButtonDefaults.buttonColors(
-                    containerColor = colors.primary,
-                    contentColor   = colors.onPrimary,
-                ),
-                shape = RoundedCornerShape(12.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(
-                        imageVector = LucideAppIcons.Globe,
-                        contentDescription = null,
-                        tint = colors.onPrimary,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(stringResource(R.string.globe_fly_there))
-                }
-            }
-            Button(
-                onClick  = onLike,
-                modifier = Modifier.weight(1f),
-                colors   = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFF87171).copy(alpha = 0.15f),
-                    contentColor   = Color(0xFFF87171),
-                ),
-                shape = RoundedCornerShape(12.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(
-                        imageVector = LucideAppIcons.Heart,
-                        contentDescription = null,
-                        tint = Color(0xFFF87171),
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text("${pin.likeCount}")
-                }
-            }
-        }
-
-        TextButton(onClick = onReport) {
-            Text(stringResource(R.string.post_report), color = colors.subtitle, style = MaterialTheme.typography.labelMedium)
-        }
-    }
-}
-
 // ── Post card ─────────────────────────────────────────────────────────────────
 
 @Composable
@@ -1037,7 +558,7 @@ private fun PostCard(
                     .padding(horizontal = 8.dp, vertical = 3.dp),
             ) {
                 Text(
-                    text       = post.category.replaceFirstChar { it.uppercase() },
+                    text       = tr(post.category.replaceFirstChar { it.uppercase() }),
                     style      = MaterialTheme.typography.labelSmall,
                     color      = cc,
                     fontWeight = FontWeight.SemiBold,
@@ -1143,22 +664,6 @@ private fun PostMenu(
 
 // ── Globe stat badge ──────────────────────────────────────────────────────────
 
-@Composable
-private fun GlobeStatBadge(text: String, colors: AppColors) {
-    Box(
-        modifier = Modifier
-            .background(colors.surface.copy(alpha = 0.88f), RoundedCornerShape(20.dp))
-            .padding(horizontal = 10.dp, vertical = 4.dp),
-    ) {
-        Text(
-            text       = text,
-            style      = MaterialTheme.typography.labelSmall,
-            color      = colors.title,
-            fontWeight = FontWeight.SemiBold,
-        )
-    }
-}
-
 // ── Compose post sheet ────────────────────────────────────────────────────────
 
 @Composable
@@ -1228,7 +733,7 @@ private fun ComposePostSheet(
                             modifier = Modifier.size(16.dp),
                         )
                         Text(
-                            text = label,
+                            text = tr(label),
                             style = MaterialTheme.typography.labelMedium,
                             color = if (selected) colors.onPrimary else colors.subtitle,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
@@ -1264,199 +769,8 @@ private fun ComposePostSheet(
     }
 }
 
-// ── Add pin sheet ─────────────────────────────────────────────────────────────
-
 @Composable
-private fun AddPinSheet(
-    colors:    AppColors,
-    isAdding:  Boolean,
-    onAdd:     (lat: Double, lng: Double, city: String, country: String, title: String, note: String, technique: String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val context = LocalContext.current
-
-    var lat       by remember { mutableStateOf<Double?>(null) }
-    var lng       by remember { mutableStateOf<Double?>(null) }
-    var city      by remember { mutableStateOf("") }
-    var country   by remember { mutableStateOf("") }
-    var title     by remember { mutableStateOf("") }
-    var note      by remember { mutableStateOf("") }
-    var technique by remember { mutableStateOf("other") }
-    var gpsError  by remember { mutableStateOf("") }
-
-    val locationLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { grants ->
-        val granted = grants[Manifest.permission.ACCESS_FINE_LOCATION]   == true ||
-                      grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
-        if (granted) {
-            val loc = getLastLocation(context)
-            if (loc != null) { lat = loc.first; lng = loc.second; gpsError = "" }
-            else gpsError = "Location unavailable"
-        } else {
-            gpsError = "Permission denied"
-        }
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp)
-            .padding(bottom = 28.dp)
-            .navigationBarsPadding(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(
-            text       = "Add meditation spot",
-            style      = MaterialTheme.typography.titleMedium,
-            color      = colors.title,
-            fontWeight = FontWeight.SemiBold,
-        )
-
-        // GPS row
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            if (lat != null && lng != null) {
-                Icon(Icons.Default.LocationOn, null, tint = colors.primary, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    text     = "%.4f, %.4f".format(lat, lng),
-                    style    = MaterialTheme.typography.labelMedium,
-                    color    = colors.title,
-                    modifier = Modifier.weight(1f),
-                )
-            } else {
-                Text(
-                    text     = if (gpsError.isNotBlank()) gpsError else "No location set",
-                    style    = MaterialTheme.typography.labelMedium,
-                    color    = if (gpsError.isNotBlank()) Color(0xFFF87171) else colors.subtitle,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            TextButton(onClick = {
-                val hasFine   = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)   == PackageManager.PERMISSION_GRANTED
-                val hasCoarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-                if (hasFine || hasCoarse) {
-                    val loc = getLastLocation(context)
-                    if (loc != null) { lat = loc.first; lng = loc.second; gpsError = "" }
-                    else gpsError = "Location unavailable"
-                } else {
-                    locationLauncher.launch(arrayOf(
-                        Manifest.permission.ACCESS_FINE_LOCATION,
-                        Manifest.permission.ACCESS_COARSE_LOCATION,
-                    ))
-                }
-            }) { Text(stringResource(R.string.globe_use_gps), color = colors.primary) }
-        }
-
-        OutlinedTextField(
-            value         = title,
-            onValueChange = { title = it },
-            label         = { Text(stringResource(R.string.globe_title_optional), color = colors.subtitle) },
-            placeholder   = { Text(stringResource(R.string.globe_meditation_spot), color = colors.subtitle.copy(alpha = 0.5f)) },
-            singleLine    = true,
-            modifier      = Modifier.fillMaxWidth(),
-            colors        = outlineFieldColors(colors),
-        )
-
-        OutlinedTextField(
-            value         = note,
-            onValueChange = { if (it.length <= 300) note = it },
-            label         = { Text(stringResource(R.string.globe_note_optional), color = colors.subtitle) },
-            modifier      = Modifier.fillMaxWidth().height(96.dp),
-            maxLines      = 4,
-            colors        = outlineFieldColors(colors),
-        )
-
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
-                value         = city,
-                onValueChange = { city = it },
-                label         = { Text(stringResource(R.string.globe_city), color = colors.subtitle) },
-                singleLine    = true,
-                modifier      = Modifier.weight(1f),
-                colors        = outlineFieldColors(colors),
-            )
-            OutlinedTextField(
-                value         = country,
-                onValueChange = { country = it },
-                label         = { Text(stringResource(R.string.globe_country), color = colors.subtitle) },
-                singleLine    = true,
-                modifier      = Modifier.weight(1f),
-                colors        = outlineFieldColors(colors),
-            )
-        }
-
-        Text(stringResource(R.string.globe_technique), style = MaterialTheme.typography.labelMedium, color = colors.subtitle)
-
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(TECHNIQUE_LABELS.entries.toList()) { (key, label) ->
-                val selected = technique == key
-                val tc       = techColor(key)
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .background(
-                            color = if (selected) tc else colors.surface,
-                            shape = RoundedCornerShape(20.dp),
-                        )
-                        .border(
-                            width = 1.dp,
-                            color = if (selected) tc else colors.subtitle.copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(20.dp),
-                        )
-                        .clickable { technique = key }
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Icon(
-                            imageVector = techIcon(key),
-                            contentDescription = null,
-                            tint = if (selected) Color.White else tc,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (selected) Color.White else colors.subtitle,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                        )
-                    }
-                }
-            }
-        }
-
-        Spacer(Modifier.height(4.dp))
-
-        Button(
-            onClick  = {
-                onAdd(lat ?: 0.0, lng ?: 0.0, city, country, title, note, technique)
-            },
-            enabled  = (lat != null && lng != null) && !isAdding,
-            modifier = Modifier.fillMaxWidth(),
-            colors   = ButtonDefaults.buttonColors(
-                containerColor         = colors.primary,
-                contentColor           = colors.onPrimary,
-                disabledContainerColor = colors.primary.copy(alpha = 0.4f),
-            ),
-            shape = RoundedCornerShape(14.dp),
-        ) {
-            if (isAdding) {
-                CircularProgressIndicator(
-                    color       = colors.onPrimary,
-                    strokeWidth = 2.dp,
-                    modifier    = Modifier.size(18.dp),
-                )
-            } else {
-                Text(stringResource(R.string.globe_pin_spot), fontWeight = FontWeight.SemiBold)
-            }
-        }
-    }
-}
-
-// ── Internal helpers ──────────────────────────────────────────────────────────
-
-@Composable
-private fun outlineFieldColors(colors: AppColors) = OutlinedTextFieldDefaults.colors(
+internal fun outlineFieldColors(colors: AppColors) = OutlinedTextFieldDefaults.colors(
     focusedBorderColor   = colors.primary,
     unfocusedBorderColor = colors.subtitle.copy(alpha = 0.3f),
     focusedTextColor     = colors.title,
@@ -1464,16 +778,4 @@ private fun outlineFieldColors(colors: AppColors) = OutlinedTextFieldDefaults.co
     focusedLabelColor    = colors.primary,
     cursorColor          = colors.primary,
 )
-
-private fun getLastLocation(context: Context): Pair<Double, Double>? {
-    val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-    for (provider in listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)) {
-        try {
-            @Suppress("MissingPermission")
-            val loc = lm.getLastKnownLocation(provider)
-            if (loc != null) return loc.latitude to loc.longitude
-        } catch (_: Exception) {}
-    }
-    return null
-}
 

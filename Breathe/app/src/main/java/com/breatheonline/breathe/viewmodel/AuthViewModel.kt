@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.viewmodel
 
+import com.breatheonline.breathe.utils.tr
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.breatheonline.breathe.data.models.AuthResponse
@@ -41,7 +42,7 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             repository.login(email, password)
                 .onSuccess { _loginState.value = AuthUiState.Success(it) }
-                .onFailure { _loginState.value = AuthUiState.Error(it.message ?: "Login failed") }
+                .onFailure { _loginState.value = AuthUiState.Error(it.message?.let { m -> tr(m) } ?: tr("Login failed")) }
         }
     }
 
@@ -51,7 +52,7 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             repository.register(name, email, password)
                 .onSuccess { _registerState.value = AuthUiState.Success(it) }
-                .onFailure { _registerState.value = AuthUiState.Error(it.message ?: "Registration failed") }
+                .onFailure { _registerState.value = AuthUiState.Error(it.message?.let { m -> tr(m) } ?: tr("Registration failed")) }
         }
     }
 

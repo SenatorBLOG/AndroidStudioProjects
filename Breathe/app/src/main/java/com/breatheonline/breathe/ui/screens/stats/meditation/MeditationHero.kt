@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.stats.meditation
 
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -43,30 +44,30 @@ internal fun HealthPanel(health: HealthSummary, colors: AppColors) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
-            text = "Health data",
+            text = tr("Health data"),
             style = MaterialTheme.typography.titleSmall,
             color = colors.title,
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (health.avgSleep7dMin != null) {
                 val h = health.avgSleep7dMin / 60; val m = health.avgSleep7dMin % 60
-                HealthTile(Icons.Default.Hotel, "AVG SLEEP", if (m > 0) "${h}h ${m}m" else "${h}h", colors, Modifier.weight(1f))
+                HealthTile(Icons.Default.Hotel, tr("AVG SLEEP"), if (m > 0) "${h}h ${m}m" else "${h}h", colors, Modifier.weight(1f))
             } else { Spacer(Modifier.weight(1f)) }
             if (health.avgHrv7d != null) {
-                HealthTile(Icons.Default.TrendingUp, "AVG HRV", "${health.avgHrv7d}ms", colors, Modifier.weight(1f))
+                HealthTile(Icons.Default.TrendingUp, tr("AVG HRV"), "${health.avgHrv7d}ms", colors, Modifier.weight(1f))
             } else { Spacer(Modifier.weight(1f)) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (health.restingHr != null) {
-                HealthTile(Icons.Default.Favorite, "RESTING HR", "${health.restingHr} bpm", colors, Modifier.weight(1f))
+                HealthTile(Icons.Default.Favorite, tr("RESTING HR"), tr("%1\$s bpm", health.restingHr), colors, Modifier.weight(1f))
             } else { Spacer(Modifier.weight(1f)) }
             if (health.recoveryScore != null) {
-                HealthTile(Icons.Default.AutoAwesome, "RECOVERY", "${health.recoveryScore}/100", colors, Modifier.weight(1f))
+                HealthTile(Icons.Default.AutoAwesome, tr("RECOVERY"), "${health.recoveryScore}/100", colors, Modifier.weight(1f))
             } else { Spacer(Modifier.weight(1f)) }
         }
         if (health.sources.isNotEmpty()) {
             Text(
-                text  = "From: ${health.sources.joinToString(", ") { healthSourceLabel(it) }}",
+                text  = tr("From: %1\$s", health.sources.joinToString(", ") { healthSourceLabel(it) }),
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                 color = colors.subtitle.copy(alpha = 0.5f),
                 modifier = Modifier.padding(horizontal = 2.dp),

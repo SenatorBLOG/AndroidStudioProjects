@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.components
 
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -127,7 +128,7 @@ fun AiCoachBottomSheet(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text          = "AI COACH",
+                        text          = tr("AI COACH"),
                         style         = MaterialTheme.typography.labelSmall,
                         color         = colors.subtitle,
                         letterSpacing = 3.sp,
@@ -136,7 +137,7 @@ fun AiCoachBottomSheet(
                     state.messagesLeft?.let { left ->
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text  = "$left left today",
+                            text  = tr("%1\$s left today", left),
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.subtitle.copy(alpha = 0.55f),
                         )
@@ -144,10 +145,10 @@ fun AiCoachBottomSheet(
                 }
                 Row {
                     IconButton(onClick = viewModel::reset) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Reset", tint = colors.subtitle, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Refresh, contentDescription = tr("Reset"), tint = colors.subtitle, modifier = Modifier.size(18.dp))
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", tint = colors.subtitle, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.Close, contentDescription = tr("Close"), tint = colors.subtitle, modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -212,7 +213,7 @@ fun AiCoachBottomSheet(
 
             // "Powered by Gemini" footer
             Text(
-                text      = "POWERED BY GEMINI AI",
+                text      = tr("POWERED BY GEMINI AI"),
                 style     = MaterialTheme.typography.labelSmall,
                 color     = colors.subtitle.copy(alpha = 0.30f),
                 letterSpacing = 1.5.sp,
@@ -298,7 +299,7 @@ private fun CoachBubble(
                     .padding(horizontal = 14.dp, vertical = 8.dp),
             ) {
                 Text(
-                    text       = "Try ${message.technique.label}",
+                    text       = tr("Try %1\$s", message.technique.label),
                     style      = MaterialTheme.typography.labelMedium,
                     color      = colors.onPrimary,
                     fontWeight = FontWeight.SemiBold,
@@ -441,7 +442,7 @@ private fun InputRow(
                 ) {
                     if (value.isEmpty()) {
                         Text(
-                            "Ask about meditation...",
+                            tr("Ask about meditation..."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.subtitle.copy(alpha = 0.45f),
                         )
@@ -462,7 +463,7 @@ private fun InputRow(
         ) {
             Icon(
                 imageVector        = Icons.Default.Send,
-                contentDescription = "Send",
+                contentDescription = tr("Send"),
                 tint               = if (canSend) colors.onPrimary else colors.subtitle.copy(alpha = 0.35f),
                 modifier           = Modifier.size(18.dp),
             )
@@ -487,13 +488,13 @@ private fun LimitBanner(hoursUntilReset: Int, colors: AppColors) {
     ) {
         Column {
             Text(
-                text       = "Daily limit reached",
+                text       = tr("Daily limit reached"),
                 style      = MaterialTheme.typography.labelMedium,
                 color      = colors.primary,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text     = "Resets in ${hoursUntilReset}h. Create an account for more queries.",
+                text     = tr("Resets in %1\$sh. Create an account for more queries.", hoursUntilReset),
                 style    = MaterialTheme.typography.labelSmall,
                 color    = colors.subtitle,
                 modifier = Modifier.padding(top = 3.dp),

@@ -1,5 +1,9 @@
 package com.breatheonline.breathe.ui.screens.stats.meditation
 
+import com.breatheonline.breathe.utils.tr
+import java.util.Locale
+import java.time.format.TextStyle
+import java.time.DayOfWeek
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -53,7 +57,7 @@ internal fun DurationDonutSection(buckets: DurationBuckets, colors: AppColors) {
         Color(0xFF4AE8A0),
         Color(0xFF4AE8A0).copy(alpha = 0.55f),
     )
-    val labels   = listOf("Short ≤5m", "Medium 6-15m", "Long 16-30m", "Extended 30+m")
+    val labels   = listOf(tr("Short ≤5m"), tr("Medium 6-15m"), tr("Long 16-30m"), tr("Extended 30+m"))
     val counts   = listOf(buckets.short, buckets.medium, buckets.long, buckets.extended)
     val total    = buckets.total.toFloat()
     // Use precomputed actual average; fall back to bucket-midpoint estimate only if unavailable
@@ -71,7 +75,7 @@ internal fun DurationDonutSection(buckets: DurationBuckets, colors: AppColors) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            text = "Session duration",
+            text = tr("Session duration"),
             style = MaterialTheme.typography.titleSmall,
             color = colors.title,
         )
@@ -114,7 +118,7 @@ internal fun DurationDonutSection(buckets: DurationBuckets, colors: AppColors) {
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        "avg min",
+                        tr("avg min"),
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                         color = colors.subtitle,
                     )
@@ -211,7 +215,7 @@ internal fun StatsCardsGrid(state: StatsState, colors: AppColors) {
         else if (state.avgSessionMinPrev7d == 0) 100f
         else (state.avgSessionMin7d - state.avgSessionMinPrev7d).toFloat() / state.avgSessionMinPrev7d * 100f
 
-    val wdNames      = listOf("Sun","Mon","Tue","Wed","Thu","Fri","Sat")
+    val wdNames      = (0..6).map { DayOfWeek.of(if (it == 0) 7 else it).getDisplayName(TextStyle.SHORT, Locale.getDefault()) }
     val bestWdIdx    = state.weekdayAverages.indices.maxByOrNull { state.weekdayAverages[it] } ?: 0
     val maxWdAvg     = state.weekdayAverages.maxOrNull()?.coerceAtLeast(0.01f) ?: 1f
 
@@ -220,7 +224,7 @@ internal fun StatsCardsGrid(state: StatsState, colors: AppColors) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
-            text = "This week",
+            text = tr("This week"),
             style = MaterialTheme.typography.titleSmall,
             color = colors.title,
             modifier = Modifier.padding(bottom = 2.dp),
@@ -228,7 +232,7 @@ internal fun StatsCardsGrid(state: StatsState, colors: AppColors) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             MiniStatCard(
                 value    = "${state.sessionsThisWeek}",
-                label    = "Sessions · 7 days",
+                label    = tr("Sessions · 7 days"),
                 colors   = colors,
                 modifier = Modifier.weight(1f),
             ) {
@@ -238,7 +242,7 @@ internal fun StatsCardsGrid(state: StatsState, colors: AppColors) {
             }
             MiniStatCard(
                 value    = "${state.consistencyPct}%",
-                label    = "Consistency",
+                label    = tr("Consistency"),
                 colors   = colors,
                 modifier = Modifier.weight(1f),
             ) {
@@ -253,7 +257,7 @@ internal fun StatsCardsGrid(state: StatsState, colors: AppColors) {
 
             MiniStatCard(
                 value    = avgLabel,
-                label    = "Avg session · 7 days",
+                label    = tr("Avg session · 7 days"),
                 colors   = colors,
                 modifier = Modifier.weight(1f),
             ) {
@@ -263,7 +267,7 @@ internal fun StatsCardsGrid(state: StatsState, colors: AppColors) {
             }
             MiniStatCard(
                 value    = if (maxWdAvg > 0.01f) wdNames[bestWdIdx] else "—",
-                label    = "Best day · avg ${state.weekdayAverages[bestWdIdx].toInt()}m",
+                label    = tr("Best day · avg %1\$sm", state.weekdayAverages[bestWdIdx].toInt()),
                 colors   = colors,
                 modifier = Modifier.weight(1f),
             ) {
@@ -314,15 +318,15 @@ internal fun StatsCardsGrid(state: StatsState, colors: AppColors) {
             val ms = state.moodStats
             MiniStatCard(
                 value    = if (ms.total > 0) "${ms.positivePct}%" else "—",
-                label    = "Positive mood",
+                label    = tr("Positive mood"),
                 colors   = colors,
                 modifier = Modifier.weight(1f),
             ) {
                 Spacer(Modifier.height(4.dp))
                 listOf(
-                    Triple("Good",  ms.positivePct, Color(0xFF4AE8A0)),
+                    Triple(tr("Good"),  ms.positivePct, Color(0xFF4AE8A0)),
                     Triple("Ok",    ms.neutralPct,  Color(0xFF4A9EFF)),
-                    Triple("Tough", ms.negativePct, Color(0xFFFF8A8A)),
+                    Triple(tr("Tough"), ms.negativePct, Color(0xFFFF8A8A)),
                 ).forEach { (lbl, pct, col) ->
                     Row(
                         verticalAlignment     = Alignment.CenterVertically,
@@ -346,8 +350,8 @@ internal fun StatsCardsGrid(state: StatsState, colors: AppColors) {
             }
 
             MiniStatCard(
-                value    = "${state.totalSessions} total",
-                label    = "Activity · 28 days",
+                value    = tr("%1\$s total", state.totalSessions),
+                label    = tr("Activity · 28 days"),
                 colors   = colors,
                 modifier = Modifier.weight(1f),
             ) {
@@ -433,7 +437,7 @@ internal fun StatDelta(pct: Float, colors: AppColors) {
             .padding(horizontal = 7.dp, vertical = 2.dp),
     ) {
         Text(
-            "${if (positive) "+" else ""}${pct.toInt()}% vs 7d",
+            tr("%1\$s vs 7d", "${if (positive) "+" else ""}${pct.toInt()}%"),
             style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
             color = color,
         )
@@ -450,7 +454,7 @@ internal fun MoodGrid(points: List<MoodPoint>, colors: AppColors) {
             .padding(horizontal = 20.dp),
     ) {
         Text(
-            text = "Mood lift",
+            text = tr("Mood lift"),
             style = MaterialTheme.typography.titleSmall,
             color = colors.title,
             modifier = Modifier.padding(bottom = 10.dp),
@@ -521,7 +525,7 @@ internal fun MoodBreakdownSection(mood: MoodStats, colors: AppColors) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
-            text = "Mood overview",
+            text = tr("Mood overview"),
             style = MaterialTheme.typography.titleSmall,
             color = colors.title,
             modifier = Modifier.padding(bottom = 2.dp),
@@ -550,9 +554,9 @@ internal fun MoodBreakdownSection(mood: MoodStats, colors: AppColors) {
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp), color = colors.subtitle)
             }
             listOf(
-                Triple("Positive", mood.positivePct to mood.positiveCount, green),
-                Triple("Neutral",  mood.neutralPct  to mood.neutralCount,  blue),
-                Triple("Tough",    mood.negativePct to mood.negativeCount,  red),
+                Triple(tr("Positive"), mood.positivePct to mood.positiveCount, green),
+                Triple(tr("Neutral"),  mood.neutralPct  to mood.neutralCount,  blue),
+                Triple(tr("Tough"),    mood.negativePct to mood.negativeCount,  red),
             ).forEach { (lbl, pctCount, col) ->
                 val (pct, cnt) = pctCount
                 Row(

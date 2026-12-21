@@ -173,6 +173,10 @@ interface ApiService {
     @GET("globe/stats")
     suspend fun getGlobeStats(): Response<GlobeStatsDto>
 
+    /** One place with its photo; the list comes without photos. */
+    @GET("globe/{id}")
+    suspend fun getPin(@Path("id") pinId: String): Response<GlobePinDto>
+
     @POST("globe/{id}/like")
     suspend fun likePin(@Path("id") pinId: String): Response<PinLikeResponse>
 

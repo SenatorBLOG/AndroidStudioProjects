@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.viewmodel
 
+import com.breatheonline.breathe.utils.tr
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -212,7 +213,7 @@ class ProfileViewModel @Inject constructor(
                 }
             }
             .onFailure { e ->
-                _state.update { it.copy(error = e.message ?: "Network error loading profile") }
+                _state.update { it.copy(error = e.message ?: tr("Network error loading profile")) }
             }
     }
 
@@ -225,7 +226,7 @@ class ProfileViewModel @Inject constructor(
                     if (r.isSuccessful) _state.update { it.copy(availableChallenges = r.body() ?: emptyList()) }
                     else _state.update { it.copy(error = "Failed to load challenges (${r.code()})") }
                 }
-                .onFailure { e -> _state.update { it.copy(error = e.message ?: "Network error loading challenges") } }
+                .onFailure { e -> _state.update { it.copy(error = e.message ?: tr("Network error loading challenges")) } }
         }
         val mine = async {
             runCatching { apiService.getMyChallenges() }
@@ -327,7 +328,7 @@ class ProfileViewModel @Inject constructor(
                         it.copy(
                             isSyncing = false,
                             healthConnectAvailable = false,
-                            healthConnectError = "Health Connect is not available on this device.",
+                            healthConnectError = tr("Health Connect is not available on this device."),
                             syncStep = null,
                         )
                     }
@@ -474,7 +475,7 @@ class ProfileViewModel @Inject constructor(
                     _state.update { it.copy(healthConnectError = "Server error: ${response.code()}") }
                 }
             } catch (e: Exception) {
-                _state.update { it.copy(healthConnectError = e.message ?: "Sync failed") }
+                _state.update { it.copy(healthConnectError = e.message ?: tr("Sync failed")) }
             } finally {
                 _state.update { it.copy(isSyncing = false, syncStep = null) }
             }
@@ -486,7 +487,7 @@ class ProfileViewModel @Inject constructor(
     fun clearHcPermissionsRequest() { _state.update { it.copy(needsHcPermissions = false) } }
 
     fun onHcPermissionsDenied() {
-        _state.update { it.copy(needsHcPermissions = false, healthConnectError = "Health Connect permissions not granted. Check app settings.") }
+        _state.update { it.copy(needsHcPermissions = false, healthConnectError = tr("Health Connect permissions not granted. Check app settings.")) }
     }
 
     private suspend fun loadReminderSettings() {

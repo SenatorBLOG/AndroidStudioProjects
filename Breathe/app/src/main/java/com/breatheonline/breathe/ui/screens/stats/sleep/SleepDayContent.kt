@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.stats.sleep
 
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,24 +52,24 @@ internal fun SleepDayContent(
     ) {
         SleepSectionCard(
             icon = Icons.Filled.Hotel,
-            title = "Night timeline",
+            title = tr("Night timeline"),
             colors = colors,
         ) {
             Spacer(Modifier.height(6.dp))
             Text(
                 text = if (view.stages.isNotEmpty()) {
-                    "Track when you moved through light, deep, REM, and awake phases."
+                    tr("Track when you moved through light, deep, REM, and awake phases.")
                 } else {
-                    "Detailed segments are missing, but the nightly schedule and stage totals are still usable."
+                    tr("Detailed segments are missing, but the nightly schedule and stage totals are still usable.")
                 },
                 color = colors.subtitle,
                 fontSize = 13.sp,
             )
             Spacer(Modifier.height(16.dp))
             SleepMetaRow(
-                leftLabel = "Fell asleep",
+                leftLabel = tr("Fell asleep"),
                 leftValue = view.bedtime,
-                rightLabel = "Woke up",
+                rightLabel = tr("Woke up"),
                 rightValue = view.wakeTime,
                 colors = colors,
             )
@@ -87,7 +88,7 @@ internal fun SleepDayContent(
 
         SleepSectionCard(
             icon = Icons.Filled.PieChart,
-            title = "Sleep stages",
+            title = tr("Sleep stages"),
             colors = colors,
         ) {
             Spacer(Modifier.height(10.dp))
@@ -107,12 +108,12 @@ internal fun SleepDayContent(
 
         SleepSectionCard(
             icon = Icons.Filled.MonitorHeart,
-            title = "Night metrics",
+            title = tr("Night metrics"),
             colors = colors,
         ) {
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Modeled from tonight's duration, stage balance, awake time, and sleeping HR.",
+                text = tr("Modeled from tonight's duration, stage balance, awake time, and sleeping HR."),
                 color = colors.subtitle,
                 fontSize = 13.sp,
             )
@@ -176,10 +177,10 @@ private fun SleepStageFallbackBar(
 ) {
     val total = view.stageTotals.totalMin.coerceAtLeast(1)
     val segments = listOf(
-        Triple("Deep", view.stageTotals.deepMin, SleepDeep),
-        Triple("Light", view.stageTotals.lightMin, SleepLight),
+        Triple(tr("Deep"), view.stageTotals.deepMin, SleepDeep),
+        Triple(tr("Light"), view.stageTotals.lightMin, SleepLight),
         Triple("REM", view.stageTotals.remMin, SleepRem),
-        Triple("Awake", view.stageTotals.awakeMin, SleepAwake),
+        Triple(tr("Awake"), view.stageTotals.awakeMin, SleepAwake),
     ).filter { it.second > 0 }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -199,7 +200,7 @@ private fun SleepStageFallbackBar(
             }
         }
         Text(
-            text = "Stage summary fallback. Connect a provider with detailed sleep segments to see the full hypnogram.",
+            text = tr("Stage summary fallback. Connect a provider with detailed sleep segments to see the full hypnogram."),
             color = colors.subtitle,
             fontSize = 12.sp,
         )
@@ -213,20 +214,20 @@ private fun SleepRecoveryCallout(
 ) {
     val total = view.durationMin.coerceAtLeast(1)
     val dominantStage = listOf(
-        "Deep sleep" to view.stageTotals.deepMin,
-        "Light sleep" to view.stageTotals.lightMin,
-        "REM sleep" to view.stageTotals.remMin,
+        tr("Deep sleep") to view.stageTotals.deepMin,
+        tr("Light sleep") to view.stageTotals.lightMin,
+        tr("REM sleep") to view.stageTotals.remMin,
     ).maxByOrNull { it.second }
 
     val message = when {
         view.stageTotals.deepMin < (total * 0.12f).toInt() ->
-            "Deep sleep ran short tonight. Ease off stimulation late in the evening and protect the first sleep cycle."
+            tr("Deep sleep ran short tonight. Ease off stimulation late in the evening and protect the first sleep cycle.")
         view.stageTotals.remMin < (total * 0.18f).toInt() ->
-            "REM looked compressed. A steadier sleep window can help cognitive recovery and dream-rich sleep."
+            tr("REM looked compressed. A steadier sleep window can help cognitive recovery and dream-rich sleep.")
         dominantStage != null ->
-            "${dominantStage.first} dominated the night. That usually means your body had enough uninterrupted time to settle."
+            tr("%1\$s dominated the night. That usually means your body had enough uninterrupted time to settle.", dominantStage.first)
         else ->
-            "Not enough stage detail to interpret the recovery pattern yet."
+            tr("Not enough stage detail to interpret the recovery pattern yet.")
     }
 
     Column(
@@ -236,7 +237,7 @@ private fun SleepRecoveryCallout(
             .padding(14.dp),
     ) {
         Text(
-            text = "Recovery note",
+            text = tr("Recovery note"),
             color = colors.title,
             fontWeight = FontWeight.SemiBold,
         )
@@ -266,14 +267,14 @@ private fun NightMetricsSummary(
     ) {
         if (best != null) {
             SummaryMetricLine(
-                prefix = "Strongest signal",
+                prefix = tr("Strongest signal"),
                 metric = best,
                 colors = colors,
             )
         }
         if (watch != null) {
             SummaryMetricLine(
-                prefix = "Worth watching",
+                prefix = tr("Worth watching"),
                 metric = watch,
                 colors = colors,
             )
@@ -300,14 +301,14 @@ private fun SummaryMetricLine(
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = "${metric.label}: ${metric.status}",
+                text = "${tr(metric.label)}: ${tr(metric.status)}",
                 color = colors.title,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        TonePill(metric.tone, metric.value)
+        TonePill(metric.tone, tr(metric.value))
     }
 }
 
@@ -361,19 +362,19 @@ private fun ExpandableMetricCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = metric.label,
+                    text = tr(metric.label),
                     color = colors.subtitle,
                     fontSize = 12.sp,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = metric.value,
+                    text = tr(metric.value),
                     color = colors.title,
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = metric.status,
+                    text = tr(metric.status),
                     color = accent,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
@@ -384,7 +385,7 @@ private fun ExpandableMetricCard(
         if (expanded) {
             Spacer(Modifier.height(10.dp))
             Text(
-                text = metric.supporting,
+                text = tr(metric.supporting),
                 color = colors.subtitle,
                 fontSize = 12.sp,
             )

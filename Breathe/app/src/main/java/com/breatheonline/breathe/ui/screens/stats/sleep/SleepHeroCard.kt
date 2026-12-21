@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.stats.sleep
 
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -81,7 +82,7 @@ internal fun SleepHeroCard(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = qualityLabel,
+                    text = tr(qualityLabel),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.primary,
                     fontWeight = FontWeight.SemiBold,
@@ -112,7 +113,7 @@ internal fun SleepHeroCard(
         ) {
             Column {
                 Text(
-                    text = "Sleep score",
+                    text = tr("Sleep score"),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.subtitle,
                 )
@@ -167,7 +168,7 @@ private fun SleepScorePill(score: Int) {
             .padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
         Text(
-            text = if (score >= 80) "Recovered" else if (score >= 60) "Stable" else "Needs work",
+            text = if (score >= 80) tr("Recovered") else if (score >= 60) tr("Stable") else tr("Needs work"),
             style = MaterialTheme.typography.labelMedium,
             color = tint,
             fontWeight = FontWeight.SemiBold,

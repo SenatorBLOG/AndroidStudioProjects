@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.stats.sleep
 
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -40,14 +41,14 @@ internal fun SleepInsightBlock(
             .padding(18.dp),
     ) {
         Text(
-            text = "Sleep interpretation and suggestions",
+            text = tr("Sleep interpretation and suggestions"),
             style = MaterialTheme.typography.titleMedium,
             color = colors.title,
             fontWeight = FontWeight.SemiBold,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Local insight is shown instantly. AI coach only responds when you tap a prompt.",
+            text = tr("Local insight is shown instantly. AI coach only responds when you tap a prompt."),
             style = MaterialTheme.typography.bodySmall,
             color = colors.subtitle,
         )
@@ -95,18 +96,18 @@ private fun InsightFeedbackRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "Was this useful?",
+            text = tr("Was this useful?"),
             color = colors.title,
             style = MaterialTheme.typography.bodySmall,
         )
         FeedbackChip(
-            label = "Helpful",
+            label = tr("Helpful"),
             selected = feedback == 1,
             onClick = { onFeedback(true) },
             colors = colors,
         )
         FeedbackChip(
-            label = "Off target",
+            label = tr("Off target"),
             selected = feedback == -1,
             onClick = { onFeedback(false) },
             colors = colors,

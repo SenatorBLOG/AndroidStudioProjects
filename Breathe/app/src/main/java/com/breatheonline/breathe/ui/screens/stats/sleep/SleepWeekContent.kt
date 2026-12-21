@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.stats.sleep
 
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +22,7 @@ internal fun SleepWeekContent(
             points = view.scorePoints,
             avg = view.scoreAvg,
             deltaLine = view.scoreDeltaVsPrevWeek?.let { d ->
-                if (d == 0) null else if (d > 0) "↑ $d vs last week" else "↓ ${-d} vs last week"
+                if (d == 0) null else if (d > 0) tr("%1\$s vs last week", "↑ $d") else tr("%1\$s vs last week", "↓ ${-d}")
             },
             baseline = null,
             colors = colors,
@@ -31,9 +32,9 @@ internal fun SleepWeekContent(
         Spacer(Modifier.height(16.dp))
         IdealSleepDurationChart(
             stacks = view.idealDuration,
-            avgLabel = "${view.idealAvgMin / 60} hrs ${view.idealAvgMin % 60} m",
+            avgLabel = tr("%1\$s hrs %2\$s mins", view.idealAvgMin / 60, view.idealAvgMin % 60),
             deltaLine = view.idealDeltaVsPrevWeekMin?.let { d ->
-                if (d == 0) null else if (d > 0) "↑ $d m vs last week" else "↓ ${-d} m vs last week"
+                if (d == 0) null else if (d > 0) tr("%1\$s vs last week", tr("%1\$s min", "↑ $d")) else tr("%1\$s vs last week", tr("%1\$s min", "↓ ${-d}"))
             },
             colors = colors,
         )

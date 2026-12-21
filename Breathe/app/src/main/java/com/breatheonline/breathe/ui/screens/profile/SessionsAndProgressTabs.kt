@@ -1,5 +1,7 @@
 package com.breatheonline.breathe.ui.screens.profile
 
+import com.breatheonline.breathe.utils.localDateFormat
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -386,7 +388,7 @@ private fun SessionItem(session: RemoteSession, colors: AppColors) {
         val mins = session.sessionLength?.toInt() ?: if (session.duration > 0) session.duration / 60 else 0
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                text       = "$mins min",
+                text       = tr("%1\$s min", mins),
                 style      = MaterialTheme.typography.bodySmall,
                 color      = colors.primary,
                 fontWeight = FontWeight.Bold,
@@ -394,7 +396,7 @@ private fun SessionItem(session: RemoteSession, colors: AppColors) {
             val cycles = session.cycles ?: 0
             if (cycles > 0) {
                 Text(
-                    text  = "$cycles cycles",
+                    text  = tr("%1\$s cycles", cycles),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.subtitle,
                 )
@@ -470,14 +472,14 @@ private fun typeIcon(t: String?): ImageVector = when (t) {
 }
 
 private fun typeLabel(t: String?, tech: String?): String = tech ?: when (t) {
-    "box"   -> "Box Breathing"
-    "4-7-8" -> "4-7-8 Breathing"
-    else    -> "Breathing Session"
+    "box"   -> tr("Box Breathing")
+    "4-7-8" -> tr("4-7-8 Breathing")
+    else    -> tr("Breathing Session")
 }
 
 private fun formatDateTime(iso: String?): String = try {
     if (iso == null) "" else {
         Instant.parse(iso).atZone(ZoneId.systemDefault())
-            .format(DateTimeFormatter.ofPattern("MMM d, HH:mm"))
+            .format(localDateFormat("MMM d, HH:mm"))
     }
 } catch (_: Exception) { iso ?: "" }

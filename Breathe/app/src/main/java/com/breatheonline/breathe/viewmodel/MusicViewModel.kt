@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.viewmodel
 
+import com.breatheonline.breathe.utils.tr
 import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
@@ -151,7 +152,7 @@ class MusicViewModel @Inject constructor(
             player.addListener(object : Player.Listener {
                 override fun onEvents(p: Player, events: Player.Events) = showPlayer(p)
                 override fun onPlayerError(error: PlaybackException) =
-                    _state.update { it.copy(error = "This track is unavailable. Try another one.") }
+                    _state.update { it.copy(error = tr("This track is unavailable. Try another one.")) }
             })
             showPlayer(player)
         }, ContextCompat.getMainExecutor(context))

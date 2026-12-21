@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
+import com.breatheonline.breathe.utils.tr
 import android.content.Context
 import android.util.Patterns
 import androidx.compose.animation.AnimatedVisibility
@@ -479,9 +480,9 @@ private suspend fun performGoogleSignIn(context: Context, viewModel: AuthViewMod
         val idToken = googleIdTokenCredential.idToken
         viewModel.loginWithGoogle(idToken)
     } catch (e: GetCredentialException) {
-        viewModel.setLoginError(e.message ?: "Google Sign-In failed. Please try again.")
+        viewModel.setLoginError(e.message ?: tr("Google Sign-In failed. Please try again."))
     } catch (e: Exception) {
-        viewModel.setLoginError("Unexpected error. Please try again.")
+        viewModel.setLoginError(tr("Unexpected error. Please try again."))
     }
 }
 

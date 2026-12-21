@@ -1,5 +1,7 @@
 package com.breatheonline.breathe.ui.screens.stats.meditation
 
+import com.breatheonline.breathe.utils.localDateFormat
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -154,7 +156,7 @@ internal fun MeditationStatsContent(
         // ── Quick links ───────────────────────────────────────────────────
         item {
             Spacer(Modifier.height(4.dp))
-            MeditationSectionLabel("EXPLORE", colors)
+            MeditationSectionLabel(tr("EXPLORE"), colors)
             QuickLinkRow(
                 label    = stringResource(R.string.stats_session_history),
                 icon     = Icons.Filled.AccessTime,
@@ -453,7 +455,7 @@ private fun EmotionalScoreChart(timeline: List<NlpTimelinePoint>, colors: AppCol
                 Text(
                     text = runCatching {
                         Instant.parse(pt.date).atZone(ZoneId.systemDefault())
-                            .format(DateTimeFormatter.ofPattern("M/d"))
+                            .format(localDateFormat("M/d"))
                     }.getOrDefault(""),
                     style    = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
                     color    = colors.subtitle,
@@ -508,9 +510,9 @@ private fun ThemesSentimentCard(nlp: NlpInsights, colors: AppColors) {
                 if (dist.negative > 0) Box(Modifier.weight(dist.negative.toFloat()).fillMaxWidth().height(6.dp).background(negativeRed))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SentLegend("Positive ${dist.positive}", colors.primary)
-                SentLegend("Neutral ${dist.neutral}",   neutralBlue)
-                SentLegend("Difficult ${dist.negative}", negativeRed)
+                SentLegend("${tr("Positive")} ${dist.positive}", colors.primary)
+                SentLegend("${tr("Neutral")} ${dist.neutral}",   neutralBlue)
+                SentLegend("${tr("Difficult")} ${dist.negative}", negativeRed)
             }
         }
     }

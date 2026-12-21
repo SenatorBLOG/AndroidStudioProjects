@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -189,7 +190,7 @@ fun MeditationRegularityScreen(colors: AppColors, navController: NavController) 
                         )
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text       = "${state.todayMinutes} min",
+                            text       = tr("%1\$s min", state.todayMinutes),
                             style      = MaterialTheme.typography.titleMedium,
                             color      = colors.primary.copy(alpha = 0.8f),
                             fontWeight = FontWeight.Medium,

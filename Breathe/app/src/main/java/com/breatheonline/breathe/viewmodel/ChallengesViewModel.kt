@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.viewmodel
 
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -45,7 +46,7 @@ class ChallengesViewModel @Inject constructor(
             repo.getChallenges().onSuccess { challenges ->
                 availableChallenges = challenges
             }.onFailure { e ->
-                error = e.message ?: "Unknown error loading challenges"
+                error = e.message ?: tr("Unknown error loading challenges")
                 e.printStackTrace()
             }
             loadingAvailable = false
@@ -59,7 +60,7 @@ class ChallengesViewModel @Inject constructor(
             repo.getMyChallenges().onSuccess { challenges ->
                 myChallenges = challenges
             }.onFailure { e ->
-                error = e.message ?: "Unknown error loading my challenges"
+                error = e.message ?: tr("Unknown error loading my challenges")
                 e.printStackTrace()
             }
             loadingMy = false
@@ -73,7 +74,7 @@ class ChallengesViewModel @Inject constructor(
             repo.getChallengeRecommendation().onSuccess { rec ->
                 recommendation = rec
             }.onFailure { e ->
-                error = e.message ?: "Unknown error loading recommendation"
+                error = e.message ?: tr("Unknown error loading recommendation")
                 e.printStackTrace()
             }
             loadingRecommendation = false
@@ -87,7 +88,7 @@ class ChallengesViewModel @Inject constructor(
             repo.joinChallenge(slug).onSuccess { newChallenge ->
                 myChallenges = myChallenges + newChallenge
             }.onFailure { e ->
-                error = e.message ?: "Failed to join challenge"
+                error = e.message ?: tr("Failed to join challenge")
                 e.printStackTrace()
             }
             joiningId = null
@@ -103,7 +104,7 @@ class ChallengesViewModel @Inject constructor(
                     if (it.id == challengeId) updated else it 
                 }
             }.onFailure { e ->
-                error = e.message ?: "Failed to check in"
+                error = e.message ?: tr("Failed to check in")
                 e.printStackTrace()
             }
             checkingInId = null
@@ -117,7 +118,7 @@ class ChallengesViewModel @Inject constructor(
             repo.abandonChallenge(challengeId).onSuccess {
                 myChallenges = myChallenges.filter { it.id != challengeId }
             }.onFailure { e ->
-                error = e.message ?: "Failed to abandon challenge"
+                error = e.message ?: tr("Failed to abandon challenge")
                 e.printStackTrace()
             }
             abandoningId = null

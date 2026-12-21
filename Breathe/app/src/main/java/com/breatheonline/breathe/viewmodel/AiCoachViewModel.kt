@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.viewmodel
 
+import com.breatheonline.breathe.utils.tr
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -42,8 +43,8 @@ data class AiCoachUiState(
 // ── ViewModel ─────────────────────────────────────────────────────────────────
 
 private const val WELCOME_ID   = "welcome"
-private const val WELCOME_TEXT =
-    "Hi! I'm your AI breathing coach. Tell me how you're feeling — stressed, anxious, tired — and I'll recommend the perfect technique for you. 🌿"
+private val WELCOME_TEXT get() =
+    tr("Hi! I'm your AI breathing coach. Tell me how you're feeling — stressed, anxious, tired — and I'll recommend the perfect technique for you. 🌿")
 
 @HiltViewModel
 class AiCoachViewModel @Inject constructor(
@@ -92,7 +93,7 @@ class AiCoachViewModel @Inject constructor(
                     resp.isSuccessful -> {
                         val body = resp.body()
                         if (body == null) {
-                            appendError("Empty response from server. Please try again.")
+                            appendError(tr("Empty response from server. Please try again."))
                             return@onSuccess
                         }
                         _state.update { s ->
@@ -112,12 +113,12 @@ class AiCoachViewModel @Inject constructor(
                         val hours = parseHours(resp.errorBody()?.string())
                         _state.update { it.copy(isLoading = false, limitReached = true, hoursUntilReset = hours) }
                     }
-                    else -> appendError("Server error ${resp.code()}. Please try again.")
+                    else -> appendError(tr("Server error %1\$s. Please try again.", resp.code()))
                 }
             }
             .onFailure { e ->
                 Log.e("AiCoachViewModel", "sendCoachMessage failed", e)
-                appendError("Network error. Check your connection and try again.")
+                appendError(tr("Network error. Check your connection and try again."))
             }
         }
     }

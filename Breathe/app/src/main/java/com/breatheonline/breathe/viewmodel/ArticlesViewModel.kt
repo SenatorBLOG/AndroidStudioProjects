@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.viewmodel
 
+import com.breatheonline.breathe.utils.tr
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.breatheonline.breathe.data.api.ApiService
@@ -135,11 +136,11 @@ class PostsViewModel @Inject constructor(
                             )
                         }
                     } else {
-                        _state.update { it.copy(isPosting = false, snackbarMessage = "Could not publish the post. Try again.") }
+                        _state.update { it.copy(isPosting = false, snackbarMessage = tr("Could not publish the post. Try again.")) }
                     }
                 }
                 .onFailure {
-                    _state.update { it.copy(isPosting = false, snackbarMessage = "Could not publish the post. Try again.") }
+                    _state.update { it.copy(isPosting = false, snackbarMessage = tr("Could not publish the post. Try again.")) }
                 }
         }
     }
@@ -147,8 +148,8 @@ class PostsViewModel @Inject constructor(
     fun reportPost(postId: String) {
         viewModelScope.launch {
             runCatching { check(apiService.reportPost(postId, ReportRequest()).isSuccessful) }
-                .onSuccess { _state.update { it.copy(snackbarMessage = "Report submitted. Thank you.") } }
-                .onFailure { _state.update { it.copy(snackbarMessage = "Could not submit report. Try again.") } }
+                .onSuccess { _state.update { it.copy(snackbarMessage = tr("Report submitted. Thank you.")) } }
+                .onFailure { _state.update { it.copy(snackbarMessage = tr("Could not submit report. Try again.")) } }
         }
     }
 
@@ -160,11 +161,11 @@ class PostsViewModel @Inject constructor(
                     _state.update { s ->
                         s.copy(
                             posts           = s.posts.filter { it.author?.id != userId },
-                            snackbarMessage = "User blocked. You won't see their posts.",
+                            snackbarMessage = tr("User blocked. You won't see their posts."),
                         )
                     }
                 }
-                .onFailure { _state.update { it.copy(snackbarMessage = "Could not block user. Try again.") } }
+                .onFailure { _state.update { it.copy(snackbarMessage = tr("Could not block user. Try again.")) } }
         }
     }
 
@@ -172,7 +173,7 @@ class PostsViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { check(apiService.deletePost(postId).isSuccessful) }
                 .onSuccess { _state.update { s -> s.copy(posts = s.posts.filter { it.id != postId }) } }
-                .onFailure { _state.update { it.copy(snackbarMessage = "Could not delete the post. Try again.") } }
+                .onFailure { _state.update { it.copy(snackbarMessage = tr("Could not delete the post. Try again.")) } }
         }
     }
 
@@ -184,7 +185,7 @@ class PostsViewModel @Inject constructor(
             val items = runCatching { apiService.getComments(postId) }.getOrNull()
                 ?.takeIf { it.isSuccessful }?.body()
             updateComments(postId) { it.copy(items = items.orEmpty().filter { c -> c.author?.id !in blockedUsers }) }
-            if (items == null) _state.update { it.copy(snackbarMessage = "Could not load comments. Try again.") }
+            if (items == null) _state.update { it.copy(snackbarMessage = tr("Could not load comments. Try again.")) }
         }
     }
 
@@ -198,7 +199,7 @@ class PostsViewModel @Inject constructor(
                 .getOrNull()?.takeIf { it.isSuccessful }?.body()
             updateComments(postId) { it.copy(isSending = false, items = it.items.orEmpty() + listOfNotNull(created)) }
             if (created != null) changeCommentCount(postId, +1)
-            else _state.update { it.copy(snackbarMessage = "Could not send the comment. Try again.") }
+            else _state.update { it.copy(snackbarMessage = tr("Could not send the comment. Try again.")) }
         }
     }
 
@@ -210,7 +211,7 @@ class PostsViewModel @Inject constructor(
                     updateComments(postId) { it.copy(items = it.items?.filter { c -> c.id != commentId }) }
                     changeCommentCount(postId, -1)
                 }
-                .onFailure { _state.update { it.copy(snackbarMessage = "Could not delete the comment. Try again.") } }
+                .onFailure { _state.update { it.copy(snackbarMessage = tr("Could not delete the comment. Try again.")) } }
         }
     }
 
@@ -262,7 +263,7 @@ class PostsViewModel @Inject constructor(
             .onFailure { err ->
                 _state.update {
                     it.copy(
-                        status        = if (reset) PostsStatus.Error(err.message ?: "Network error") else it.status,
+                        status        = if (reset) PostsStatus.Error(err.message ?: tr("Network error")) else it.status,
                         isLoadingMore = false,
                     )
                 }

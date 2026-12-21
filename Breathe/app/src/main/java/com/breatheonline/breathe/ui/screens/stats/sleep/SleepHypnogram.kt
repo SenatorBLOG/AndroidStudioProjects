@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.stats.sleep
 
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,10 +41,10 @@ internal fun SleepHypnogram(
     val total = stages.maxOfOrNull { it.endMin }?.coerceAtLeast(1) ?: 1
     Column(modifier = modifier.fillMaxWidth()) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            LegendDot("Deep", SleepDeep, colors)
-            LegendDot("Light", SleepLight, colors)
+            LegendDot(tr("Deep"), SleepDeep, colors)
+            LegendDot(tr("Light"), SleepLight, colors)
             LegendDot("REM", SleepRem, colors)
-            LegendDot("Awake", SleepAwake, colors)
+            LegendDot(tr("Awake"), SleepAwake, colors)
         }
         Spacer(Modifier.height(14.dp))
         Canvas(

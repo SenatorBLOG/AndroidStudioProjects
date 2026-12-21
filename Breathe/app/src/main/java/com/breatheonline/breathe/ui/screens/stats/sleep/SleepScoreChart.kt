@@ -1,5 +1,7 @@
 package com.breatheonline.breathe.ui.screens.stats.sleep
 
+import com.breatheonline.breathe.utils.localDateFormat
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -36,12 +38,12 @@ internal fun SleepScoreChart(
 ) {
     SleepSectionCard(
         icon = Icons.Filled.Shield,
-        title = "Sleep score",
+        title = tr("Sleep score"),
         colors = colors,
         modifier = modifier,
     ) {
         Spacer(Modifier.height(12.dp))
-        Text(text = "Avg", style = MaterialTheme.typography.labelSmall, color = colors.subtitle)
+        Text(text = tr("Avg"), style = MaterialTheme.typography.labelSmall, color = colors.subtitle)
         Text(
             text = avg.toString(),
             style = MaterialTheme.typography.headlineLarge,
@@ -50,10 +52,10 @@ internal fun SleepScoreChart(
         )
         Text(
             text = when {
-                avg >= 80 -> "Excellent recovery"
-                avg >= 60 -> "Good rhythm"
-                avg >= 40 -> "Mixed sleep"
-                else -> "Poor sleep quality"
+                avg >= 80 -> tr("Excellent recovery")
+                avg >= 60 -> tr("Good rhythm")
+                avg >= 40 -> tr("Mixed sleep")
+                else -> tr("Poor sleep quality")
             },
             style = MaterialTheme.typography.bodySmall,
             color = colors.subtitle,
@@ -75,7 +77,7 @@ internal fun SleepScoreChart(
                     )
                 }
                 Text(
-                    text = "Average for users your age",
+                    text = tr("Average for users your age"),
                     color = colors.subtitle,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(start = 8.dp),
@@ -130,7 +132,7 @@ internal fun SleepScoreChart(
             }
         } else {
             Text(
-                text = "Not enough scored nights yet to draw a trend for this period.",
+                text = tr("Not enough scored nights yet to draw a trend for this period."),
                 color = colors.subtitle,
                 style = MaterialTheme.typography.bodySmall,
             )
@@ -141,7 +143,7 @@ internal fun SleepScoreChart(
                 points.forEach { point ->
                     Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         Text(
-                            text = "${point.date.monthValue.toString().padStart(2, '0')}/${point.date.dayOfMonth.toString().padStart(2, '0')}",
+                            text = point.date.format(localDateFormat("M/d")),
                             color = colors.subtitle,
                             fontSize = 10.sp,
                         )

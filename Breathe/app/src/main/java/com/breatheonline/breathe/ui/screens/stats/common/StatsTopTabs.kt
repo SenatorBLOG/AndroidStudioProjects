@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.stats.common
 
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,7 +32,7 @@ internal fun StatsTopTabs(selected: Int, onSelect: (Int) -> Unit, colors: AppCol
             .border(1.dp, colors.subtitle.copy(alpha = 0.12f), RoundedCornerShape(16.dp)),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        listOf("Meditation statistics", "Sleep statistics").forEachIndexed { index, label ->
+        listOf(tr("Meditation statistics"), tr("Sleep statistics")).forEachIndexed { index, label ->
             val active = index == selected
             Box(
                 modifier = Modifier

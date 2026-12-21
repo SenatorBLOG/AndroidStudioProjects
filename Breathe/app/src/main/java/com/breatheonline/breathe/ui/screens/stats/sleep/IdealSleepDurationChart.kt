@@ -1,5 +1,7 @@
 package com.breatheonline.breathe.ui.screens.stats.sleep
 
+import com.breatheonline.breathe.utils.localDateFormat
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -44,12 +46,12 @@ internal fun IdealSleepDurationChart(
 ) {
     SleepSectionCard(
         icon = Icons.Filled.Hotel,
-        title = "Ideal sleep duration",
+        title = tr("Ideal sleep duration"),
         colors = colors,
         modifier = modifier,
     ) {
         Spacer(Modifier.height(12.dp))
-        Text(text = "Average", color = colors.subtitle, style = MaterialTheme.typography.labelSmall)
+        Text(text = tr("Average"), color = colors.subtitle, style = MaterialTheme.typography.labelSmall)
         Text(
             text = avgLabel,
             color = colors.title,
@@ -62,10 +64,10 @@ internal fun IdealSleepDurationChart(
         }
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            StageLegend("Deep", SleepDeep, colors)
-            StageLegend("Light", SleepLight, colors)
+            StageLegend(tr("Deep"), SleepDeep, colors)
+            StageLegend(tr("Light"), SleepLight, colors)
             StageLegend("REM", SleepRem, colors)
-            StageLegend("Awake", SleepAwake, colors)
+            StageLegend(tr("Awake"), SleepAwake, colors)
         }
         Spacer(Modifier.height(14.dp))
         if (stacks.any { it.deepMin + it.lightMin + it.remMin + it.awakeMin > 0 }) {
@@ -127,7 +129,7 @@ internal fun IdealSleepDurationChart(
             }
         } else {
             Text(
-                text = "Stage totals for this period are still too sparse to estimate an ideal duration pattern.",
+                text = tr("Stage totals for this period are still too sparse to estimate an ideal duration pattern."),
                 color = colors.subtitle,
                 style = MaterialTheme.typography.bodySmall,
             )
@@ -138,7 +140,7 @@ internal fun IdealSleepDurationChart(
                 stacks.forEach { stack ->
                     Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         Text(
-                            text = "${stack.date.monthValue.toString().padStart(2, '0')}/${stack.date.dayOfMonth.toString().padStart(2, '0')}",
+                            text = stack.date.format(localDateFormat("M/d")),
                             color = colors.subtitle,
                             fontSize = 10.sp,
                         )

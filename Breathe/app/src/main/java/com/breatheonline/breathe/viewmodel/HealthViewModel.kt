@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.viewmodel
 
+import com.breatheonline.breathe.utils.tr
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -46,7 +47,7 @@ class HealthViewModel @Inject constructor(
             runCatching { apiService.getIntegrationStatus() }
                 .onSuccess { resp ->
                     if (!resp.isSuccessful) {
-                        _state.update { it.copy(isLoading = false, error = "Failed to load health data") }
+                        _state.update { it.copy(isLoading = false, error = tr("Failed to load health data")) }
                         return@onSuccess
                     }
                     val connected = resp.body()?.filter { it.connected && it.data != null } ?: emptyList()
@@ -79,7 +80,7 @@ class HealthViewModel @Inject constructor(
                 }
                 .onFailure { e ->
                     Log.e("HealthViewModel", "getIntegrationStatus failed", e)
-                    _state.update { it.copy(isLoading = false, error = e.message ?: "Network error") }
+                    _state.update { it.copy(isLoading = false, error = e.message ?: tr("Network error")) }
                 }
         }
     }

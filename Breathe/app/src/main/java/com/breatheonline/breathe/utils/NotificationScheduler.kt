@@ -40,9 +40,9 @@ class NotificationScheduler @Inject constructor(
     fun ensureChannelExists() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Daily Reminders",
+            tr("Daily Reminders"),
             NotificationManager.IMPORTANCE_DEFAULT,
-        ).apply { description = "Daily breathing exercise reminders" }
+        ).apply { description = tr("Daily breathing exercise reminders") }
         context.getSystemService(NotificationManager::class.java)
             .createNotificationChannel(channel)
     }

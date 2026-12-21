@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.stats.sleep
 
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,9 +36,9 @@ internal fun SleepStagesBreakdown(
     Column(modifier = modifier.fillMaxWidth()) {
         StageRow("REM", SleepRem, totals.remMin, total, "10-30%", colors)
         Spacer(Modifier.height(10.dp))
-        StageRow("Light", SleepLight, totals.lightMin, total, "20-60%", colors)
+        StageRow(tr("Light"), SleepLight, totals.lightMin, total, "20-60%", colors)
         Spacer(Modifier.height(10.dp))
-        StageRow("Deep", SleepDeep, totals.deepMin, total, "20-40%", colors)
+        StageRow(tr("Deep"), SleepDeep, totals.deepMin, total, "20-40%", colors)
     }
 }
 
@@ -78,7 +79,7 @@ private fun StageRow(
             Spacer(Modifier.width(12.dp))
             Column {
                 Text(text = name, color = colors.title, fontWeight = FontWeight.SemiBold)
-                Text(text = "Reference $reference", color = colors.subtitle, fontSize = 12.sp)
+                Text(text = tr("Reference %1\$s", reference), color = colors.subtitle, fontSize = 12.sp)
             }
         }
         Text(
