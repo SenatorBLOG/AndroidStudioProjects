@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.stats.sleep
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -345,7 +346,7 @@ private fun ExpandableMetricCard(
     colors: AppColors,
     modifier: Modifier = Modifier,
 ) {
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
     val accent = toneColor(metric.tone)
 
     Column(

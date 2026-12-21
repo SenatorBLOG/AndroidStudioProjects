@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.profile
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.breatheonline.breathe.utils.tr
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -80,7 +81,7 @@ internal fun ProfileFormTab(
     onSave:                  () -> Unit,
     saving:                  Boolean,
 ) {
-    var personalExpanded by remember { mutableStateOf(false) }
+    var personalExpanded by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier            = Modifier.padding(horizontal = 20.dp),

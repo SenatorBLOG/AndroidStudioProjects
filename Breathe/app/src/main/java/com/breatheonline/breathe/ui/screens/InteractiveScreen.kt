@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -162,7 +163,7 @@ private val QUIZ_RESULTS = mapOf(
 
 @Composable
 fun InteractiveScreen(navController: NavController, colors: AppColors) {
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
 
     Column(
         modifier = Modifier
@@ -271,7 +272,7 @@ private fun TabBtn(icon: ImageVector, label: String, active: Boolean, colors: Ap
 @Composable
 private fun QuizSection(colors: AppColors, navController: NavController) {
     val answers  = remember { Array<BreathTag?>(5) { null } }
-    var step     by remember { mutableIntStateOf(0) }
+    var step     by rememberSaveable { mutableIntStateOf(0) }
     var selected by remember { mutableStateOf<BreathTag?>(null) }
 
     if (step == 5) {
@@ -483,11 +484,11 @@ private fun QuizResult(
 
 @Composable
 private fun StressSection(colors: AppColors, navController: NavController) {
-    var sleep      by remember { mutableFloatStateOf(5f) }
-    var anxiety    by remember { mutableFloatStateOf(5f) }
-    var focus      by remember { mutableFloatStateOf(5f) }
-    var energy     by remember { mutableFloatStateOf(5f) }
-    var showResult by remember { mutableStateOf(false) }
+    var sleep      by rememberSaveable { mutableFloatStateOf(5f) }
+    var anxiety    by rememberSaveable { mutableFloatStateOf(5f) }
+    var focus      by rememberSaveable { mutableFloatStateOf(5f) }
+    var energy     by rememberSaveable { mutableFloatStateOf(5f) }
+    var showResult by rememberSaveable { mutableStateOf(false) }
 
     val score = ((sleep / 10f) * 25 + ((10 - anxiety) / 10f) * 25 + (focus / 10f) * 25 + (energy / 10f) * 25).toInt()
 

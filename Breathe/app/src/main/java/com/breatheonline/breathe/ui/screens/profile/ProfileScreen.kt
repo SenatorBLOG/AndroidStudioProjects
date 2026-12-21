@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.profile
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.Context
 import androidx.compose.ui.res.stringResource
 import com.breatheonline.breathe.R
@@ -99,15 +100,15 @@ fun ProfileScreen(
     val context =  LocalContext.current
 
     var tab           by remember { mutableStateOf(TAB_PROFILE) }
-    var nickname      by remember { mutableStateOf("") }
+    var nickname      by rememberSaveable { mutableStateOf("") }
     var avatarSrc     by remember { mutableStateOf<String?>(null) }
-    var heightCm      by remember { mutableStateOf("") }
-    var weightKg      by remember { mutableStateOf("") }
-    var age           by remember { mutableStateOf("") }
-    var gender        by remember { mutableStateOf("") }
-    var goal          by remember { mutableStateOf("") }
-    var initialized   by remember { mutableStateOf(false) }
-    var showTimePicker by remember { mutableStateOf(false) }
+    var heightCm      by rememberSaveable { mutableStateOf("") }
+    var weightKg      by rememberSaveable { mutableStateOf("") }
+    var age           by rememberSaveable { mutableStateOf("") }
+    var gender        by rememberSaveable { mutableStateOf("") }
+    var goal          by rememberSaveable { mutableStateOf("") }
+    var initialized   by rememberSaveable { mutableStateOf(false) }
+    var showTimePicker by rememberSaveable { mutableStateOf(false) }
 
     val currentTheme = when (colors.primary) {
         ForestThemeColors.primary -> "Forest"

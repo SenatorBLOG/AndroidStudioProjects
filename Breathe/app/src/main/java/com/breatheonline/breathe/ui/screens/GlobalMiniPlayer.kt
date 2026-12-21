@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -61,8 +62,8 @@ fun GlobalMiniPlayer(
 ) {
     val track = state.currentTrack ?: return
 
-    var expanded  by remember { mutableStateOf(false) }
-    var discAngle by remember { mutableFloatStateOf(0f) }
+    var expanded  by rememberSaveable { mutableStateOf(false) }
+    var discAngle by rememberSaveable { mutableFloatStateOf(0f) }
 
     // Spin the disc while playing; freeze at current angle when paused
     LaunchedEffect(state.isPlaying) {

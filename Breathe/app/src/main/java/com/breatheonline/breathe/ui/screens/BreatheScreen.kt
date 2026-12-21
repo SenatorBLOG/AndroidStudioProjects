@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.breatheonline.breathe.utils.tr
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
@@ -106,7 +107,7 @@ fun BreatheScreen(
     viewModel: BreatheViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
-    var showExitDialog by remember { mutableStateOf(false) }
+    var showExitDialog by rememberSaveable { mutableStateOf(false) }
 
     val isRunning = state.phase != BreathPhase.IDLE && state.phase != BreathPhase.DONE
     val immersiveMode = isRunning && !state.isCompleted

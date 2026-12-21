@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.components
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -119,16 +120,16 @@ fun SessionFeedbackModal(
     onDismiss: () -> Unit,
 ) {
     val timeOfDay         = remember { autoTimeOfDay() }
-    var step              by remember { mutableStateOf(0) }
-    var moodBefore        by remember { mutableStateOf(5f) }
-    var moodAfter         by remember { mutableStateOf(5f) }
-    var focusLevel        by remember { mutableStateOf(5) }
-    var calmnessScore     by remember { mutableStateOf(5) }
-    var breathingDepth    by remember { mutableStateOf(5) }
-    var stressLevel       by remember { mutableStateOf(5) }
-    var distractionCount  by remember { mutableStateOf(0) }
-    var noiseLevel        by remember { mutableStateOf("Quiet") }
-    var notes             by remember { mutableStateOf("") }
+    var step              by rememberSaveable { mutableStateOf(0) }
+    var moodBefore        by rememberSaveable { mutableStateOf(5f) }
+    var moodAfter         by rememberSaveable { mutableStateOf(5f) }
+    var focusLevel        by rememberSaveable { mutableStateOf(5) }
+    var calmnessScore     by rememberSaveable { mutableStateOf(5) }
+    var breathingDepth    by rememberSaveable { mutableStateOf(5) }
+    var stressLevel       by rememberSaveable { mutableStateOf(5) }
+    var distractionCount  by rememberSaveable { mutableStateOf(0) }
+    var noiseLevel        by rememberSaveable { mutableStateOf("Quiet") }
+    var notes             by rememberSaveable { mutableStateOf("") }
     var feelings          by remember { mutableStateOf(emptySet<String>()) }
 
     fun buildFeedback() = SessionFeedback(

@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.components
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,7 +52,7 @@ fun CommentsSheet(
     onDelete: (commentId: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var text by remember { mutableStateOf("") }
+    var text by rememberSaveable { mutableStateOf("") }
     // Clear the field only once the comment is really on the server
     var countBeforeSend by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(state.isSending) {

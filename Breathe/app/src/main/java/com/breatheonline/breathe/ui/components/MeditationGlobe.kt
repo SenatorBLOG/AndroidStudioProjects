@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.components
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.Context
 import android.graphics.Paint
 import android.provider.Settings
@@ -169,7 +170,7 @@ fun MeditationGlobe(
     val palette = remember(colors) { paletteFor(colors) }
     val dots by produceState<LandDots?>(null) { value = withContext(Dispatchers.Default) { LandDots.load(context) } }
     val batches = remember { DotBatches() }
-    var seconds by remember { mutableFloatStateOf(0f) }
+    var seconds by rememberSaveable { mutableFloatStateOf(0f) }
 
     val currentMarkers by rememberUpdatedState(markers)
     val currentChoosing by rememberUpdatedState(choosingPlace)

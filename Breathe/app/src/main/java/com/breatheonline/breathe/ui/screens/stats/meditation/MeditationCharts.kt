@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.stats.meditation
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -210,7 +211,7 @@ internal fun Sparkline(
 
 @Composable
 internal fun AnnualProgressSection(state: StatsState, colors: AppColors) {
-    var byYear by remember { mutableStateOf(false) }
+    var byYear by rememberSaveable { mutableStateOf(false) }
     val data   = if (byYear) state.allYearsData else state.annualMonthData
 
     Column(

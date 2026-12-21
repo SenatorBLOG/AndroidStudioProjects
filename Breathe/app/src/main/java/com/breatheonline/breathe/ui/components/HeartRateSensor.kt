@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.components
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.bluetooth.BluetoothAdapter
 import android.content.Intent
 import android.net.Uri
@@ -78,7 +79,7 @@ val PulseRed = Color(0xFFFF6B8A)
 fun HeartRateSensorRow(colors: AppColors, modifier: Modifier = Modifier, viewModel: HeartRateViewModel = hiltViewModel()) {
     if (!viewModel.supported) return
     val state by viewModel.state.collectAsState()
-    var open by remember { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(false) }
     val connected = state.status == SensorStatus.CONNECTED
     val shape = RoundedCornerShape(20.dp)
 
@@ -127,8 +128,8 @@ fun HeartRateSensorRow(colors: AppColors, modifier: Modifier = Modifier, viewMod
 @Composable
 private fun SensorSearch(state: HeartRateState, colors: AppColors, viewModel: HeartRateViewModel) {
     val context = LocalContext.current
-    var denied by remember { mutableStateOf(false) }
-    var bluetoothOff by remember { mutableStateOf(false) }
+    var denied by rememberSaveable { mutableStateOf(false) }
+    var bluetoothOff by rememberSaveable { mutableStateOf(false) }
 
     val turnOn = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         bluetoothOff = !viewModel.bluetoothOn

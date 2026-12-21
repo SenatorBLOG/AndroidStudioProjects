@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.components
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -59,7 +60,7 @@ fun GuidancePicker(
     onChange:    (GuidanceMode, VoiceGender) -> Unit,
     modifier:    Modifier = Modifier,
 ) {
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier            = modifier,

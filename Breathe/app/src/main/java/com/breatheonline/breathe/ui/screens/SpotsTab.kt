@@ -102,7 +102,7 @@ internal fun SpotsTab(
     var selectedId    by rememberSaveable { mutableStateOf<String?>(null) }
     var openedId      by rememberSaveable { mutableStateOf<String?>(null) }
     var choosingPlace by rememberSaveable { mutableStateOf(false) }
-    var addSheet      by remember { mutableStateOf(false) }
+    var addSheet      by rememberSaveable { mutableStateOf(false) }
     var chosenPlace   by remember { mutableStateOf<GeoPoint?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -562,12 +562,12 @@ private fun AddPinSheet(
 
     var lat       by remember { mutableStateOf(place?.lat) }
     var lng       by remember { mutableStateOf(place?.lng) }
-    var city      by remember { mutableStateOf("") }
-    var country   by remember { mutableStateOf("") }
-    var title     by remember { mutableStateOf("") }
-    var note      by remember { mutableStateOf("") }
-    var technique by remember { mutableStateOf("other") }
-    var gpsError  by remember { mutableStateOf("") }
+    var city      by rememberSaveable { mutableStateOf("") }
+    var country   by rememberSaveable { mutableStateOf("") }
+    var title     by rememberSaveable { mutableStateOf("") }
+    var note      by rememberSaveable { mutableStateOf("") }
+    var technique by rememberSaveable { mutableStateOf("other") }
+    var gpsError  by rememberSaveable { mutableStateOf("") }
 
     val locationLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()

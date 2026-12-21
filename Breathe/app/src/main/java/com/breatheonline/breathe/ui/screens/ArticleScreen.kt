@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.Intent
 import android.net.Uri
 import android.webkit.WebResourceError
@@ -67,8 +68,8 @@ fun ArticleScreen(
     // Only load URLs from the allowed domain; fall back to a blank page if untrusted
     val url = if (isAllowedUrl(rawUrl)) rawUrl else "about:blank"
 
-    var isLoading  by remember { mutableStateOf(true) }
-    var hasError   by remember { mutableStateOf(false) }
+    var isLoading  by rememberSaveable { mutableStateOf(true) }
+    var hasError   by rememberSaveable { mutableStateOf(false) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
 
     Column(

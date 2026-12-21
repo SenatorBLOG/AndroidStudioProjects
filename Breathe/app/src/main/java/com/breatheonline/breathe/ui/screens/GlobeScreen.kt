@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -189,7 +190,7 @@ fun GlobeScreen(
     postsVm: PostsViewModel     = hiltViewModel(),
     pinsVm:  GlobePinsViewModel = hiltViewModel(),
 ) {
-    var selectedTab by remember { mutableStateOf(0) }
+    var selectedTab by rememberSaveable { mutableStateOf(0) }
 
     Column(
         modifier = Modifier
@@ -306,9 +307,9 @@ private fun PostsTab(
         if (shouldLoadMore) viewModel.loadMore()
     }
 
-    var showCompose by remember { mutableStateOf(false) }
-    var composeText by remember { mutableStateOf("") }
-    var composeCat  by remember { mutableStateOf("experience") }
+    var showCompose by rememberSaveable { mutableStateOf(false) }
+    var composeText by rememberSaveable { mutableStateOf("") }
+    var composeCat  by rememberSaveable { mutableStateOf("experience") }
 
     val context = LocalContext.current
     LaunchedEffect(state.snackbarMessage) {
@@ -644,7 +645,7 @@ private fun PostMenu(
     onBlock: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    var open by remember { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }, modifier = Modifier.size(32.dp)) {
             Icon(Icons.Default.MoreVert, stringResource(R.string.post_menu), tint = colors.subtitle, modifier = Modifier.size(18.dp))

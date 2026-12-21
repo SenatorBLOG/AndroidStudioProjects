@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -67,7 +68,7 @@ import com.breatheonline.breathe.utils.appLanguage
 fun FaqScreen(colors: AppColors, navController: NavController) {
     val faq = remember { faqFor(appLanguage()) }
     var activeCategory by remember { mutableStateOf(faq[0].id) }
-    var search by remember { mutableStateOf("") }
+    var search by rememberSaveable { mutableStateOf("") }
 
     val currentCat = faq.find { it.id == activeCategory } ?: faq[0]
     val filtered = remember(search) {
@@ -332,7 +333,7 @@ private fun CategoryPill(
 
 @Composable
 private fun AccordionItem(item: FaqItem, index: Int, colors: AppColors) {
-    var open by remember { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(false) }
     val chevronAngle by animateFloatAsState(
         targetValue = if (open) 180f else 0f,
         animationSpec = tween(durationMillis = 280),
@@ -411,7 +412,7 @@ private fun AccordionItem(item: FaqItem, index: Int, colors: AppColors) {
 
 @Composable
 private fun CtaCard(colors: AppColors) {
-    var showSupport by remember { mutableStateOf(false) }
+    var showSupport by rememberSaveable { mutableStateOf(false) }
     Spacer(Modifier.height(4.dp))
     Column(
         modifier = Modifier

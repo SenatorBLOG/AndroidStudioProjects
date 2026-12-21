@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.breatheonline.breathe.utils.localDateFormat
 import com.breatheonline.breathe.utils.tr
 import androidx.compose.animation.animateContentSize
@@ -344,7 +345,7 @@ private fun JournalEntry(
     colors: AppColors,
     navController: NavController,
 ) {
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
     val chevron by animateFloatAsState(if (expanded) 180f else 0f, tween(260), label = "chevron")
     val nlp = session.nlp
     val moodDelta = (session.moodAfter ?: 0) - (session.moodBefore ?: 0)

@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.breatheonline.breathe.utils.tr
 import android.content.Context
 import androidx.compose.material3.OutlinedTextField
@@ -94,12 +95,12 @@ fun LoginScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var email    by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    var email    by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
     var emailError    by remember { mutableStateOf<String?>(null) }
     var passwordError by remember { mutableStateOf<String?>(null) }
 
-    var visible by remember { mutableStateOf(false) }
+    var visible by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
 
     LaunchedEffect(loginState) {
@@ -111,7 +112,7 @@ fun LoginScreen(
         }
     }
 
-    var showForgotPassword by remember { mutableStateOf(false) }
+    var showForgotPassword by rememberSaveable { mutableStateOf(false) }
     val resetState by viewModel.resetState.collectAsState()
     if (showForgotPassword) {
         var resetEmail by remember { mutableStateOf(email.trim()) }

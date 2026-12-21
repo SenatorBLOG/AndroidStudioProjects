@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.stats
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -41,7 +42,7 @@ fun StatsScreen(
     viewModel: StatsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
-    var period by remember { mutableStateOf(0) }  // 0=Week 1=Month 2=Year
+    var period by rememberSaveable { mutableStateOf(0) }  // 0=Week 1=Month 2=Year
     var topTab by remember { mutableStateOf(initialTab) }  // 0=Meditation 1=Sleep
 
     Column(

@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.breatheonline.breathe.utils.tr
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -116,8 +117,8 @@ fun HomeScreen(
     storyViewModel: SleepStoryViewModel = hiltViewModel(),
 ) {
     val state      by viewModel.state.collectAsState()
-    var showAiSheet    by remember { mutableStateOf(false) }
-    var showStorySheet by remember { mutableStateOf(false) }
+    var showAiSheet    by rememberSaveable { mutableStateOf(false) }
+    var showStorySheet by rememberSaveable { mutableStateOf(false) }
 
     val hour     = LocalTime.now().hour
     val greeting = when {
@@ -126,7 +127,7 @@ fun HomeScreen(
         else      -> stringResource(R.string.greeting_evening)
     }
 
-    var visible by remember { mutableStateOf(false) }
+    var visible by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
 
     val lazyListState = rememberLazyListState()

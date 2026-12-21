@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.components
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.breatheonline.breathe.utils.tr
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -82,7 +83,7 @@ fun AiCoachBottomSheet(
 ) {
     val state     by viewModel.state.collectAsState()
     val listState  = rememberLazyListState()
-    var inputText  by remember { mutableStateOf("") }
+    var inputText  by rememberSaveable { mutableStateOf("") }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     // Scroll to bottom whenever message count changes
