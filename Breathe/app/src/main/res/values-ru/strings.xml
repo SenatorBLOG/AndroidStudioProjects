@@ -274,7 +274,7 @@
     <string name="devices_google_fit_subtitle">Сон · Пульс</string>
     <string name="devices_hc_available">Доступно на вашем устройстве</string>
     <string name="devices_hc_not_installed">Не установлено</string>
-    <string name="devices_hc_synced_badge">Синхронизировано</string>
+    <string name="devices_hc_synced_badge">Готово</string>
     <string name="devices_hc_permissions_error">Разрешения Health Connect не предоставлены.</string>
     <string name="devices_open_hc_settings">Открыть настройки Health Connect</string>
     <string name="devices_resync">Повторить синк</string>

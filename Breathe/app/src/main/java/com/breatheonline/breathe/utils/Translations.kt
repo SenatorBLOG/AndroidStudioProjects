@@ -630,4 +630,12 @@ internal val TRANSLATIONS: Map<String, Translation> = mapOf(
         Translation("%1\$s с", "%1\$s s"),
     "%1\$sms" to
         Translation("%1\$s мс", "%1\$s ms"),
+    "Sign in to send health data to your account." to
+        Translation("Войдите, чтобы отправить данные о здоровье в аккаунт.", "Inicia sesión para enviar tus datos de salud a tu cuenta."),
+    "Day" to
+        Translation("День", "Día"),
+    "Week" to
+        Translation("Неделя", "Semana"),
+    "Month" to
+        Translation("Месяц", "Mes"),
 )

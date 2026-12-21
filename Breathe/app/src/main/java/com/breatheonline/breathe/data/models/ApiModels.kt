@@ -388,7 +388,8 @@ data class IntegrationStatusDto(
 data class IntegrationDataDto(
     val sleep: List<SleepDayDto>?,
     val hrv: List<HrvDayDto>?,
-    val heartRate: List<HrDayDto>?
+    val heartRate: List<HrDayDto>?,
+    val steps: List<com.breatheonline.breathe.data.health.StepsDayDto>? = null,
 )
 
 enum class SleepStage { DEEP, LIGHT, REM, AWAKE }
@@ -402,10 +403,10 @@ data class SleepStageSegment(
 data class SleepDayDto(
     @SerializedName("date")          val date:          String,
     @SerializedName("duration")      val duration:      Int,
-    @SerializedName("deepSleepMin")  val deepSleepMin:  Int? = null,
-    @SerializedName("remSleepMin")   val remSleepMin:   Int? = null,
-    @SerializedName("lightSleepMin") val lightSleepMin: Int? = null,
-    @SerializedName("awakeMin")      val awakeMin:      Int? = null,
+    @SerializedName("deepSleepMin", alternate = ["deepMins"])  val deepSleepMin:  Int? = null,
+    @SerializedName("remSleepMin", alternate = ["remMins"])   val remSleepMin:   Int? = null,
+    @SerializedName("lightSleepMin", alternate = ["lightMins"]) val lightSleepMin: Int? = null,
+    @SerializedName("awakeMin", alternate = ["awakeMins"])      val awakeMin:      Int? = null,
     @SerializedName("bedtime")       val bedtime:       String? = null,
     @SerializedName("wakeTime")      val wakeTime:      String? = null,
     @SerializedName("stages")        val stages:        List<SleepStageSegment>? = null,
@@ -419,5 +420,4 @@ data class HealthConnectImportRequest(
     val sleep:     List<SleepDayDto>,
     val hrv:       List<HrvDayDto>,
     val heartRate: List<HrDayDto>,
-    val steps:     Int? = null,
 )

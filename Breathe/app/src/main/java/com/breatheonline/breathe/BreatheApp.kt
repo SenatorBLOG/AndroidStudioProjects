@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.breatheonline.breathe.worker.SyncWorker
+import com.breatheonline.breathe.worker.HealthSyncWorker
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -21,5 +22,6 @@ class BreatheApp : Application(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         SyncWorker.schedule(this)
+        HealthSyncWorker.schedule(this)
     }
 }

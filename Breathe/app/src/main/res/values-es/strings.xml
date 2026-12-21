@@ -259,7 +259,7 @@
     <string name="devices_google_fit_subtitle">Sueño · Frecuencia cardíaca</string>
     <string name="devices_hc_available">Disponible en tu dispositivo</string>
     <string name="devices_hc_not_installed">No instalado</string>
-    <string name="devices_hc_synced_badge">Sincronizado</string>
+    <string name="devices_hc_synced_badge">Listo</string>
     <string name="devices_hc_permissions_error">Permisos de Health Connect no concedidos.</string>
     <string name="devices_open_hc_settings">Abrir configuración de Health Connect</string>
     <string name="devices_resync">Re-sincronizar</string>

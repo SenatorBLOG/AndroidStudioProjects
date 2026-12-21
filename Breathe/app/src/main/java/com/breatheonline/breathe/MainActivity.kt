@@ -24,10 +24,12 @@ import com.breatheonline.breathe.ui.theme.OceanThemeColors
 import com.breatheonline.breathe.ui.theme.SunsetThemeColors
 import com.breatheonline.breathe.utils.AuthEventBus
 import androidx.lifecycle.lifecycleScope
+import com.breatheonline.breathe.data.health.HealthConnectSync
+import javax.inject.Inject
+import kotlinx.coroutines.launch
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
@@ -38,6 +40,14 @@ private val HEALTH_RATIONALE_ACTIONS = setOf(
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
+
+    @Inject lateinit var healthSync: HealthConnectSync
+
+    override fun onStart() {
+        super.onStart()
+        // Keeps the website's health numbers current; quiet when not allowed or synced recently
+        lifecycleScope.launch { runCatching { healthSync.syncIfDue() } }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

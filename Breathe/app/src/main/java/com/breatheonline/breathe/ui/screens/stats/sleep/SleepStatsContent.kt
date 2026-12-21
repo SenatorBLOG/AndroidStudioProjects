@@ -80,7 +80,7 @@ internal fun SleepStatsContent(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 PeriodTabs(
-                    labels = listOf("D", "W", "M"),
+                    labels = listOf(tr("Day"), tr("Week"), tr("Month")),
                     selected = state.sleepView.ordinal,
                     onSelect = { onViewChange(SleepView.values()[it]) },
                     colors = colors,
@@ -399,7 +399,7 @@ private fun formatCompactDuration(minutes: Int): String {
 
 private fun deltaLabel(delta: Int, target: String, unit: String = "m"): String {
     if (delta == 0) return tr("On par with %1\$s", target)
-    val amount = if (unit.isBlank()) abs(delta).toString() else "${abs(delta)}$unit"
+    val amount = if (unit.isBlank()) abs(delta).toString() else tr("%1\$sm", abs(delta))
     return if (delta > 0) tr("%1\$s vs %2\$s", "+$amount", target) else tr("%1\$s vs %2\$s", "-$amount", target)
 }
 

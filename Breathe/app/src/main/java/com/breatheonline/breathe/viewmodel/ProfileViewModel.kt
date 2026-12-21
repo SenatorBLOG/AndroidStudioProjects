@@ -8,7 +8,9 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.health.connect.client.HealthConnectClient
-import androidx.health.connect.client.permission.HealthPermission
+import com.breatheonline.breathe.data.health.HealthConnectSync
+import com.breatheonline.breathe.data.health.HealthSyncResult
+import com.breatheonline.breathe.data.health.HealthSyncStep
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
@@ -114,16 +116,12 @@ class ProfileViewModel @Inject constructor(
     private val meditationRepo: MeditationRepository,
     private val scheduler: NotificationScheduler,
     private val tokenManager: TokenManager,
+    private val healthSync: HealthConnectSync,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     companion object {
-        val HC_PERMISSIONS = setOf(
-            HealthPermission.getReadPermission(HeartRateRecord::class),
-            HealthPermission.getReadPermission(RestingHeartRateRecord::class),
-            HealthPermission.getReadPermission(SleepSessionRecord::class),
-            HealthPermission.getReadPermission(StepsRecord::class),
-        )
+        val HC_PERMISSIONS = HealthConnectSync.REQUESTED_PERMISSIONS
     }
 
     private val _state = MutableStateFlow(ProfileState())
@@ -315,167 +313,37 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    /** Read from Health Connect and POST to /integrations/apple-health. */
+    /** Reads Health Connect and sends it to the server, where the website shows the same data. */
     fun importFromHealthConnect() {
         viewModelScope.launch {
-            _state.update { it.copy(isSyncing = true, healthConnectError = null, syncStep = context.getString(com.breatheonline.breathe.R.string.hc_step_checking_permissions)) }
+            _state.update { it.copy(isSyncing = true, healthConnectError = null) }
             try {
-                // Re-check SDK status before getOrCreate — user may have uninstalled
-                // Health Connect or changed device state since the init-time check.
-                val sdkStatus = HealthConnectClient.getSdkStatus(context)
-                if (sdkStatus != HealthConnectClient.SDK_AVAILABLE) {
-                    _state.update {
-                        it.copy(
-                            isSyncing = false,
-                            healthConnectAvailable = false,
-                            healthConnectError = tr("Health Connect is not available on this device."),
-                            syncStep = null,
-                        )
+                val result = healthSync.sync { step ->
+                    val text = context.getString(when (step) {
+                        HealthSyncStep.PERMISSIONS -> com.breatheonline.breathe.R.string.hc_step_checking_permissions
+                        HealthSyncStep.SLEEP       -> com.breatheonline.breathe.R.string.hc_step_reading_sleep
+                        HealthSyncStep.HEART_RATE  -> com.breatheonline.breathe.R.string.hc_step_reading_heart_rate
+                        HealthSyncStep.STEPS       -> com.breatheonline.breathe.R.string.hc_step_reading_steps
+                        HealthSyncStep.SENDING     -> com.breatheonline.breathe.R.string.hc_step_sending
+                    })
+                    _state.update { it.copy(syncStep = text) }
+                }
+                when (result) {
+                    is HealthSyncResult.Synced     -> fetchIntegrations()
+                    HealthSyncResult.NoPermission  -> _state.update { it.copy(needsHcPermissions = true) }
+                    HealthSyncResult.NotAvailable  -> _state.update {
+                        it.copy(healthConnectAvailable = false, healthConnectError = tr("Health Connect is not available on this device."))
                     }
-                    return@launch
-                }
-                val client = HealthConnectClient.getOrCreate(context)
-                val granted = client.permissionController.getGrantedPermissions()
-                val canReadHeartRate = HealthPermission.getReadPermission(HeartRateRecord::class) in granted
-                val canReadRestingHeartRate = HealthPermission.getReadPermission(RestingHeartRateRecord::class) in granted
-                val canReadSleep = HealthPermission.getReadPermission(SleepSessionRecord::class) in granted
-                val canReadSteps = HealthPermission.getReadPermission(StepsRecord::class) in granted
-
-                if (!canReadHeartRate && !canReadRestingHeartRate && !canReadSleep && !canReadSteps) {
-                    _state.update { it.copy(isSyncing = false, needsHcPermissions = true, syncStep = null) }
-                    return@launch
-                }
-
-                val end   = Instant.now()
-                // Увеличили до 30 дней - последний sync был 3 недели назад!
-                val start = end.minus(30, ChronoUnit.DAYS)
-                val range = TimeRangeFilter.between(start, end)
-                val zone = ZoneId.systemDefault()
-
-                android.util.Log.d("HealthConnect", "Reading data from $start to $end")
-
-                // ── Sleep ─────────────────────────────────────────────────────
-                _state.update { it.copy(syncStep = context.getString(com.breatheonline.breathe.R.string.hc_step_reading_sleep)) }
-                val sleepRecords = if (canReadSleep) {
-                    client.readRecords(ReadRecordsRequest(SleepSessionRecord::class, range)).records
-                } else {
-                    emptyList()
-                }
-                android.util.Log.d("HealthConnect", "Found ${sleepRecords.size} sleep records")
-                val sleep = mergeSleepDays(sleepRecords.map { s ->
-                    val stageMin = s.stages.groupBy { it.stage }
-                        .mapValues { (_, list) ->
-                            list.sumOf { (it.endTime.epochSecond - it.startTime.epochSecond) / 60 }.toInt()
-                        }
-                    val sessionStart = s.startTime
-                    val stageSegments = s.stages.mapNotNull { stage ->
-                        val start = java.time.Duration.between(sessionStart, stage.startTime).toMinutes().toInt()
-                        val end   = java.time.Duration.between(sessionStart, stage.endTime).toMinutes().toInt()
-                        if (end <= start) return@mapNotNull null
-                        val mapped = when (stage.stage) {
-                            SleepSessionRecord.STAGE_TYPE_DEEP  -> SleepStage.DEEP
-                            SleepSessionRecord.STAGE_TYPE_REM   -> SleepStage.REM
-                            SleepSessionRecord.STAGE_TYPE_LIGHT -> SleepStage.LIGHT
-                            SleepSessionRecord.STAGE_TYPE_AWAKE,
-                            SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED -> SleepStage.AWAKE
-                            else -> return@mapNotNull null
-                        }
-                        SleepStageSegment(startMin = start, endMin = end, stage = mapped)
-                    }.sortedBy { it.startMin }
-                    SleepDayDto(
-                        date          = s.startTime.atZone(zone).toLocalDate().toString(),
-                        duration      = ((s.endTime.epochSecond - s.startTime.epochSecond) / 60).toInt(),
-                        deepSleepMin  = stageMin[SleepSessionRecord.STAGE_TYPE_DEEP],
-                        remSleepMin   = stageMin[SleepSessionRecord.STAGE_TYPE_REM],
-                        lightSleepMin = stageMin[SleepSessionRecord.STAGE_TYPE_LIGHT],
-                        awakeMin      = (stageMin[SleepSessionRecord.STAGE_TYPE_AWAKE] ?: 0) +
-                                        (stageMin[SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED] ?: 0),
-                        bedtime  = s.startTime.toString(),
-                        wakeTime = s.endTime.toString(),
-                        stages   = stageSegments.takeIf { it.isNotEmpty() },
-                        score    = null,
-                    )
-                }, zone)
-
-                // ── Resting heart rate ────────────────────────────────────────
-                _state.update { it.copy(syncStep = context.getString(com.breatheonline.breathe.R.string.hc_step_reading_heart_rate)) }
-                val heartRateRecords = if (canReadHeartRate) {
-                    client.readRecords(ReadRecordsRequest(HeartRateRecord::class, range)).records
-                } else {
-                    emptyList()
-                }
-                val restingHeartRateRecords = if (canReadRestingHeartRate) {
-                    client.readRecords(ReadRecordsRequest(RestingHeartRateRecord::class, range)).records
-                } else {
-                    emptyList()
-                }
-                val avgHeartRateDays = heartRateRecords
-                    .flatMap { record ->
-                        android.util.Log.d(
-                            "HealthConnect",
-                            "HeartRate origin: ${record.metadata.dataOrigin.packageName}, samples=${record.samples.size}"
-                        )
-                        record.samples.map { sample ->
-                            sample.time.atZone(zone).toLocalDate().toString() to sample.beatsPerMinute.toDouble()
-                        }
+                    HealthSyncResult.NoData        -> _state.update {
+                        it.copy(healthConnectError = context.getString(com.breatheonline.breathe.R.string.hc_no_data_error))
                     }
-                    .groupBy({ it.first }, { it.second })
-                    .map { (date, samples) ->
-                        HrDayDto(
-                            date = date,
-                            restingRate = null,
-                            avgRate = samples.average().roundToInt(),
-                        )
+                    HealthSyncResult.NotSignedIn   -> _state.update { it.copy(healthConnectError = tr("Sign in to send health data to your account.")) }
+                    is HealthSyncResult.Failed     -> _state.update {
+                        it.copy(healthConnectError = result.code?.let { c -> tr("Server error %1\$s", c) } ?: tr("Sync failed"))
                     }
-                val restingHeartRateDays = restingHeartRateRecords.map { record ->
-                    android.util.Log.d(
-                        "HealthConnect",
-                        "RestingHeartRate origin: ${record.metadata.dataOrigin.packageName}, bpm=${record.beatsPerMinute}"
-                    )
-                    HrDayDto(
-                        date = record.time.atZone(zone).toLocalDate().toString(),
-                        restingRate = record.beatsPerMinute.toInt(),
-                        avgRate = null,
-                    )
-                }
-                val heartRate = mergeHeartRateDays(avgHeartRateDays + restingHeartRateDays, zone)
-                android.util.Log.d(
-                    "HealthConnect",
-                    "Merged ${heartRateRecords.size} heart-rate series and ${restingHeartRateRecords.size} resting records into ${heartRate.size} day buckets"
-                )
-
-                // ── Steps ─────────────────────────────────────────────────────
-                _state.update { it.copy(syncStep = context.getString(com.breatheonline.breathe.R.string.hc_step_reading_steps)) }
-                val stepsRecords = if (canReadSteps) {
-                    client.readRecords(ReadRecordsRequest(StepsRecord::class, range)).records
-                } else {
-                    emptyList()
-                }
-                val totalSteps = stepsRecords.sumOf { it.count }.toInt().takeIf { canReadSteps }
-                android.util.Log.d("HealthConnect", "Found ${stepsRecords.size} steps records, total: $totalSteps")
-
-                // ── HRV — not natively available in Health Connect v1 ─────────
-                val hrv = emptyList<HrvDayDto>()
-
-                android.util.Log.d("HealthConnect", "Sending: ${sleep.size} sleep, ${heartRate.size} HR, $totalSteps steps")
-
-                _state.update { it.copy(syncStep = context.getString(com.breatheonline.breathe.R.string.hc_step_sending)) }
-                val hasData = sleep.isNotEmpty() || heartRate.isNotEmpty() || (totalSteps != null && totalSteps > 0)
-                if (!hasData) {
-                    _state.update { it.copy(healthConnectError = context.getString(com.breatheonline.breathe.R.string.hc_no_data_error)) }
-                    return@launch
-                }
-
-                val response = apiService.importHealthData(
-                    HealthConnectImportRequest(sleep = sleep, hrv = hrv, heartRate = heartRate, steps = totalSteps)
-                )
-                if (response.isSuccessful) {
-                    fetchIntegrations()
-                } else {
-                    _state.update { it.copy(healthConnectError = "Server error: ${response.code()}") }
                 }
             } catch (e: Exception) {
-                _state.update { it.copy(healthConnectError = e.message ?: tr("Sync failed")) }
+                _state.update { it.copy(healthConnectError = tr("Sync failed")) }
             } finally {
                 _state.update { it.copy(isSyncing = false, syncStep = null) }
             }

@@ -207,6 +207,10 @@ interface ApiService {
     @DELETE("integrations/{provider}")
     suspend fun disconnectIntegration(@Path("provider") provider: String): Response<Unit>
 
+    /** Daily Health Connect summaries; the server merges them into its history. */
+    @POST("integrations/health-connect")
+    suspend fun uploadHealthConnect(@Body data: com.breatheonline.breathe.data.health.HealthUpload): Response<Unit>
+
     @POST("integrations/apple-health")
     suspend fun importHealthData(@Body data: HealthConnectImportRequest): Response<Unit>
 }

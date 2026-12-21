@@ -164,7 +164,7 @@ internal fun DevicesTab(
                 color = colors.subtitle.copy(alpha = 0.7f),
             )
 
-            val hcIntegration = state.integrations.find { it.provider == "apple_health" }
+            val hcIntegration = (state.integrations.find { it.provider == "health_connect" } ?: state.integrations.find { it.provider == "apple_health" })
 
             HealthConnectCard(
                 colors          = colors,
@@ -369,7 +369,7 @@ private fun HealthDataRow(
                 h.rmssd?.let { rmssd ->
                     HealthMetricChip(
                         label  = "HRV",
-                        value  = "${rmssd.toInt()} ms",
+                        value  = tr("%1\$sms", rmssd.toInt()),
                         color  = providerColor,
                         colors = colors,
                     )

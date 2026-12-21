@@ -269,11 +269,12 @@ class StatsViewModel @Inject constructor(
         }
         recomputeSleepViews()
 
-        val last7Sleep = allSleep.takeLast(7)
-        val avgSleep   = if (last7Sleep.isEmpty()) null else last7Sleep.map { it.duration }.average().toInt()
-        val avgHrv     = allHrv.takeLast(7).mapNotNull { it.rmssd }.takeIf { it.isNotEmpty() }?.average()?.toInt()
-        val restingHr  = allHr.lastOrNull { it.restingRate != null }?.restingRate
-        val recovery   = avgHrv?.let { hrv -> ((hrv - 20f) / 80f * 100f).toInt().coerceIn(0, 100) }
+        // Same rules as the website, so both show the same numbers
+        val web        = com.breatheonline.breathe.utils.websiteHealth(allSleep, allHrv, allHr)
+        val avgSleep   = web.avgSleep7dMin
+        val avgHrv     = web.avgHrv7d
+        val restingHr  = web.restingHr
+        val recovery   = web.recovery
         val sleepStats = buildSleepStats(allSleep, allHrv, allHr)
         val sleepInsight = buildSleepInsight(sleepStats)
 

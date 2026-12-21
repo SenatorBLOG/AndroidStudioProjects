@@ -77,6 +77,8 @@ import com.breatheonline.breathe.ui.theme.DayThemeColors
 import com.breatheonline.breathe.ui.theme.ForestThemeColors
 import com.breatheonline.breathe.ui.theme.SunsetThemeColors
 import com.breatheonline.breathe.viewmodel.ProfileViewModel
+import com.breatheonline.breathe.data.health.HealthConnectSync
+import com.breatheonline.breathe.worker.HealthSyncWorker
 
 private const val TAB_PROFILE    = "profile"
 private const val TAB_SESSIONS   = "sessions"
@@ -122,7 +124,10 @@ fun ProfileScreen(
         PermissionController.createRequestPermissionResultContract()
     ) { granted ->
         viewModel.clearHcPermissionsRequest()
-        if (granted.containsAll(ProfileViewModel.HC_PERMISSIONS)) {
+        // Any kind of data is enough; reading in the background is optional
+        if (granted.any { it in HealthConnectSync.READ_PERMISSIONS }) {
+            HealthSyncWorker.schedule(context)
+
             viewModel.importFromHealthConnect()
         } else {
             viewModel.onHcPermissionsDenied()
