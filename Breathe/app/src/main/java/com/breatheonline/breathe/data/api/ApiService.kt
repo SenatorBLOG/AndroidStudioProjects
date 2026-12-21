@@ -50,6 +50,13 @@ interface ApiService {
         @Body request: UpdateProfileRequest,
     ): Response<User>
 
+    /** Emails a reset link; the same answer whether or not the account exists. */
+    @POST("auth/forgot-password")
+    suspend fun forgotPassword(@Body body: Map<String, String>): Response<Unit>
+
+    @GET("achievements")
+    suspend fun getWebsiteBadges(): Response<List<com.breatheonline.breathe.data.models.WebsiteBadge>>
+
     @POST("auth/login")
     suspend fun login(
         @Body request: LoginRequest,

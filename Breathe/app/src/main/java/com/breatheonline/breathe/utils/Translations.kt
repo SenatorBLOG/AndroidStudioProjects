@@ -638,4 +638,64 @@ internal val TRANSLATIONS: Map<String, Translation> = mapOf(
         Translation("Неделя", "Semana"),
     "Month" to
         Translation("Месяц", "Mes"),
+    "If an account uses this email, a reset link is on its way. Check your inbox and spam folder." to
+        Translation("Если такой аккаунт есть, письмо со ссылкой уже в пути. Проверьте почту и папку «Спам».", "Si existe una cuenta con este correo, el enlace va en camino. Revisa tu bandeja y la carpeta de spam."),
+    "Could not send the link. Check your connection, or write to %1\$s." to
+        Translation("Не удалось отправить ссылку. Проверьте интернет или напишите на %1\$s.", "No se pudo enviar el enlace. Revisa tu conexión o escribe a %1\$s."),
+    "Enter the email of your account and we'll send you a link to choose a new password." to
+        Translation("Введите email аккаунта, и мы пришлём ссылку, чтобы задать новый пароль.", "Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una nueva contraseña."),
+    "Send link" to
+        Translation("Отправить ссылку", "Enviar enlace"),
+    "Badges" to
+        Translation("Значки", "Insignias"),
+    "The same badges as on the website." to
+        Translation("Те же значки, что и на сайте.", "Las mismas insignias que en la web."),
+    "First Breath" to
+        Translation("Первый вдох", "Primer respiro"),
+    "Complete your first session" to
+        Translation("Пройдите первое занятие", "Completa tu primera sesión"),
+    "Getting Started" to
+        Translation("Начало положено", "Primeros pasos"),
+    "5 sessions completed" to
+        Translation("5 занятий", "5 sesiones"),
+    "Dedicated" to
+        Translation("Увлечённость", "Constancia"),
+    "10 sessions completed" to
+        Translation("10 занятий", "10 sesiones"),
+    "Committed" to
+        Translation("Преданность", "Compromiso"),
+    "50 sessions completed" to
+        Translation("50 занятий", "50 sesiones"),
+    "Century" to
+        Translation("Сотня", "Centenario"),
+    "100 sessions completed" to
+        Translation("100 занятий", "100 sesiones"),
+    "Warming Up" to
+        Translation("Разминка", "Calentando"),
+    "3-day streak" to
+        Translation("3 дня подряд", "3 días seguidos"),
+    "Week Warrior" to
+        Translation("Неделя подряд", "Semana completa"),
+    "7-day streak" to
+        Translation("7 дней подряд", "7 días seguidos"),
+    "Monthly Master" to
+        Translation("Месяц подряд", "Mes completo"),
+    "30-day streak" to
+        Translation("30 дней подряд", "30 días seguidos"),
+    "Deep Diver" to
+        Translation("Глубокое погружение", "Inmersión profunda"),
+    "A session lasting 20+ minutes" to
+        Translation("Занятие дольше 20 минут", "Una sesión de más de 20 minutos"),
+    "Early Bird" to
+        Translation("Ранняя пташка", "Madrugador"),
+    "Session before 7 AM" to
+        Translation("Занятие до 7 утра", "Sesión antes de las 7"),
+    "Night Owl" to
+        Translation("Сова", "Noctámbulo"),
+    "Session after 11 PM" to
+        Translation("Занятие после 23:00", "Sesión después de las 23:00"),
+    "Mood Boost" to
+        Translation("Настроение вверх", "Ánimo arriba"),
+    "Mood improved by 3+ points after a session" to
+        Translation("Настроение выросло на 3+ балла за занятие", "El ánimo subió 3+ puntos en una sesión"),
 )

@@ -119,5 +119,6 @@ private fun MeditationSession.toRequest(): CreateSessionRequest {
         distractionCount = distractionCount,
         notes            = notes,
         noiseLevel       = noiseLevel,
+        technique        = type.take(40),
     )
 }

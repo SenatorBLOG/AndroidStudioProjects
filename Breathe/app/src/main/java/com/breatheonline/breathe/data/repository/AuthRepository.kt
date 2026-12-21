@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.data.repository
 
+import java.io.IOException
 import com.breatheonline.breathe.data.api.ApiService
 import com.breatheonline.breathe.data.api.GoogleLoginRequest
 import com.breatheonline.breathe.data.models.AuthResponse
@@ -30,6 +31,16 @@ class AuthRepository @Inject constructor(
                 badRequest = { serverMessage(it) ?: "Please check your details and try again." },
                 noToken    = "This email may already have an account. Try signing in instead.",
             )
+    }
+
+    /** True when the server sends reset emails; false for an older server without that feature. */
+    suspend fun requestPasswordReset(email: String): Result<Boolean> = runCatching {
+        val response = apiService.forgotPassword(mapOf("email" to email.trim()))
+        when {
+            response.isSuccessful    -> true
+            response.code() == 404   -> false
+            else                     -> throw IOException("Password reset failed: ${response.code()}")
+        }
     }
 
     suspend fun loginWithGoogle(idToken: String): Result<AuthResponse> = runCatching {

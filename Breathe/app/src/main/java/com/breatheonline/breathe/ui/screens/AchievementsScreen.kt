@@ -1,5 +1,8 @@
 package com.breatheonline.breathe.ui.screens
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.draw.alpha
 import com.breatheonline.breathe.utils.localDateFormat
 import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.background
@@ -112,6 +115,7 @@ fun AchievementsScreen(
                 item {
                     AchievementOverview(state.highlights, state.achievements, colors)
                 }
+                if (state.websiteBadges.isNotEmpty()) item { WebsiteBadges(state.websiteBadges, colors) }
                 items(state.achievements) { achievement ->
                     AchievementListCard(
                         achievement = achievement,
@@ -121,6 +125,53 @@ fun AchievementsScreen(
                 }
                 item { Spacer(Modifier.height(20.dp)) }
             }
+        }
+    }
+}
+
+private val BADGE_EMOJI = mapOf(
+    "first_breath" to "🌬️", "sessions_5" to "⭐", "sessions_10" to "🎯", "sessions_50" to "💪", "sessions_100" to "💯",
+    "streak_3" to "🔥", "streak_7" to "⚡", "streak_30" to "🌟", "long_session" to "🌊", "early_bird" to "🌅",
+    "night_owl" to "🦉", "mood_boost" to "😊",
+)
+
+/** The same badges as on the website, earned from sessions saved on the server. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun WebsiteBadges(badges: List<com.breatheonline.breathe.data.models.WebsiteBadge>, colors: AppColors) {
+    var open by remember { mutableStateOf<com.breatheonline.breathe.data.models.WebsiteBadge?>(null) }
+    Column(
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(colors.surface).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(tr("Badges"), style = MaterialTheme.typography.titleMedium, color = colors.title, modifier = Modifier.weight(1f))
+            Text("${badges.count { it.unlocked }} / ${badges.size}", style = MaterialTheme.typography.labelLarge, color = colors.primary)
+        }
+        Text(tr("The same badges as on the website."), style = MaterialTheme.typography.bodySmall, color = colors.subtitle)
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            badges.forEach { badge ->
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(if (badge.unlocked) colors.primary.copy(alpha = 0.18f) else colors.background.copy(alpha = 0.6f))
+                        .clickable(onClickLabel = tr(badge.title)) { open = badge }
+                        .semantics { contentDescription = tr(badge.title) + if (badge.unlocked) "" else ", " + tr("Not yet") },
+                ) {
+                    Text(BADGE_EMOJI[badge.id] ?: "🏅", fontSize = 22.sp, modifier = Modifier.alpha(if (badge.unlocked) 1f else 0.3f))
+                }
+            }
+        }
+        open?.let { badge ->
+            Text(
+                "${tr(badge.title)} · ${badge.desc?.let { tr(it) }.orEmpty()}" + if (badge.unlocked) "" else " · " + tr("Not yet"),
+                style = MaterialTheme.typography.bodySmall, color = colors.title,
+            )
         }
     }
 }

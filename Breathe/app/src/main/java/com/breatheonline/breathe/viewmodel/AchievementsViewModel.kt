@@ -29,6 +29,8 @@ data class AchievementsState(
     val isLoading: Boolean = true,
     val achievements: List<AchievementDto> = emptyList(),
     val highlights: List<AchievementDto> = emptyList(),
+    /** Badges the website shows; empty for guests and for servers without them. */
+    val websiteBadges: List<com.breatheonline.breathe.data.models.WebsiteBadge> = emptyList(),
 )
 
 @HiltViewModel
@@ -48,6 +50,10 @@ class AchievementsViewModel @Inject constructor(
     private fun refresh() {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
+            launch {
+                val badges = runCatching { apiService.getWebsiteBadges() }.getOrNull()?.takeIf { it.isSuccessful }?.body().orEmpty()
+                _state.update { it.copy(websiteBadges = badges) }
+            }
 
             val integrations = runCatching { apiService.getIntegrationStatus() }
                 .getOrNull()

@@ -82,6 +82,15 @@ data class UnlockedAchievement(
     @SerializedName("title") val title: String?,
 )
 
+/** A badge from GET /achievements, shared with the website. */
+data class WebsiteBadge(
+    @SerializedName("id")         val id:         String,
+    @SerializedName("title")      val title:      String,
+    @SerializedName("desc")       val desc:       String? = null,
+    @SerializedName("unlocked")   val unlocked:   Boolean = false,
+    @SerializedName("unlockedAt") val unlockedAt: String? = null,
+)
+
 data class CreateSessionRequest(
     @SerializedName("type") val type: String,
     @SerializedName("sessionLength") val sessionLength: Double,   // minutes
@@ -98,6 +107,8 @@ data class CreateSessionRequest(
     @SerializedName("distractionCount") val distractionCount: Int = 0,
     @SerializedName("notes") val notes: String = "",
     val noiseLevel: String,
+    /** Stored by the server so the website and other phones see the technique too. */
+    @SerializedName("technique") val technique: String = "",
 )
 
 // ── Journal / NLP ─────────────────────────────────────────────────────────────

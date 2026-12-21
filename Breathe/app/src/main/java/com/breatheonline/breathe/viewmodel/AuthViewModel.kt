@@ -66,6 +66,25 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    // ── Password reset ────────────────────────────────────────────────────────
+
+    enum class ResetState { IDLE, SENDING, SENT, BY_SUPPORT, FAILED }
+
+    private val _resetState = MutableStateFlow(ResetState.IDLE)
+    val resetState: StateFlow<ResetState> = _resetState.asStateFlow()
+
+    fun requestPasswordReset(email: String) {
+        if (_resetState.value == ResetState.SENDING) return
+        _resetState.value = ResetState.SENDING
+        viewModelScope.launch {
+            repository.requestPasswordReset(email)
+                .onSuccess { byEmail -> _resetState.value = if (byEmail) ResetState.SENT else ResetState.BY_SUPPORT }
+                .onFailure { _resetState.value = ResetState.FAILED }
+        }
+    }
+
+    fun resetPasswordResetState() { _resetState.value = ResetState.IDLE }
+
     fun setLoginError(message: String) { _loginState.value = AuthUiState.Error(message) }
 
     fun resetLoginState()    { _loginState.value    = AuthUiState.Idle }

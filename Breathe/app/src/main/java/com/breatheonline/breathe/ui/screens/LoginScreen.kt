@@ -2,6 +2,7 @@ package com.breatheonline.breathe.ui.screens
 
 import com.breatheonline.breathe.utils.tr
 import android.content.Context
+import androidx.compose.material3.OutlinedTextField
 import android.util.Patterns
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -111,22 +112,51 @@ fun LoginScreen(
     }
 
     var showForgotPassword by remember { mutableStateOf(false) }
+    val resetState by viewModel.resetState.collectAsState()
     if (showForgotPassword) {
+        var resetEmail by remember { mutableStateOf(email.trim()) }
+        val close = { showForgotPassword = false; viewModel.resetPasswordResetState() }
         AlertDialog(
-            onDismissRequest = { showForgotPassword = false },
+            onDismissRequest = close,
             containerColor   = colors.surface,
             title = { Text(stringResource(R.string.forgot_password), color = colors.title, style = MaterialTheme.typography.titleLarge) },
-            text  = { Text(stringResource(R.string.forgot_password_body, SUPPORT_EMAIL), color = colors.subtitle, style = MaterialTheme.typography.bodyMedium) },
+            text  = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    val message = when (resetState) {
+                        AuthViewModel.ResetState.SENT       -> tr("If an account uses this email, a reset link is on its way. Check your inbox and spam folder.")
+                        AuthViewModel.ResetState.BY_SUPPORT -> stringResource(R.string.forgot_password_body, SUPPORT_EMAIL)
+                        AuthViewModel.ResetState.FAILED     -> tr("Could not send the link. Check your connection, or write to %1\$s.", SUPPORT_EMAIL)
+                        else                                -> tr("Enter the email of your account and we'll send you a link to choose a new password.")
+                    }
+                    Text(message, color = colors.subtitle, style = MaterialTheme.typography.bodyMedium)
+                    if (resetState == AuthViewModel.ResetState.IDLE || resetState == AuthViewModel.ResetState.SENDING) {
+                        OutlinedTextField(
+                            value = resetEmail,
+                            onValueChange = { resetEmail = it },
+                            singleLine = true,
+                            label = { Text(stringResource(R.string.login_email)) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        )
+                    }
+                }
+            },
             confirmButton = {
-                TextButton(onClick = {
-                    showForgotPassword = false
-                    val mail = Intent(Intent.ACTION_SENDTO, "mailto:$SUPPORT_EMAIL?subject=Password%20reset%20request".toUri())
-                    // Without a mail app the address is still on screen to copy down
-                    runCatching { context.startActivity(mail) }
-                }) { Text(stringResource(R.string.forgot_password_email), color = colors.primary) }
+                when (resetState) {
+                    AuthViewModel.ResetState.IDLE, AuthViewModel.ResetState.SENDING -> TextButton(
+                        enabled = resetState == AuthViewModel.ResetState.IDLE && Patterns.EMAIL_ADDRESS.matcher(resetEmail.trim()).matches(),
+                        onClick = { viewModel.requestPasswordReset(resetEmail) },
+                    ) { Text(tr("Send link"), color = colors.primary) }
+                    AuthViewModel.ResetState.SENT -> TextButton(onClick = close) { Text(stringResource(R.string.btn_done), color = colors.primary) }
+                    else -> TextButton(onClick = {
+                        close()
+                        val mail = Intent(Intent.ACTION_SENDTO, "mailto:$SUPPORT_EMAIL?subject=Password%20reset%20request".toUri())
+                        // Without a mail app the address is still on screen to copy down
+                        runCatching { context.startActivity(mail) }
+                    }) { Text(stringResource(R.string.forgot_password_email), color = colors.primary) }
+                }
             },
             dismissButton = {
-                TextButton(onClick = { showForgotPassword = false }) {
+                if (resetState != AuthViewModel.ResetState.SENT) TextButton(onClick = close) {
                     Text(stringResource(R.string.profile_cancel), color = colors.subtitle)
                 }
             },
