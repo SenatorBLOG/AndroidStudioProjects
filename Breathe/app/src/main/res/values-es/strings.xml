@@ -784,4 +784,36 @@
     <string name="forgot_password">¿Olvidaste tu contraseña?</string>
     <string name="forgot_password_body">Escribe a %1$s desde el correo de tu cuenta y la restableceremos.</string>
     <string name="forgot_password_email">Escribir un correo</string>
+
+    <!-- Statistics -->
+    <string name="btn_back">Atrás</string>
+    <string name="health_no_sources">Ningún dispositivo conectado</string>
+    <string name="history_sessions_count">sesiones</string>
+    <string name="meditation_annual_progress">Progreso anual</string>
+    <string name="meditation_annual_summary">Sesiones: %1$d · %2$d min en total</string>
+    <string name="meditation_current_year_legend">● este año</string>
+    <string name="meditation_current_month_legend">● este mes</string>
+    <string name="meditation_toggle_12m">12 M</string>
+    <string name="meditation_toggle_year">AÑOS</string>
+    <string name="period_week">Semana</string>
+    <string name="period_month">Mes</string>
+    <string name="period_year">Año</string>
+    <string name="meditation_emotional_intelligence">Inteligencia emocional</string>
+    <string name="meditation_sessions_analyzed">Sesiones analizadas: %1$d</string>
+    <string name="meditation_view_journal">Ver diario</string>
+    <string name="regularity_subtitle">Tu constancia de un vistazo</string>
+    <string name="regularity_best_streak_label">Mejor racha</string>
+    <string name="regularity_this_week_label">Esta semana</string>
+    <string name="regularity_total_time_label">Tiempo total</string>
+    <string name="regularity_consistency_unit">constancia</string>
+    <string name="regularity_weekly_summary">RESUMEN SEMANAL</string>
+    <string name="regularity_sessions_this_week">sesiones esta semana</string>
+    <string name="regularity_total_sessions">sesiones en total</string>
+    <string name="regularity_today">hoy</string>
+    <string name="regularity_28_day_activity">ACTIVIDAD DE 28 DÍAS</string>
+    <string name="regularity_weekday_patterns">POR DÍA DE LA SEMANA</string>
+    <string name="regularity_session_average">SESIÓN MEDIA</string>
+    <string name="regularity_avg_per_session">de media por sesión</string>
+    <string name="regularity_vs_prior_7_days">frente a los 7 días anteriores</string>
+    <string name="regularity_heatmap_hint">Los números son minutos por día</string>
 </resources>

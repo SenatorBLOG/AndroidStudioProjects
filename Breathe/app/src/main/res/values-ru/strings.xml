@@ -818,4 +818,36 @@
     <string name="forgot_password">Забыли пароль?</string>
     <string name="forgot_password_body">Напишите на %1$s с почты вашего аккаунта, и мы сбросим пароль.</string>
     <string name="forgot_password_email">Написать письмо</string>
+
+    <!-- Statistics -->
+    <string name="btn_back">Назад</string>
+    <string name="health_no_sources">Устройства не подключены</string>
+    <string name="history_sessions_count">зан.</string>
+    <string name="meditation_annual_progress">Прогресс за год</string>
+    <string name="meditation_annual_summary">Занятий: %1$d · всего %2$d мин</string>
+    <string name="meditation_current_year_legend">● этот год</string>
+    <string name="meditation_current_month_legend">● этот месяц</string>
+    <string name="meditation_toggle_12m">12 МЕС</string>
+    <string name="meditation_toggle_year">ГОДЫ</string>
+    <string name="period_week">Неделя</string>
+    <string name="period_month">Месяц</string>
+    <string name="period_year">Год</string>
+    <string name="meditation_emotional_intelligence">Эмоции</string>
+    <string name="meditation_sessions_analyzed">Разобрано занятий: %1$d</string>
+    <string name="meditation_view_journal">Открыть дневник</string>
+    <string name="regularity_subtitle">Насколько регулярно вы занимаетесь</string>
+    <string name="regularity_best_streak_label">Лучшая серия</string>
+    <string name="regularity_this_week_label">Эта неделя</string>
+    <string name="regularity_total_time_label">Всего времени</string>
+    <string name="regularity_consistency_unit">регулярность</string>
+    <string name="regularity_weekly_summary">ИТОГИ НЕДЕЛИ</string>
+    <string name="regularity_sessions_this_week">занятий за неделю</string>
+    <string name="regularity_total_sessions">всего занятий</string>
+    <string name="regularity_today">сегодня</string>
+    <string name="regularity_28_day_activity">АКТИВНОСТЬ ЗА 28 ДНЕЙ</string>
+    <string name="regularity_weekday_patterns">ПО ДНЯМ НЕДЕЛИ</string>
+    <string name="regularity_session_average">СРЕДНЕЕ ЗАНЯТИЕ</string>
+    <string name="regularity_avg_per_session">в среднем за занятие</string>
+    <string name="regularity_vs_prior_7_days">к прошлым 7 дням</string>
+    <string name="regularity_heatmap_hint">Числа — минуты за день</string>
 </resources>
