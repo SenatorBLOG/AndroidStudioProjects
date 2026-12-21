@@ -290,6 +290,8 @@ data class GlobePinDto(
     @SerializedName("photoUrl")   val photoUrl: String? = null,
     @SerializedName("likeCount")  val likeCount:Int     = 0,
     @SerializedName("createdAt")  val createdAt:String? = null,
+    /** True for the user's own places, which they can delete. */
+    @SerializedName("mine")       val mine:     Boolean = false,
 )
 
 data class TopCityDto(

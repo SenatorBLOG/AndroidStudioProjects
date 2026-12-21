@@ -109,6 +109,17 @@ class GlobePinsViewModel @Inject constructor(
         }
     }
 
+    fun deletePin(pinId: String) {
+        viewModelScope.launch {
+            val ok = runCatching { apiService.deletePin(pinId).isSuccessful }.getOrDefault(false)
+            _state.update { s ->
+                if (ok) s.copy(pins = s.pins.filter { it.id != pinId }, snackbarMessage = tr("Place deleted."))
+                else s.copy(snackbarMessage = tr("Could not delete the place. Try again."))
+            }
+            if (ok) loadStats()
+        }
+    }
+
     fun consumeAddedPin() { _state.update { it.copy(addedPinId = null) } }
 
     fun likePin(pinId: String) {
@@ -206,7 +217,7 @@ class GlobePinsViewModel @Inject constructor(
                         val pin = resp.body()
                         _state.update { s ->
                             s.copy(
-                                pins       = listOfNotNull(pin) + s.pins,
+                                pins       = listOfNotNull(pin?.copy(mine = true)) + s.pins,
                                 status     = PinsStatus.Success,
                                 isAddingPin = false,
                                 addedPinId  = pin?.id,

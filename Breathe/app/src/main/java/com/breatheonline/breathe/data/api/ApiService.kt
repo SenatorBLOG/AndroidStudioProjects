@@ -184,6 +184,9 @@ interface ApiService {
     @GET("globe/{id}")
     suspend fun getPin(@Path("id") pinId: String): Response<GlobePinDto>
 
+    @DELETE("globe/{id}")
+    suspend fun deletePin(@Path("id") pinId: String): Response<Unit>
+
     @POST("globe/{id}/like")
     suspend fun likePin(@Path("id") pinId: String): Response<PinLikeResponse>
 

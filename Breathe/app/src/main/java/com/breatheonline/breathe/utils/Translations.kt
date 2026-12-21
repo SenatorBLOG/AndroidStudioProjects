@@ -704,4 +704,16 @@ internal val TRANSLATIONS: Map<String, Translation> = mapOf(
         Translation("Не удалось прочитать ваши занятия.", "No se pudieron leer tus sesiones."),
     "Could not disconnect. Try again." to
         Translation("Не удалось отключить. Попробуйте ещё раз.", "No se pudo desconectar. Inténtalo de nuevo."),
+    "Place deleted." to
+        Translation("Место удалено.", "Lugar eliminado."),
+    "Could not delete the place. Try again." to
+        Translation("Не удалось удалить место. Попробуйте ещё раз.", "No se pudo eliminar el lugar. Inténtalo de nuevo."),
+    "Delete my place" to
+        Translation("Удалить моё место", "Eliminar mi lugar"),
+    "Delete this place?" to
+        Translation("Удалить это место?", "¿Eliminar este lugar?"),
+    "It disappears from the globe for everyone." to
+        Translation("Оно исчезнет с глобуса у всех.", "Desaparecerá del globo para todos."),
+    "Delete" to
+        Translation("Удалить", "Eliminar"),
 )

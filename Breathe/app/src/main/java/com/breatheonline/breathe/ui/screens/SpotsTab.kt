@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
+import androidx.compose.material3.AlertDialog
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -257,6 +258,7 @@ internal fun SpotsTab(
                 onLike   = { viewModel.likePin(pin.id) },
                 onFlyTo  = { openedId = null; select(pin) },
                 onReport = { viewModel.reportPin(pin.id); openedId = null },
+                onDelete = { viewModel.deletePin(pin.id); openedId = null },
             )
         }
     }
@@ -385,6 +387,7 @@ private fun PinDetailSheet(
     onLike:  () -> Unit,
     onFlyTo: () -> Unit,
     onReport: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     val tech = pin.technique ?: "other"
     val tc   = techColor(tech)
@@ -519,7 +522,21 @@ private fun PinDetailSheet(
             }
         }
 
-        TextButton(onClick = onReport) {
+        var confirmDelete by remember { mutableStateOf(false) }
+        if (pin.mine) {
+            TextButton(onClick = { confirmDelete = true }) {
+                Text(tr("Delete my place"), color = Color(0xFFF87171), style = MaterialTheme.typography.labelMedium)
+            }
+        }
+        if (confirmDelete) AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            containerColor = colors.surface,
+            title = { Text(tr("Delete this place?"), color = colors.title) },
+            text = { Text(tr("It disappears from the globe for everyone."), color = colors.subtitle) },
+            confirmButton = { TextButton(onClick = { confirmDelete = false; onDelete() }) { Text(tr("Delete"), color = Color(0xFFF87171)) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.profile_cancel), color = colors.subtitle) } },
+        )
+        if (!pin.mine) TextButton(onClick = onReport) {
             Text(stringResource(R.string.post_report), color = colors.subtitle, style = MaterialTheme.typography.labelMedium)
         }
     }
