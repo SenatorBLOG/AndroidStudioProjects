@@ -326,6 +326,7 @@ private fun PostsTab(
             colors    = colors,
             onSend    = viewModel::sendComment,
             onDelete  = viewModel::deleteComment,
+            onLike    = viewModel::toggleCommentLike,
             onDismiss = viewModel::closeComments,
         )
     }
@@ -343,7 +344,7 @@ private fun PostsTab(
                     modifier              = Modifier.padding(bottom = 12.dp, top = 8.dp),
                 ) {
                     items(FILTER_CATS) { (key, label) ->
-                        val selected = state.selectedCat == key
+                        val selected = state.selectedCat == key && state.selectedTag == null
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
@@ -351,7 +352,7 @@ private fun PostsTab(
                                     color = if (selected) colors.primary else colors.surface,
                                     shape = RoundedCornerShape(20.dp),
                                 )
-                                .clickable { viewModel.setCategory(key) }
+                                .clickable { viewModel.setTag(null); viewModel.setCategory(key) }
                                 .padding(horizontal = 14.dp, vertical = 8.dp),
                         ) {
                             Text(
@@ -364,6 +365,31 @@ private fun PostsTab(
                     }
                 }
             }
+            item {
+                val tags = state.selectedTag?.let { listOf(it) } ?: state.popularTags
+                if (tags.isNotEmpty()) LazyRow(
+                    contentPadding        = PaddingValues(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier              = Modifier.padding(bottom = 8.dp),
+                ) {
+                    items(tags) { tag ->
+                        val selected = tag == state.selectedTag
+                        Text(
+                            text = if (selected) "#$tag  ✕" else "#$tag",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (selected) colors.onPrimary else colors.primary,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(if (selected) colors.primary else colors.primary.copy(alpha = 0.10f))
+                                .clickable(onClickLabel = if (selected) tr("Show all posts") else tr("Show posts with this tag")) {
+                                    viewModel.setTag(if (selected) null else tag)
+                                }
+                                .padding(horizontal = 12.dp, vertical = 7.dp),
+                        )
+                    }
+                }
+            }
+
 
             when (val status = state.status) {
                 is PostsStatus.Loading -> {
@@ -433,6 +459,7 @@ private fun PostsTab(
                             onReport = { viewModel.reportPost(post.id) },
                             onBlock  = { post.author?.id?.let(viewModel::blockUser) },
                             onDelete = { viewModel.deletePost(post.id) },
+                            onTag    = viewModel::setTag,
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
                         )
                     }
@@ -511,6 +538,7 @@ private fun PostCard(
     onReport: () -> Unit,
     onBlock:  () -> Unit,
     onDelete: () -> Unit,
+    onTag:    (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val name    = authorName(post, stringResource(R.string.globe_author_fallback))
@@ -586,6 +614,7 @@ private fun PostCard(
                         text  = "#$tag",
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.primary.copy(alpha = 0.8f),
+                        modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { onTag(tag) }.padding(horizontal = 2.dp, vertical = 4.dp),
                     )
                 }
             }

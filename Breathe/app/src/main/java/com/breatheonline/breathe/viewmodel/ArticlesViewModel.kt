@@ -34,6 +34,8 @@ data class PostsUiState(
     val posts:           List<PostDto> = emptyList(),
     val status:          PostsStatus   = PostsStatus.Loading,
     val selectedCat:     String        = "all",
+    val selectedTag:     String?       = null,
+    val popularTags:     List<String>  = emptyList(),
     val currentPage:     Int           = 1,
     val totalPages:      Int           = 1,
     val isLoadingMore:   Boolean       = false,
@@ -64,7 +66,31 @@ class PostsViewModel @Inject constructor(
     // The server keeps the block list but does not filter the feed by it
     private var blockedUsers: Set<String> = emptySet()
 
-    init { load() }
+    init {
+        load()
+        viewModelScope.launch {
+            val tags = runCatching { apiService.getCommunitySidebar().body()?.topTags }.getOrNull().orEmpty()
+            _state.update { it.copy(popularTags = tags.filter { t -> t.isNotBlank() }.take(10)) }
+        }
+    }
+
+    /** Shows only posts with this tag; null shows all again. */
+    fun setTag(tag: String?) {
+        if (_state.value.selectedTag == tag) return
+        _state.update { it.copy(selectedTag = tag) }
+        load()
+    }
+
+    fun toggleCommentLike(commentId: String) {
+        val postId = _state.value.comments?.postId ?: return
+        viewModelScope.launch {
+            val result = runCatching { apiService.toggleCommentLike(postId, commentId) }.getOrNull()?.takeIf { it.isSuccessful }?.body()
+                ?: return@launch _state.update { it.copy(snackbarMessage = tr("Could not like the comment. Try again.")) }
+            updateComments(postId) { c ->
+                c.copy(items = c.items?.map { if (it.id == commentId) it.copy(likeCount = result.likeCount, likedByMe = result.likedByMe) else it })
+            }
+        }
+    }
 
     fun load() {
         viewModelScope.launch {
@@ -235,7 +261,7 @@ class PostsViewModel @Inject constructor(
 
     private suspend fun fetchPage(page: Int, reset: Boolean) {
         val cat = _state.value.selectedCat.takeIf { it != "all" }
-        runCatching { apiService.getPosts(category = cat, page = page) }
+        runCatching { apiService.getPosts(category = cat, tag = _state.value.selectedTag, page = page) }
             .onSuccess { resp ->
                 if (resp.isSuccessful) {
                     val body = resp.body()

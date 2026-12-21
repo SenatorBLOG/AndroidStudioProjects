@@ -352,6 +352,8 @@ data class CommentDto(
     @SerializedName("createdAt") val createdAt: String?        = null,
 )
 
+data class CommunitySidebar(@SerializedName("topTags") val topTags: List<String> = emptyList())
+
 data class CreateCommentRequest(
     @SerializedName("text") val text: String,
 )

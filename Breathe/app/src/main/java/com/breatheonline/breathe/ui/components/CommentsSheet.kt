@@ -1,5 +1,13 @@
 package com.breatheonline.breathe.ui.components
 
+import com.breatheonline.breathe.utils.tr
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,6 +58,7 @@ fun CommentsSheet(
     colors: AppColors,
     onSend: (String) -> Unit,
     onDelete: (commentId: String) -> Unit,
+    onLike: (commentId: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var text by rememberSaveable { mutableStateOf("") }
@@ -99,6 +108,21 @@ fun CommentsSheet(
                                         fontWeight = FontWeight.SemiBold,
                                     )
                                     Text(comment.text, style = MaterialTheme.typography.bodySmall, color = colors.subtitle)
+                                }
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable(enabled = myUserId != null, onClickLabel = tr("Like")) { onLike(comment.id) }
+                                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                                ) {
+                                    Icon(
+                                        if (comment.likedByMe) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                                        contentDescription = null,
+                                        tint = if (comment.likedByMe) Color(0xFFF87171) else colors.subtitle,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                    if (comment.likeCount > 0) Text(" ${comment.likeCount}", style = MaterialTheme.typography.labelSmall, color = colors.subtitle)
                                 }
                                 if (myUserId != null && comment.author?.id == myUserId) {
                                     IconButton(onClick = { onDelete(comment.id) }) {

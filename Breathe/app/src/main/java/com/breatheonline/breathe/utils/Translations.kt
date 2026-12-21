@@ -740,4 +740,12 @@ internal val TRANSLATIONS: Map<String, Translation> = mapOf(
         Translation("Заметки (необязательно)", "Notas (opcional)"),
     "Save session" to
         Translation("Сохранить занятие", "Guardar sesión"),
+    "Could not like the comment. Try again." to
+        Translation("Не удалось поставить лайк. Попробуйте ещё раз.", "No se pudo dar me gusta. Inténtalo de nuevo."),
+    "Show all posts" to
+        Translation("Показать все посты", "Mostrar todas las publicaciones"),
+    "Show posts with this tag" to
+        Translation("Показать посты с этим тегом", "Mostrar publicaciones con esta etiqueta"),
+    "Like" to
+        Translation("Нравится", "Me gusta"),
 )

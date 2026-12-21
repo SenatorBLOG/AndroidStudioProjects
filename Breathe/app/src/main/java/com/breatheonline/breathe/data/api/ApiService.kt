@@ -144,6 +144,7 @@ interface ApiService {
     @GET("posts")
     suspend fun getPosts(
         @Query("category") category: String? = null,
+        @Query("tag")      tag:      String? = null,
         @Query("page")     page:     Int     = 1,
         @Query("limit")    limit:    Int     = 20,
     ): Response<PostsPage>
@@ -165,6 +166,13 @@ interface ApiService {
 
     @POST("posts/{id}/comments")
     suspend fun createComment(@Path("id") postId: String, @Body request: CreateCommentRequest): Response<CommentDto>
+
+    @POST("posts/{postId}/comments/{commentId}/like")
+    suspend fun toggleCommentLike(@Path("postId") postId: String, @Path("commentId") commentId: String): Response<com.breatheonline.breathe.data.models.LikeResponse>
+
+    /** Popular tags and posts of the last weeks, as in the website's sidebar. */
+    @GET("community/sidebar")
+    suspend fun getCommunitySidebar(): Response<com.breatheonline.breathe.data.models.CommunitySidebar>
 
     @DELETE("posts/{postId}/comments/{commentId}")
     suspend fun deleteComment(@Path("postId") postId: String, @Path("commentId") commentId: String): Response<Unit>
