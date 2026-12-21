@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.stats.meditation
 
+import com.breatheonline.breathe.utils.appLocale
 import com.breatheonline.breathe.utils.tr
 import java.util.Locale
 import java.time.format.TextStyle
@@ -216,7 +217,7 @@ internal fun StatsCardsGrid(state: StatsState, colors: AppColors) {
         else if (state.avgSessionMinPrev7d == 0) 100f
         else (state.avgSessionMin7d - state.avgSessionMinPrev7d).toFloat() / state.avgSessionMinPrev7d * 100f
 
-    val wdNames      = (0..6).map { DayOfWeek.of(if (it == 0) 7 else it).getDisplayName(TextStyle.SHORT, Locale.getDefault()) }
+    val wdNames      = (0..6).map { DayOfWeek.of(if (it == 0) 7 else it).getDisplayName(TextStyle.SHORT, appLocale()) }
     val bestWdIdx    = state.weekdayAverages.indices.maxByOrNull { state.weekdayAverages[it] } ?: 0
     val maxWdAvg     = state.weekdayAverages.maxOrNull()?.coerceAtLeast(0.01f) ?: 1f
 
@@ -384,7 +385,7 @@ internal fun StatsCardsGrid(state: StatsState, colors: AppColors) {
                         modifier              = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceEvenly,
                     ) {
-                        listOf(7, 1, 2, 3, 4, 5, 6).map { DayOfWeek.of(it).getDisplayName(TextStyle.NARROW, Locale.getDefault()) }.forEach { d ->
+                        listOf(7, 1, 2, 3, 4, 5, 6).map { DayOfWeek.of(it).getDisplayName(TextStyle.NARROW, appLocale()) }.forEach { d ->
                             Text(d, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.sp),
                                 color = colors.subtitle.copy(alpha = 0.6f),
                                 modifier = Modifier.weight(1f), textAlign = TextAlign.Center)

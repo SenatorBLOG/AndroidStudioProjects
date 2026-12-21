@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
+import com.breatheonline.breathe.utils.appLocale
 import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -362,7 +363,7 @@ private val sundayFirstDays = listOf(
 
 @Composable
 private fun HeatmapGrid(cells: List<HeatCell>, accent: Color, colors: AppColors) {
-    val locale = Locale.getDefault()
+    val locale = appLocale()
     val dayLabels = sundayFirstDays.map { it.getDisplayName(java.time.format.TextStyle.SHORT_STANDALONE, locale) }
     val rows = cells.chunked(7)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -424,7 +425,7 @@ private fun HeatmapGrid(cells: List<HeatCell>, accent: Color, colors: AppColors)
 
 @Composable
 private fun WeekdayBars(averages: List<Float>, accent: Color, colors: AppColors) {
-    val locale = Locale.getDefault()
+    val locale = appLocale()
     val days   = sundayFirstDays.map { it.getDisplayName(java.time.format.TextStyle.SHORT_STANDALONE, locale) }
     val maxVal = averages.maxOrNull()?.coerceAtLeast(1f) ?: 1f
 

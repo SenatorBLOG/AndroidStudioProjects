@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
+import com.breatheonline.breathe.utils.appLocale
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -417,7 +418,7 @@ private fun formatDateTime(instant: Instant): String {
     val zdt     = instant.atZone(ZoneId.systemDefault())
     val date    = zdt.toLocalDate()
     val today   = LocalDate.now()
-    val locale  = Locale.getDefault()
+    val locale  = appLocale()
     val timeStr = zdt.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale))
     return when (date) {
         today              -> "${stringResource(R.string.history_today)} · $timeStr"

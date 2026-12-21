@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.stats.sleep
 
+import com.breatheonline.breathe.utils.appLocale
 import com.breatheonline.breathe.utils.localDateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -154,7 +155,7 @@ private fun ScheduleChartBlock(
                 points.forEach { point ->
                     Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         Text(
-                            text = if (points.size == 7) point.date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())
+                            text = if (points.size == 7) point.date.dayOfWeek.getDisplayName(TextStyle.SHORT, appLocale())
                             else point.date.format(localDateFormat("M/d")),
                             color = colors.subtitle,
                             fontSize = 10.sp,

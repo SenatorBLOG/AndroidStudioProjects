@@ -5,7 +5,7 @@ import java.util.Locale
 
 /** Formatter for an English-order [pattern], reordered for the app language ("Dec 21" / "21 дек."). */
 fun localDateFormat(pattern: String): DateTimeFormatter =
-    DateTimeFormatter.ofPattern(localDatePattern(pattern, appLanguage()), Locale.getDefault())
+    DateTimeFormatter.ofPattern(localDatePattern(pattern, appLanguage()), appLocale())
 
 internal fun localDatePattern(pattern: String, language: String): String = when {
     language == "en"          -> pattern

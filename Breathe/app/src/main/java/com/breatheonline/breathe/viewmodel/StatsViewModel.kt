@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.viewmodel
 
+import com.breatheonline.breathe.utils.appLocale
 import com.breatheonline.breathe.utils.localDateFormat
 import com.breatheonline.breathe.utils.tr
 import android.content.Context
@@ -352,7 +353,7 @@ class StatsViewModel @Inject constructor(
         val prevMonthStart = monthStart.minusMonths(1)
         val prevMonthEnd = prevMonthStart.withDayOfMonth(prevMonthStart.lengthOfMonth())
         val prevMonthDays = days.filter { com.breatheonline.breathe.utils.parseHealthDate(it.date)?.let { d -> d in prevMonthStart..prevMonthEnd } == true }
-        val monthLabel = selected.format(java.time.format.DateTimeFormatter.ofPattern("MMM yyyy"))
+        val monthLabel = selected.format(java.time.format.DateTimeFormatter.ofPattern("MMM yyyy", appLocale()))
         val baselineScore = days.takeLast(90).mapNotNull { it.score }.takeIf { it.size >= 14 }?.average()?.toInt()
         val monthView = com.breatheonline.breathe.utils.buildSleepMonthView(
             days = monthDays,
@@ -581,7 +582,7 @@ class StatsViewModel @Inject constructor(
         }
 
     private fun buildAnnualMonthLocal(list: List<MeditationSession>, today: LocalDate): List<MonthPoint> {
-        val locale = Locale.getDefault()
+        val locale = appLocale()
         return (11 downTo 0).map { n ->
             val m = today.minusMonths(n.toLong()).withDayOfMonth(1)
             val s = list.filter {
@@ -644,7 +645,7 @@ class StatsViewModel @Inject constructor(
         }
 
     private fun buildAnnualMonthData(list: List<RemoteSession>, today: LocalDate, dates: Map<String, LocalDate>): List<MonthPoint> {
-        val locale = Locale.getDefault()
+        val locale = appLocale()
         return (11 downTo 0).map { n ->
             val m = today.minusMonths(n.toLong()).withDayOfMonth(1)
             val s = list.filter {

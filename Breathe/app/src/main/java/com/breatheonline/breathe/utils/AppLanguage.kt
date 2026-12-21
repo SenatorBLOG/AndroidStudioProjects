@@ -11,3 +11,6 @@ fun appLanguage(): String =
 
 internal fun supportedLanguage(locale: Locale): String =
     locale.language.takeIf { it in SUPPORTED } ?: "en"
+
+/** Locale for dates and weekday names: follows the app language even when the phone uses another one. */
+fun appLocale(): Locale = Locale.forLanguageTag(appLanguage())

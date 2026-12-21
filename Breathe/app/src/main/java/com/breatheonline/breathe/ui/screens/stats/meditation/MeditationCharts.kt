@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.stats.meditation
 
+import com.breatheonline.breathe.utils.appLocale
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.Canvas
@@ -59,9 +60,9 @@ internal fun ActivityChart(
 
     val labels = data.mapIndexed { i, dm ->
         when (period) {
-            2    -> dm.date.format(DateTimeFormatter.ofPattern("MMM"))
+            2    -> dm.date.format(DateTimeFormatter.ofPattern("MMM", appLocale()))
             1    -> if (i % 5 == 0) dm.date.dayOfMonth.toString() else ""
-            else -> dm.date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(2)
+            else -> dm.date.dayOfWeek.getDisplayName(TextStyle.SHORT, appLocale()).take(2)
         }
     }
     val subLabels = if (period == 0) data.map { dm -> if (dm.minutes > 0) tr("%1\$sm", dm.minutes) else "" } else null

@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
+import com.breatheonline.breathe.utils.appLocale
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.breatheonline.breathe.utils.localDateFormat
 import com.breatheonline.breathe.utils.tr
@@ -680,7 +681,7 @@ private val TECHNIQUE_TYPES = mapOf(
 )
 
 private fun groupByMonth(sessions: List<JournalSession>): LinkedHashMap<String, List<JournalSession>> {
-    val fmt = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())
+    val fmt = DateTimeFormatter.ofPattern("MMMM yyyy", appLocale())
     val zone = ZoneId.systemDefault()
     val result = LinkedHashMap<String, MutableList<JournalSession>>()
     sessions.forEach { s ->
