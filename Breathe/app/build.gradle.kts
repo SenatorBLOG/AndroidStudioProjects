@@ -35,6 +35,7 @@ android {
         targetSdk     = 36
         versionCode   = 4
         versionName   = "1.0.1"
+        manifestPlaceholders["appLabel"] = "@string/app_name"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -92,7 +93,10 @@ android {
         }
         debug {
             isDebuggable = true
-            // Keep same applicationId so Room DB / DataStore survive reinstall during dev
+            // Installs next to the Play version, which is signed with another key.
+            // Google Sign-In needs its own OAuth client for this id; email sign-in works.
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["appLabel"] = "Breathe Dev"
         }
     }
 
