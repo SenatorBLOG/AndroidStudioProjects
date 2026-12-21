@@ -6,6 +6,8 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.speech.tts.TextToSpeech
+import com.breatheonline.breathe.utils.appLanguage
+import java.util.Locale
 
 /**
  * Handles all sensory feedback (TTS voice and haptic vibration) for a breathing session.
@@ -29,6 +31,22 @@ internal class BreathGuidanceController(private val context: Context) {
             GuidanceMode.SILENT    -> Unit
             GuidanceMode.VIBRATION -> vibrateForPhase(phase)
             GuidanceMode.VOICE     -> speakPhase(phase, gender)
+        }
+    }
+
+    internal companion object {
+        fun phaseCue(phase: BreathPhase, language: String): String? {
+            val (inhale, hold, exhale) = when (language) {
+                "ru" -> Triple("Вдох", "Задержка", "Выдох")
+                "es" -> Triple("Inhala", "Mantén", "Exhala")
+                else -> Triple("Breathe in", "Hold", "Breathe out")
+            }
+            return when (phase) {
+                BreathPhase.INHALE                   -> inhale
+                BreathPhase.HOLD1, BreathPhase.HOLD2 -> hold
+                BreathPhase.EXHALE                   -> exhale
+                BreathPhase.IDLE, BreathPhase.DONE   -> null
+            }
         }
     }
 
@@ -61,15 +79,13 @@ internal class BreathGuidanceController(private val context: Context) {
     }
 
     private fun speakPhase(phase: BreathPhase, gender: VoiceGender) {
-        val text = when (phase) {
-            BreathPhase.INHALE        -> "Breathe in"
-            BreathPhase.HOLD1,
-            BreathPhase.HOLD2         -> "Hold"
-            BreathPhase.EXHALE        -> "Breathe out"
-            else                      -> return
-        }
         val engine = tts ?: return
         if (!ttsReady) return
+        // Without a Russian or Spanish voice on the phone, English is better than silence
+        val locale   = Locale.forLanguageTag(appLanguage())
+        val language = if (engine.isLanguageAvailable(locale) >= TextToSpeech.LANG_AVAILABLE) locale.language else "en"
+        val text = phaseCue(phase, language) ?: return
+        engine.language = Locale.forLanguageTag(language)
         // Female: higher pitch + slower pace → warm, calm, non-robotic feel
         // Male:   lower pitch + natural pace
         engine.setPitch(if (gender == VoiceGender.FEMALE) 1.25f else 0.88f)

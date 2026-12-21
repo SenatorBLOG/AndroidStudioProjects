@@ -536,12 +536,12 @@ class StatsViewModel @Inject constructor(
                 consistencyPct         = activeDays7 * 100 / 7,
                 sessionsPrev7d         = prev7.size,
                 avgSessionMin7d        = run {
-                    val valid = last7.map { s -> s.sessionLength?.roundToInt() ?: (s.duration / 60) }.filter { it > 0 }
-                    if (valid.isEmpty()) 0 else valid.sum() / valid.size
+                    val valid = last7.map { s -> s.durationSeconds }.filter { it > 0 }
+                    if (valid.isEmpty()) 0 else (valid.average() / 60).roundToInt()
                 },
                 avgSessionMinPrev7d    = run {
-                    val valid = prev7.map { s -> s.sessionLength?.roundToInt() ?: (s.duration / 60) }.filter { it > 0 }
-                    if (valid.isEmpty()) 0 else valid.sum() / valid.size
+                    val valid = prev7.map { s -> s.durationSeconds }.filter { it > 0 }
+                    if (valid.isEmpty()) 0 else (valid.average() / 60).roundToInt()
                 },
                 weekdayAverages        = buildWeekdayAverages(list, datesById),
                 heatmap28              = buildHeatmap28(list, today, datesById),
@@ -618,14 +618,14 @@ class StatsViewModel @Inject constructor(
         (6 downTo 0).map { n ->
             val d = today.minusDays(n.toLong())
             DayMinutes(d, list.filter { dates[it.id] == d }
-                .sumOf { s -> (s.sessionLength?.roundToInt() ?: (s.duration / 60)) })
+                .totalMinutes())
         }
 
     private fun buildMonthlyRemote(list: List<RemoteSession>, today: LocalDate, dates: Map<String, LocalDate>) =
         (29 downTo 0).map { n ->
             val d = today.minusDays(n.toLong())
             DayMinutes(d, list.filter { dates[it.id] == d }
-                .sumOf { s -> (s.sessionLength?.roundToInt() ?: (s.duration / 60)) })
+                .totalMinutes())
         }
 
     private fun buildYearlyRemote(list: List<RemoteSession>, today: LocalDate, dates: Map<String, LocalDate>) =
@@ -634,7 +634,7 @@ class StatsViewModel @Inject constructor(
             DayMinutes(m, list.filter {
                 val d = dates[it.id] ?: return@filter false
                 d.year == m.year && d.monthValue == m.monthValue
-            }.sumOf { s -> (s.sessionLength?.roundToInt() ?: (s.duration / 60)) })
+            }.totalMinutes())
         }
 
     private fun buildAnnualMonthData(list: List<RemoteSession>, today: LocalDate, dates: Map<String, LocalDate>): List<MonthPoint> {
@@ -645,7 +645,7 @@ class StatsViewModel @Inject constructor(
                 val d = dates[it.id] ?: return@filter false
                 d.year == m.year && d.monthValue == m.monthValue
             }
-            MonthPoint(m.month.getDisplayName(java.time.format.TextStyle.SHORT, locale), s.sumOf { (it.sessionLength?.roundToInt() ?: (it.duration / 60)) }, s.size, n == 0)
+            MonthPoint(m.month.getDisplayName(java.time.format.TextStyle.SHORT, locale), s.totalMinutes(), s.size, n == 0)
         }
     }
 
@@ -655,7 +655,7 @@ class StatsViewModel @Inject constructor(
             .filter { it.key != -1 }
             .entries.sortedBy { it.key }
             .map { (year, s) ->
-                MonthPoint(year.toString(), s.sumOf { (it.sessionLength?.roundToInt() ?: (it.duration / 60)) }, s.size, year == curYear)
+                MonthPoint(year.toString(), s.totalMinutes(), s.size, year == curYear)
             }
     }
 
@@ -702,7 +702,7 @@ class StatsViewModel @Inject constructor(
         list.groupBy { dates[it.id] }.forEach { (date, sessions) ->
             date ?: return@forEach
             val wd = date.dayOfWeek.value % 7
-            val dayMins = sessions.sumOf { s -> (s.sessionLength?.roundToInt() ?: (s.duration / 60)) }.toFloat()
+            val dayMins = sessions.totalMinutes().toFloat()
             if (dayMins > 0f) { totals[wd] += dayMins; counts[wd]++ }
         }
         return List(7) { i -> if (counts[i] > 0) totals[i] / counts[i] else 0f }
@@ -715,7 +715,7 @@ class StatsViewModel @Inject constructor(
         val dayMins = (0..27).associate { n ->
             val d = start.plusDays(n.toLong())
             d to list.filter { dates[it.id] == d }
-                .sumOf { s -> (s.sessionLength?.roundToInt() ?: (s.duration / 60)) }
+                .totalMinutes()
         }
         val maxMins = dayMins.values.maxOrNull()?.coerceAtLeast(1) ?: 1
         return (0..27).map { n ->
@@ -727,14 +727,18 @@ class StatsViewModel @Inject constructor(
 
     // ── AI Insights ────────────────────────────────────────────────────────────
 
+    /** Rounds the sum, not each session, so every chart agrees with the website. */
+    private fun List<RemoteSession>.totalMinutes(): Int = (sumOf { it.durationSeconds } / 60.0).roundToInt()
+
     private fun buildInsights(list: List<RemoteSession>): List<InsightCard> {
         if (list.isEmpty()) return emptyList()
         val cards = mutableListOf<InsightCard>()
 
-        list.groupingBy { it.type ?: "unknown" }.eachCount()
+        // Sessions from the website have no technique
+        list.mapNotNull { it.type?.takeIf(String::isNotBlank) }.groupingBy { it }.eachCount()
             .maxByOrNull { it.value }?.let { (type, count) ->
                 cards += InsightCard("🌟", "Favourite technique",
-                    "${typeLabel(type)} is your go-to — you've done it $count time(s).")
+                    "${typeLabel(type)} is your go-to. Sessions: $count.")
             }
 
         list.mapNotNull { it.timeOfDay?.takeIf { t -> t.isNotBlank() } }

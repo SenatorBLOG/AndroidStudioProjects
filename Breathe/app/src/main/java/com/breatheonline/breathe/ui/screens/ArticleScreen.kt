@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import com.breatheonline.breathe.R
 import com.breatheonline.breathe.ui.theme.AppColors
 import java.net.URLDecoder
@@ -149,6 +151,14 @@ fun ArticleScreen(
                             allowFileAccessFromFileURLs = false
                             @Suppress("DEPRECATION")
                             allowUniversalAccessFromFileURLs = false
+                        }
+                        // The app promises no analytics, so decline cookies before the page asks
+                        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                            WebViewCompat.addDocumentStartJavaScript(
+                                this,
+                                "try { localStorage.setItem('breathe_cookie_consent', 'rejected') } catch (e) {}",
+                                setOf("https://breatheonline.app"),
+                            )
                         }
                         webViewRef = this
                         loadUrl(url)

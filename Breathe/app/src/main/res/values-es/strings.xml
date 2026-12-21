@@ -249,7 +249,7 @@
     <string name="devices_sync_all">Sincronizar todo</string>
     <string name="devices_syncing">Sincronizando…</string>
     <string name="devices_health_connect_section">HEALTH CONNECT</string>
-    <string name="devices_health_connect_devices">Amazfit · Xiaomi · Samsung Health · Apple Health</string>
+    <string name="devices_health_connect_devices">Amazfit · Xiaomi · Samsung Health</string>
     <string name="devices_connected_status">Conectado</string>
     <string name="devices_not_linked">No vinculado</string>
     <string name="devices_synced_ago">Sincronizado %1$s</string>
@@ -734,7 +734,7 @@
     <string name="onboarding_visual_hint">Sigue el círculo</string>
     <string name="onboarding_vibration_hint">Siente cada fase con los ojos cerrados</string>
     <string name="onboarding_voice">Voz</string>
-    <string name="onboarding_voice_hint">Instrucciones habladas en inglés</string>
+    <string name="onboarding_voice_hint">Instrucciones habladas</string>
     <string name="onboarding_reminder_title">Mantén la constancia</string>
     <string name="onboarding_reminder">Recordatorio diario</string>
     <string name="onboarding_reminder_hint">Todos los días a las 20:00. Puedes cambiar la hora en Perfil.</string>
@@ -816,4 +816,7 @@
     <string name="regularity_avg_per_session">de media por sesión</string>
     <string name="regularity_vs_prior_7_days">frente a los 7 días anteriores</string>
     <string name="regularity_heatmap_hint">Los números son minutos por día</string>
+    <string name="faq_write_to_us">¿No encuentras la respuesta? Escríbenos o pregunta en la comunidad.</string>
+    <string name="spots_title">Lugares para respirar</string>
+    <string name="spots_intro">Lugares tranquilos de la comunidad. Añade el tuyo.</string>
 </resources>

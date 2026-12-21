@@ -61,16 +61,18 @@ import androidx.navigation.NavController
 import com.breatheonline.breathe.R
 import com.breatheonline.breathe.ui.icons.LucideAppIcons
 import com.breatheonline.breathe.ui.theme.AppColors
+import com.breatheonline.breathe.utils.appLanguage
 
 @Composable
 fun FaqScreen(colors: AppColors, navController: NavController) {
-    var activeCategory by remember { mutableStateOf(FAQ_DATA[0].id) }
+    val faq = remember { faqFor(appLanguage()) }
+    var activeCategory by remember { mutableStateOf(faq[0].id) }
     var search by remember { mutableStateOf("") }
 
-    val currentCat = FAQ_DATA.find { it.id == activeCategory } ?: FAQ_DATA[0]
+    val currentCat = faq.find { it.id == activeCategory } ?: faq[0]
     val filtered = remember(search) {
         if (search.trim().length > 1) {
-            FAQ_DATA.flatMap { cat ->
+            faq.flatMap { cat ->
                 cat.items
                     .filter { it.q.contains(search, ignoreCase = true) || it.a.contains(search, ignoreCase = true) }
                     .map { Triple(it, cat.label, cat.iconKey) }
@@ -126,7 +128,7 @@ fun FaqScreen(colors: AppColors, navController: NavController) {
                     .padding(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FAQ_DATA.forEach { cat ->
+                faq.forEach { cat ->
                     CategoryPill(
                         cat = cat,
                         active = cat.id == activeCategory,
@@ -422,7 +424,7 @@ private fun CtaCard(colors: AppColors) {
     ) {
         Text(stringResource(R.string.faq_still_questions), style = MaterialTheme.typography.bodyMedium, color = colors.title, fontWeight = FontWeight.SemiBold)
         Text(
-            "Can't find what you're looking for? Write to us, or ask in the community.",
+            stringResource(R.string.faq_write_to_us),
             style = MaterialTheme.typography.bodySmall,
             color = colors.subtitle,
             lineHeight = 18.sp,

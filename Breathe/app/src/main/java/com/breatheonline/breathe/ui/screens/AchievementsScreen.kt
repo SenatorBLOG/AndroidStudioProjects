@@ -267,7 +267,7 @@ private fun AchievementOverview(highlights: List<AchievementDto>, achievements: 
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(stringResource(R.string.achievements_one_system), color = colors.title, style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.achievements_one_system), color = colors.title, style = MaterialTheme.typography.titleLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
             OverviewMetric("${completed}/${achievements.size}", stringResource(R.string.achievements_completed), colors, Modifier.weight(1f))
             OverviewMetric(active.toString(), stringResource(R.string.achievements_in_progress), colors, Modifier.weight(1f))

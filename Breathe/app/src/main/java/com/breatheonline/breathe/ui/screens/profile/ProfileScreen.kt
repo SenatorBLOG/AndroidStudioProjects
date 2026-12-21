@@ -548,7 +548,7 @@ private fun QuickNavSection(
                 modifier              = Modifier.fillMaxWidth(),
             ) {
                 Column {
-                    Text(stringResource(R.string.profile_challenges_title), color = colors.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.profile_challenges_title), color = colors.title, style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(R.string.profile_challenges_subtitle), color = colors.subtitle.copy(alpha = 0.80f), style = MaterialTheme.typography.labelSmall)
                 }
                 Icon(

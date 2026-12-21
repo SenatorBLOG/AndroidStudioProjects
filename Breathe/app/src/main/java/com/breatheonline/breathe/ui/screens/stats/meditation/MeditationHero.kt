@@ -98,7 +98,7 @@ private fun HealthTile(
 }
 
 internal fun healthSourceLabel(s: String) = when (s) {
-    "apple_health" -> "Apple Health"
+    "apple_health" -> "Health Connect"   // the server stores both under one name
     "google_fit"   -> "Google Fit"
     "fitbit"       -> "Fitbit"
     else           -> s.replaceFirstChar { it.uppercase() }

@@ -600,13 +600,13 @@ private fun SpotsTab(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = "Breathing spots",
+                        text = stringResource(R.string.spots_title),
                         style = MaterialTheme.typography.titleLarge,
                         color = colors.title,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        text = "Browse saved places, open details, and keep the community flow working without the map SDK.",
+                        text = stringResource(R.string.spots_intro),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.subtitle,
                     )

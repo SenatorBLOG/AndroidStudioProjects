@@ -88,7 +88,8 @@ internal fun ChallengesTab(
         }
 
         SectionCard(stringResource(R.string.challenges_available), colors) {
-            availableChallenges.forEach { ch ->
+            val joined = myChallenges.mapNotNull { it.challenge?.slug }.toSet()
+            availableChallenges.filter { it.slug !in joined }.forEach { ch ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = challengeIcon(ch.icon, ch.slug, ch.name),

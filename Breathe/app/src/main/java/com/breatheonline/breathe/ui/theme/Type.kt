@@ -98,8 +98,8 @@ val AppTypography = Typography(
     bodyLarge = TextStyle(
         fontFamily   = MontserratFontFamily,
         fontWeight   = FontWeight.Medium,
-        fontSize     = 32.sp,
-        lineHeight   = 36.sp,
+        fontSize     = 16.sp,
+        lineHeight   = 24.sp,
     ),
     // Setting values, dropdown text, stat numbers  e.g. "10 min"
     bodyMedium = TextStyle(

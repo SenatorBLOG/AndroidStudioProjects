@@ -264,7 +264,7 @@
     <string name="devices_sync_all">Синхронизировать всё</string>
     <string name="devices_syncing">Синхронизация…</string>
     <string name="devices_health_connect_section">HEALTH CONNECT</string>
-    <string name="devices_health_connect_devices">Amazfit · Xiaomi · Samsung Health · Apple Health</string>
+    <string name="devices_health_connect_devices">Amazfit · Xiaomi · Samsung Health</string>
     <string name="devices_connected_status">Подключено</string>
     <string name="devices_not_linked">Не привязано</string>
     <string name="devices_synced_ago">Синхронизировано %1$s</string>
@@ -768,7 +768,7 @@
     <string name="onboarding_visual_hint">Следите за кругом</string>
     <string name="onboarding_vibration_hint">Чувствуйте каждую фазу с закрытыми глазами</string>
     <string name="onboarding_voice">Голос</string>
-    <string name="onboarding_voice_hint">Голосовые подсказки на английском</string>
+    <string name="onboarding_voice_hint">Голосовые подсказки</string>
     <string name="onboarding_reminder_title">Занимайтесь регулярно</string>
     <string name="onboarding_reminder">Ежедневное напоминание</string>
     <string name="onboarding_reminder_hint">Каждый день в 20:00. Время можно изменить в профиле.</string>
@@ -850,4 +850,7 @@
     <string name="regularity_avg_per_session">в среднем за занятие</string>
     <string name="regularity_vs_prior_7_days">к прошлым 7 дням</string>
     <string name="regularity_heatmap_hint">Числа — минуты за день</string>
+    <string name="faq_write_to_us">Не нашли ответ? Напишите нам или спросите в сообществе.</string>
+    <string name="spots_title">Места для дыхания</string>
+    <string name="spots_intro">Спокойные места от участников сообщества. Добавьте своё.</string>
 </resources>

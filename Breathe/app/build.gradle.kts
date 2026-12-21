@@ -202,6 +202,13 @@ dependencies {
     // ── Chrome Custom Tabs (OAuth browser flow) ───────────────────────────────
     implementation("androidx.browser:browser:1.8.0")
 
+    // ── Music playback with system media controls ────────────────────────────
+    implementation("androidx.media3:media3-exoplayer:1.8.0")
+    implementation("androidx.media3:media3-session:1.8.0")
+
+    // ── Early scripts in the guide reader ────────────────────────────────────
+    implementation("androidx.webkit:webkit:1.14.0")
+
     // ── Health Connect (Amazfit · Xiaomi · Samsung health data) ──────────────
     implementation("androidx.health.connect:connect-client:1.1.0")
 

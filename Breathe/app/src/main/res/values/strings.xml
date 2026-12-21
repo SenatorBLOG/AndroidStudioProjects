@@ -264,7 +264,7 @@
     <string name="devices_sync_all">Sync All</string>
     <string name="devices_syncing">Syncing…</string>
     <string name="devices_health_connect_section">HEALTH CONNECT</string>
-    <string name="devices_health_connect_devices">Amazfit · Xiaomi · Samsung Health · Apple Health</string>
+    <string name="devices_health_connect_devices">Amazfit · Xiaomi · Samsung Health</string>
     <string name="devices_connected_status">Connected</string>
     <string name="devices_not_linked">Not linked</string>
     <string name="devices_synced_ago">Synced %1$s</string>
@@ -798,7 +798,7 @@
     <string name="onboarding_visual_hint">Watch the circle</string>
     <string name="onboarding_vibration_hint">Feel each phase with your eyes closed</string>
     <string name="onboarding_voice">Voice</string>
-    <string name="onboarding_voice_hint">Spoken instructions in English</string>
+    <string name="onboarding_voice_hint">Spoken instructions</string>
     <string name="onboarding_reminder_title">Stay consistent</string>
     <string name="onboarding_reminder">Daily breathing reminder</string>
     <string name="onboarding_reminder_hint">Every day at 20:00. You can change the time in Profile.</string>
@@ -848,4 +848,7 @@
     <string name="forgot_password">Forgot your password?</string>
     <string name="forgot_password_body">Write to %1$s from the email of your account and we will reset it for you.</string>
     <string name="forgot_password_email">Write an email</string>
+    <string name="faq_write_to_us">Can’t find what you’re looking for? Write to us, or ask in the community.</string>
+    <string name="spots_title">Breathing spots</string>
+    <string name="spots_intro">Quiet places shared by the community. Add your own.</string>
 </resources>
