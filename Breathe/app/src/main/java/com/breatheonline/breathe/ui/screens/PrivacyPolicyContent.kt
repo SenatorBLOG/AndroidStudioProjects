@@ -7,7 +7,7 @@ package com.breatheonline.breathe.ui.screens
  */
 
 internal const val PRIVACY_LAST_UPDATED = "December 20, 2026"
-internal const val PRIVACY_CONTACT_EMAIL = "privacy@breatheapp.co"
+internal const val PRIVACY_CONTACT_EMAIL = "privacy@breatheonline.app"
 
 /** A single bullet-level entry within a policy section. */
 internal sealed class PolicyItem {
@@ -36,10 +36,10 @@ internal val PRIVACY_SECTIONS: List<PolicySectionData> = listOf(
             PolicyItem.Plain("We collect only what is necessary to provide Breathe's features:"),
             PolicyItem.Bullet(PolicyItem.BoldPrefix("Account data", " — email address and display name, provided voluntarily when you sign up. Google OAuth provides only your name and email.")),
             PolicyItem.Bullet(PolicyItem.BoldPrefix("Session data", " — breathing technique used, session duration, phase timings, and optional notes you write.")),
-            PolicyItem.Bullet(PolicyItem.BoldPrefix("Health data (opt-in)", " — if you connect Health Connect, Breathe reads your heart rate, resting heart rate, sleep and steps. Access is read-only and starts only after you grant it in Health Connect. If you connect Fitbit or Google Fit, Breathe receives sleep, heart rate and heart rate variability from them.")),
+            PolicyItem.Bullet(PolicyItem.BoldPrefix("Health data (opt-in)", " — if you connect Health Connect, Breathe reads your heart rate, resting heart rate, sleep and steps. Access is read-only and starts only after you grant it in Health Connect. If you connect Fitbit or Google Fit, or import an Apple Health file on the website, Breathe receives sleep, heart rate and heart rate variability from them.")),
             PolicyItem.Bullet(PolicyItem.BoldPrefix("Globe pins", " — latitude, longitude, and optional public message if you choose to drop a pin on the community globe.")),
-            PolicyItem.Bullet(PolicyItem.BoldPrefix("Usage data", " — anonymous analytics such as page views and feature interactions. No personally identifiable information is attached.")),
-            PolicyItem.Plain("You can use all core breathing features without creating an account. Account creation is optional."),
+            PolicyItem.Bullet(PolicyItem.BoldPrefix("Usage data", " — on the website, page views and feature interactions through Google Analytics, only if you accept cookies. The Android app contains no analytics.")),
+            PolicyItem.Plain("You can use all core breathing features without creating an account. Account creation is optional. Sessions you do without an account stay on your phone and are uploaded only if you sign in later."),
         )
     ),
     PolicySectionData(
@@ -75,6 +75,9 @@ internal val PRIVACY_SECTIONS: List<PolicySectionData> = listOf(
             PolicyItem.Bullet(PolicyItem.BoldPrefix("Google OAuth", " — for social sign-in. Google receives only the authentication request. We store only your name and email.")),
             PolicyItem.Bullet(PolicyItem.BoldPrefix("MongoDB Atlas", " — our database host. Data is stored in encrypted clusters with strict access controls.")),
             PolicyItem.Bullet(PolicyItem.BoldPrefix("Google Gemini", " — processes the messages you send to the AI coach and the notes you add to a session, to reply and to build your emotional journal.")),
+            PolicyItem.Bullet(PolicyItem.BoldPrefix("Google Analytics", " — website only, and only if you accept cookies.")),
+            PolicyItem.Bullet(PolicyItem.BoldPrefix("Fitbit and Google Fit", " — only if you connect them, to receive your sleep and heart data.")),
+            PolicyItem.Bullet(PolicyItem.BoldPrefix("Resend", " — delivers our emails to you.")),
             PolicyItem.Bullet(PolicyItem.BoldPrefix("Jamendo", " — provides the music library. Tracks are streamed from its servers.")),
             PolicyItem.Plain("No data is shared with advertising networks, data brokers, or social media platforms."),
         )
@@ -97,6 +100,7 @@ internal val PRIVACY_SECTIONS: List<PolicySectionData> = listOf(
         title = "Data Retention",
         items = listOf(
             PolicyItem.Bullet(PolicyItem.Plain("Session data is retained for as long as your account is active or until you delete it.")),
+            PolicyItem.Bullet(PolicyItem.Plain("Health data is retained until you disconnect its source or delete your account.")),
             PolicyItem.Bullet(PolicyItem.Plain("If you delete your account, all personal data is permanently removed within 30 days.")),
             PolicyItem.Bullet(PolicyItem.Plain("Anonymised, aggregated analytics data (no personal identifiers) may be retained indefinitely to improve the service.")),
             PolicyItem.Bullet(PolicyItem.Plain("Globe pins you have posted are removed immediately when you delete them or your account.")),
