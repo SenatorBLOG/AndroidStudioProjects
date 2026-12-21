@@ -48,6 +48,19 @@ class WalkthroughTest {
         device.findObject(By.text(label)).click()
     }
 
+    /** The welcome screen is shown only on the first launch after installing. */
+    private fun skipOnboarding() {
+        val skip = By.text(text(R.string.onboarding_skip))
+        device.wait(Until.findObject(By.text(java.util.regex.Pattern.compile(
+            java.util.regex.Pattern.quote(text(R.string.onboarding_skip)) + "|" +
+                java.util.regex.Pattern.quote(text(R.string.login_sign_in))
+        ))), 20_000)
+        while (!device.hasObject(By.text(text(R.string.login_sign_in))) && !device.hasObject(skip)) {
+            device.findObjects(By.scrollable(true)).firstOrNull()?.scroll(androidx.test.uiautomator.Direction.DOWN, 1f) ?: break
+        }
+        device.findObject(skip)?.click()
+    }
+
     private fun host(content: @Composable (NavHostController, AppColors) -> Unit): ActivityScenario<MainActivity> =
         ActivityScenario.launch(MainActivity::class.java).onActivity { activity ->
             activity.setContent {
@@ -58,6 +71,7 @@ class WalkthroughTest {
     @Test
     fun splashLeadsToLoginAndEmptyFormIsRejected() {
         ActivityScenario.launch(MainActivity::class.java).use {
+            skipOnboarding()
             waitFor(text(R.string.login_sign_in))
             shot("01-login")
             tap(text(R.string.login_sign_in))
@@ -69,6 +83,7 @@ class WalkthroughTest {
     @Test
     fun registerScreenOpens() {
         ActivityScenario.launch(MainActivity::class.java).use {
+            skipOnboarding()
             waitFor(text(R.string.login_sign_in))
             device.wait(Until.findObject(By.textContains(text(R.string.login_register_link))), 5_000).click()
             waitFor(text(R.string.register_title))
@@ -78,6 +93,7 @@ class WalkthroughTest {
 
     private fun fromLogin(label: Int, block: () -> Unit) =
         ActivityScenario.launch(MainActivity::class.java).use {
+            skipOnboarding()
             tap(text(label))
             block()
         }

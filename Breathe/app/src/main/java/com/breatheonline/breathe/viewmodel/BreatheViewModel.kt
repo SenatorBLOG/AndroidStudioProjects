@@ -2,17 +2,21 @@ package com.breatheonline.breathe.viewmodel
 
 import android.content.Context
 import androidx.annotation.StringRes
+import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.breatheonline.breathe.R
 import com.breatheonline.breathe.data.repository.MeditationRepository
 import com.breatheonline.breathe.utils.SessionCalculations
+import com.breatheonline.breathe.utils.UserPrefsKeys
+import com.breatheonline.breathe.utils.userPrefs
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -120,6 +124,12 @@ class BreatheViewModel @Inject constructor(
     init {
         guidance.init()
         observeLocalStats()
+        viewModelScope.launch {
+            val saved = context.userPrefs.data.first()[UserPrefsKeys.GUIDANCE_MODE]
+            GuidanceMode.entries.firstOrNull { it.name == saved }?.let { mode ->
+                _state.update { it.copy(guidanceMode = mode) }
+            }
+        }
     }
 
     // ── Session control ───────────────────────────────────────────────────────
@@ -217,6 +227,7 @@ class BreatheViewModel @Inject constructor(
 
     fun setGuidance(mode: GuidanceMode, gender: VoiceGender) {
         _state.update { it.copy(guidanceMode = mode, voiceGender = gender) }
+        viewModelScope.launch { context.userPrefs.edit { it[UserPrefsKeys.GUIDANCE_MODE] = mode.name } }
     }
 
     // ── Local DB stats ────────────────────────────────────────────────────────

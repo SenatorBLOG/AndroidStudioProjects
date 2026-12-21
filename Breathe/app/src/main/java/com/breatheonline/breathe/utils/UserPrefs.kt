@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 
 /**
@@ -22,4 +23,6 @@ object UserPrefsKeys {
     val REMINDER_HOUR           = intPreferencesKey("reminder_hour")
     val REMINDER_MINUTE         = intPreferencesKey("reminder_minute")
     val DATA_COLLECTION_ENABLED = booleanPreferencesKey("data_collection_enabled")
+    val ONBOARDED               = booleanPreferencesKey("onboarded")
+    val GUIDANCE_MODE           = stringPreferencesKey("guidance_mode")
 }

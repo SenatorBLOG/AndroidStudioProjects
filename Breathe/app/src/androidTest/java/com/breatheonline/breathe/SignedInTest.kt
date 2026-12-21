@@ -60,6 +60,19 @@ class SignedInTest {
         return waitFor(label)
     }
 
+    /** The welcome screen is shown only on the first launch after installing. */
+    private fun skipOnboarding() {
+        val skip = By.text(text(R.string.onboarding_skip))
+        device.wait(Until.findObject(By.text(java.util.regex.Pattern.compile(
+            java.util.regex.Pattern.quote(text(R.string.onboarding_skip)) + "|" +
+                java.util.regex.Pattern.quote(text(R.string.login_sign_in))
+        ))), 20_000)
+        while (!device.hasObject(By.text(text(R.string.login_sign_in))) && !device.hasObject(skip)) {
+            device.findObjects(By.scrollable(true)).firstOrNull()?.scroll(androidx.test.uiautomator.Direction.DOWN, 1f) ?: break
+        }
+        device.findObject(skip)?.click()
+    }
+
     private fun type(index: Int, value: String) {
         find(By.clazz("android.widget.EditText"))
         device.findObjects(By.clazz("android.widget.EditText"))[index].text = value
@@ -94,6 +107,7 @@ class SignedInTest {
 
         ActivityScenario.launch(MainActivity::class.java).use {
             // ── A wrong password is explained and stays on screen ─────────────
+            skipOnboarding()
             waitFor(text(R.string.login_sign_in))
             type(0, email)
             type(1, "wrong-password")

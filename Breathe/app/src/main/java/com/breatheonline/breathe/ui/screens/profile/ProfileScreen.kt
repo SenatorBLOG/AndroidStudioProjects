@@ -517,7 +517,14 @@ private fun QuickNavSection(
                 modifier = Modifier.weight(1f),
                 onClick  = { navController.navigate(Route.MUSIC) },
             )
-            Spacer(Modifier.weight(1f))
+            NavCard(
+                icon     = LucideAppIcons.Trophy,
+                title    = stringResource(R.string.leaderboard_title),
+                subtitle = stringResource(R.string.leaderboard_subtitle),
+                colors   = colors,
+                modifier = Modifier.weight(1f),
+                onClick  = { navController.navigate(Route.LEADERBOARD) },
+            )
         }
         Box(
             modifier = Modifier

@@ -7,6 +7,8 @@ import com.breatheonline.breathe.data.api.ApiService
 import com.breatheonline.breathe.data.models.CoachHistoryItem
 import com.breatheonline.breathe.data.models.CoachMessageRequest
 import com.breatheonline.breathe.data.models.CoachTechnique
+import com.breatheonline.breathe.utils.CrisisDetection
+import com.breatheonline.breathe.utils.appLanguage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +36,7 @@ data class AiCoachUiState(
     val limitReached:    Boolean           = false,
     val hoursUntilReset: Int               = 0,
     val messagesLeft:    Int?              = null,
+    val showCrisisHelp:  Boolean           = false,
 )
 
 // ── ViewModel ─────────────────────────────────────────────────────────────────
@@ -57,6 +60,12 @@ class AiCoachViewModel @Inject constructor(
     fun send(text: String) {
         if (text.isBlank() || _state.value.isLoading) return
 
+        // Never let an AI improvise an answer to someone who may be in danger
+        if (CrisisDetection.isCrisis(text)) {
+            _state.update { it.copy(showCrisisHelp = true) }
+            return
+        }
+
         // Snapshot history BEFORE adding the new user message
         val history = _state.value.messages
             .filterNot { it.id == WELCOME_ID }
@@ -76,7 +85,7 @@ class AiCoachViewModel @Inject constructor(
 
         viewModelScope.launch {
             runCatching {
-                apiService.sendCoachMessage(CoachMessageRequest(text.trim(), history))
+                apiService.sendCoachMessage(CoachMessageRequest(text.trim(), history, appLanguage()))
             }
             .onSuccess { resp ->
                 when {
@@ -117,6 +126,8 @@ class AiCoachViewModel @Inject constructor(
         if (prompt.isBlank()) return
         send(prompt)
     }
+
+    fun dismissCrisisHelp() = _state.update { it.copy(showCrisisHelp = false) }
 
     fun reset() {
         _state.value = AiCoachUiState()

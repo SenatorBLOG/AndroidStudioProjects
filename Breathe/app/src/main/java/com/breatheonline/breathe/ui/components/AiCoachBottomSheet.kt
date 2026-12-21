@@ -97,6 +97,8 @@ fun AiCoachBottomSheet(
         if (!initialPrompt.isNullOrBlank()) viewModel.sendPrefilled(initialPrompt)
     }
 
+    if (state.showCrisisHelp) CrisisHelpDialog(colors = colors, onDismiss = viewModel::dismissCrisisHelp)
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState       = sheetState,

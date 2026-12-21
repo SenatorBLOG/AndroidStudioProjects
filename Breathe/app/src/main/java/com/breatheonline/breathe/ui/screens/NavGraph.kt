@@ -37,6 +37,9 @@ import java.net.URLEncoder
 object Route {
     const val SPLASH                = "splash"
     const val LOGIN                 = "login"
+    const val ONBOARDING            = "onboarding"
+    const val LEADERBOARD           = "leaderboard"
+    const val GUIDES                = "guides"
     const val REGISTER              = "register"
     const val HOME                  = "home"
     const val BREATHE               = "breathe/{exerciseType}"   // template — used in NavHost
@@ -108,7 +111,7 @@ fun AppNavGraph(
 
     // Hide the global player on auth screens and on the Music screen (has its own player)
     val showMiniPlayer = musicState.currentTrack != null &&
-        currentRoute !in setOf(Route.SPLASH, Route.LOGIN, Route.REGISTER, Route.MUSIC, null)
+        currentRoute !in setOf(Route.SPLASH, Route.ONBOARDING, Route.LOGIN, Route.REGISTER, Route.MUSIC, null)
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
@@ -139,6 +142,9 @@ fun AppNavGraph(
                 }
                 composable(Route.LOGIN) {
                     LoginScreen(navController, colors)
+                }
+                composable(Route.ONBOARDING) {
+                    OnboardingScreen(navController, colors)
                 }
                 composable(Route.REGISTER) {
                     RegisterScreen(navController, colors)
@@ -206,6 +212,12 @@ fun AppNavGraph(
                 }
                 composable(Route.SESSION_HISTORY) {
                     HistoryScreen(colors = colors, navController = navController)
+                }
+                composable(Route.LEADERBOARD) {
+                    LeaderboardScreen(navController, colors)
+                }
+                composable(Route.GUIDES) {
+                    GuidesScreen(navController, colors)
                 }
                 composable(Route.FAQ) {
                     FaqScreen(colors = colors, navController = navController)

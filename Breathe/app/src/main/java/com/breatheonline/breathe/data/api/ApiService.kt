@@ -16,7 +16,10 @@ import com.breatheonline.breathe.data.models.GlobePinDto
 import com.breatheonline.breathe.data.models.GlobeStatsDto
 import com.breatheonline.breathe.data.models.HealthConnectImportRequest
 import com.breatheonline.breathe.data.models.IntegrationStatusDto
+import com.breatheonline.breathe.data.models.LeaderboardEntryDto
 import com.breatheonline.breathe.data.models.LikeResponse
+import com.breatheonline.breathe.data.models.SleepStoryRequest
+import com.breatheonline.breathe.data.models.SleepStoryResponse
 import com.breatheonline.breathe.data.models.LoginRequest
 import com.breatheonline.breathe.data.models.NlpInsights
 import com.breatheonline.breathe.data.models.PinLikeResponse
@@ -120,6 +123,14 @@ interface ApiService {
     suspend fun sendCoachMessage(
         @Body request: CoachMessageRequest,
     ): Response<CoachMessageResponse>
+
+    @POST("coach/sleep-story")
+    suspend fun generateSleepStory(@Body request: SleepStoryRequest): Response<SleepStoryResponse>
+
+    // ── Leaderboard ───────────────────────────────────────────────────────────
+
+    @GET("leaderboard")
+    suspend fun getLeaderboard(@Query("type") type: String): Response<List<LeaderboardEntryDto>>
 
     // ── Community posts ───────────────────────────────────────────────────────
 

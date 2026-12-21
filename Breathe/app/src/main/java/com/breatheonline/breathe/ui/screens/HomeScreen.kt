@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -60,9 +59,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -75,13 +72,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.breatheonline.breathe.R
 import com.breatheonline.breathe.ui.components.AiCoachBottomSheet
+import com.breatheonline.breathe.ui.components.SleepStorySheet
 import com.breatheonline.breathe.ui.components.AtmosphericBackground
 import com.breatheonline.breathe.ui.components.GlowButton
 import com.breatheonline.breathe.ui.theme.AppColors
 import com.breatheonline.breathe.viewmodel.AiCoachViewModel
 import com.breatheonline.breathe.viewmodel.HomeViewModel
 import com.breatheonline.breathe.viewmodel.SleepStoryViewModel
-import com.breatheonline.breathe.viewmodel.StoryState
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.MoonStar
 import java.time.LocalTime
@@ -118,7 +115,6 @@ fun HomeScreen(
     storyViewModel: SleepStoryViewModel = hiltViewModel(),
 ) {
     val state      by viewModel.state.collectAsState()
-    val storyState by storyViewModel.storyState.collectAsState()
     var showAiSheet    by remember { mutableStateOf(false) }
     var showStorySheet by remember { mutableStateOf(false) }
 
@@ -158,15 +154,7 @@ fun HomeScreen(
     }
 
     if (showStorySheet) {
-        SleepStorySheet(
-            storyState = storyState,
-            onGenerate = storyViewModel::generateStory,
-            onDismiss  = {
-                showStorySheet = false
-                storyViewModel.reset()
-            },
-            colors     = colors,
-        )
+        SleepStorySheet(viewModel = storyViewModel, colors = colors, onDismiss = { showStorySheet = false })
     }
 
     Box(
@@ -460,6 +448,24 @@ fun HomeScreen(
 
         item(key = "spacer_after_ai_coach") { Spacer(Modifier.height(12.dp)) }
 
+        item(key = "sleep_story_card") {
+            HomeLinkCard(
+                title    = stringResource(R.string.story_title),
+                subtitle = stringResource(R.string.story_subtitle),
+                colors   = colors,
+                onClick  = { showStorySheet = true },
+            )
+        }
+
+        item(key = "guides_card") {
+            HomeLinkCard(
+                title    = stringResource(R.string.guides_title),
+                subtitle = stringResource(R.string.guides_subtitle),
+                colors   = colors,
+                onClick  = { navController.navigate(Route.GUIDES) },
+            )
+        }
+
         item(key = "home_footer_note") {
             Text(
                 text = stringResource(R.string.home_community_info),
@@ -472,6 +478,27 @@ fun HomeScreen(
 
     }
     } // Box
+}
+
+@Composable
+private fun HomeLinkCard(title: String, subtitle: String, colors: AppColors, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 12.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(colors.surface)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, color = colors.title, fontWeight = FontWeight.SemiBold)
+            Text(subtitle, style = MaterialTheme.typography.labelSmall, color = colors.subtitle, modifier = Modifier.padding(top = 2.dp))
+        }
+        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = colors.primary, modifier = Modifier.size(16.dp))
+    }
 }
 
 // ── Technique card (2-column grid) ────────────────────────────────────────────
@@ -632,179 +659,5 @@ private fun HeroTechniqueCard(
             tint               = colors.primary,
             modifier           = Modifier.size(18.dp),
         )
-    }
-}
-
-// ── AI Sleep Story bottom sheet ───────────────────────────────────────────────
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SleepStorySheet(
-    storyState: StoryState,
-    onGenerate: () -> Unit,
-    onDismiss:  () -> Unit,
-    colors: AppColors,
-) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState       = sheetState,
-        containerColor   = colors.surface,
-        dragHandle       = null,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(top = 20.dp, bottom = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            // Header
-            Row(
-                modifier              = Modifier.fillMaxWidth(),
-                verticalAlignment     = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Lucide.MoonStar,
-                        contentDescription = null,
-                        tint = colors.primary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text          = stringResource(R.string.home_ai_sleep_story_title),
-                        style         = MaterialTheme.typography.labelSmall,
-                        color         = colors.subtitle,
-                        letterSpacing = 3.sp,
-                        fontWeight    = FontWeight.Bold,
-                    )
-                }
-                TextButton(onClick = onDismiss) {
-                    Text(
-                        text  = stringResource(R.string.home_close),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.subtitle,
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(20.dp))
-
-            when (storyState) {
-                is StoryState.Idle -> {
-                    Text(
-                        text      = stringResource(R.string.home_generate_story_hint),
-                        style     = MaterialTheme.typography.bodySmall,
-                        color     = colors.subtitle,
-                        textAlign = TextAlign.Center,
-                        modifier  = Modifier.padding(horizontal = 8.dp),
-                    )
-                    Spacer(Modifier.height(20.dp))
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(colors.primary)
-                            .clickable(onClick = onGenerate)
-                            .padding(vertical = 14.dp),
-                    ) {
-                        Text(
-                            text       = stringResource(R.string.home_generate_story_button),
-                            style      = MaterialTheme.typography.labelLarge,
-                            color      = colors.onPrimary,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                }
-
-                is StoryState.Loading -> {
-                    Spacer(Modifier.height(16.dp))
-                    Text(
-                        text      = stringResource(R.string.home_crafting_story),
-                        style     = MaterialTheme.typography.bodySmall,
-                        color     = colors.subtitle,
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Icon(
-                        imageVector = Lucide.MoonStar,
-                        contentDescription = null,
-                        tint = colors.primary,
-                        modifier = Modifier.size(36.dp),
-                    )
-                }
-
-                is StoryState.Success -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(colors.background, RoundedCornerShape(16.dp))
-                            .padding(18.dp),
-                    ) {
-                        Text(
-                            text  = storyState.text,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.text,
-                        )
-                    }
-                    Spacer(Modifier.height(16.dp))
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(colors.surface.copy(alpha = 0.6f))
-                            .border(1.dp, colors.primary.copy(alpha = 0.30f), RoundedCornerShape(16.dp))
-                            .clickable(onClick = onGenerate)
-                            .padding(vertical = 14.dp),
-                    ) {
-                        Text(
-                            text       = stringResource(R.string.home_generate_another),
-                            style      = MaterialTheme.typography.labelLarge,
-                            color      = colors.primary,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                }
-
-                is StoryState.Error -> {
-                    Text(
-                        text      = storyState.message,
-                        style     = MaterialTheme.typography.bodySmall,
-                        color     = colors.subtitle,
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(colors.primary)
-                            .clickable(onClick = onGenerate)
-                            .padding(vertical = 14.dp),
-                    ) {
-                        Text(
-                            text       = stringResource(R.string.home_try_again),
-                            style      = MaterialTheme.typography.labelLarge,
-                            color      = colors.onPrimary,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                }
-            }
-
-            Text(
-                text          = stringResource(R.string.home_powered_by_gemini),
-                style         = MaterialTheme.typography.labelSmall,
-                color         = colors.subtitle.copy(alpha = 0.30f),
-                letterSpacing = 1.5.sp,
-                modifier      = Modifier.padding(top = 16.dp),
-            )
-        }
     }
 }

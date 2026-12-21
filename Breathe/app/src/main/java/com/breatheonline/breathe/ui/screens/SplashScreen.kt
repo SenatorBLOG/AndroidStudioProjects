@@ -33,7 +33,12 @@ import androidx.compose.ui.res.stringResource
 import com.breatheonline.breathe.R
 import com.breatheonline.breathe.ui.theme.AppColors
 import com.breatheonline.breathe.utils.TokenManager
+import com.breatheonline.breathe.utils.UserPrefsKeys
+import com.breatheonline.breathe.utils.userPrefs
+import android.content.Context
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -43,8 +48,13 @@ import javax.inject.Inject
 @HiltViewModel
 class SplashViewModel @Inject constructor(
     private val tokenManager: TokenManager,
+    @ApplicationContext private val context: Context,
 ) : ViewModel() {
-    fun isLoggedIn(): Boolean = tokenManager.isLoggedIn()
+    suspend fun startRoute(): String = when {
+        tokenManager.isLoggedIn() -> Route.HOME
+        context.userPrefs.data.first()[UserPrefsKeys.ONBOARDED] == true -> Route.LOGIN
+        else -> Route.ONBOARDING
+    }
 }
 
 // ── Screen ────────────────────────────────────────────────────────────────────
@@ -83,8 +93,7 @@ fun SplashScreen(
         )
         delay(200)
 
-        val destination = if (viewModel.isLoggedIn()) Route.HOME else Route.LOGIN
-        navController.navigate(destination) {
+        navController.navigate(viewModel.startRoute()) {
             popUpTo(Route.SPLASH) { inclusive = true }
         }
     }

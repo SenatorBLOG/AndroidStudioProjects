@@ -78,6 +78,7 @@ import com.breatheonline.breathe.R
 import com.breatheonline.breathe.ui.components.AtmosphericBackground
 import com.breatheonline.breathe.ui.components.GlowButton
 import com.breatheonline.breathe.ui.components.SessionFeedbackModal
+import com.breatheonline.breathe.ui.components.AmbientSoundRow
 import com.breatheonline.breathe.ui.theme.AppColors
 import com.breatheonline.breathe.viewmodel.BREATH_PRESETS
 import com.breatheonline.breathe.viewmodel.BreathPhase
@@ -191,6 +192,8 @@ fun BreatheScreen(
                     onGuidance= { m, g -> viewModel.setGuidance(m, g) },
                 )
             }
+
+            item(key = "ambient") { AmbientSoundRow(colors = colors, modifier = Modifier.padding(top = 14.dp)) }
 
             item(key = "spacer_3") { Spacer(Modifier.height(if (immersiveMode) 10.dp else 16.dp)) }
 

@@ -57,6 +57,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.appcompat.app.AppCompatDelegate
+import android.content.Intent
+import androidx.compose.material3.AlertDialog
+import androidx.core.net.toUri
 import androidx.core.os.LocaleListCompat
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
@@ -75,6 +78,8 @@ import com.breatheonline.breathe.viewmodel.AuthViewModel
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kotlinx.coroutines.launch
+
+private const val SUPPORT_EMAIL = "support@breatheonline.app"
 
 @Composable
 fun LoginScreen(
@@ -102,6 +107,29 @@ fun LoginScreen(
             }
             viewModel.resetLoginState()
         }
+    }
+
+    var showForgotPassword by remember { mutableStateOf(false) }
+    if (showForgotPassword) {
+        AlertDialog(
+            onDismissRequest = { showForgotPassword = false },
+            containerColor   = colors.surface,
+            title = { Text(stringResource(R.string.forgot_password), color = colors.title, style = MaterialTheme.typography.titleLarge) },
+            text  = { Text(stringResource(R.string.forgot_password_body, SUPPORT_EMAIL), color = colors.subtitle, style = MaterialTheme.typography.bodyMedium) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showForgotPassword = false
+                    val mail = Intent(Intent.ACTION_SENDTO, "mailto:$SUPPORT_EMAIL?subject=Password%20reset%20request".toUri())
+                    // Without a mail app the address is still on screen to copy down
+                    runCatching { context.startActivity(mail) }
+                }) { Text(stringResource(R.string.forgot_password_email), color = colors.primary) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showForgotPassword = false }) {
+                    Text(stringResource(R.string.profile_cancel), color = colors.subtitle)
+                }
+            },
+        )
     }
 
     val isLoading = loginState is AuthUiState.Loading
@@ -207,7 +235,18 @@ fun LoginScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                Spacer(Modifier.height(24.dp))
+                TextButton(
+                    onClick  = { showForgotPassword = true },
+                    modifier = Modifier.align(Alignment.End),
+                ) {
+                    Text(
+                        stringResource(R.string.forgot_password),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.subtitle,
+                    )
+                }
+
+                Spacer(Modifier.height(8.dp))
 
                 Button(
                     onClick = {

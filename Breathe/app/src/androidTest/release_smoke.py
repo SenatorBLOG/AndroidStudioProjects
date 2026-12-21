@@ -67,6 +67,11 @@ adb("install", apk)
 adb("logcat", "-c")
 
 launch()
+wait("Welcome to Breathe")
+shot("0-welcome")
+while not find("Skip"):
+    adb("shell", "input", "swipe", "540", "1800", "540", "600", "300")
+tap("Skip")
 wait("Continue without an account")
 shot("1-login")
 tap("Music")

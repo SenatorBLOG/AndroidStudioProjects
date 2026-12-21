@@ -69,6 +69,7 @@ import androidx.compose.ui.res.stringResource
 import com.breatheonline.breathe.R
 import com.breatheonline.breathe.data.models.MusicGenre
 import com.breatheonline.breathe.data.models.MusicTrack
+import com.breatheonline.breathe.ui.components.AmbientSoundRow
 import com.breatheonline.breathe.ui.theme.AppColors
 import com.breatheonline.breathe.viewmodel.MusicUiState
 import com.breatheonline.breathe.viewmodel.MusicViewModel
@@ -120,6 +121,8 @@ fun MusicScreen(colors: AppColors) {
                 Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = colors.subtitle, modifier = Modifier.size(18.dp))
             }
         }
+
+        AmbientSoundRow(colors = colors, modifier = Modifier.padding(bottom = 14.dp))
 
         // ── Search ────────────────────────────────────────────────────────────
         SearchBar(

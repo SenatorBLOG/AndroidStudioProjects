@@ -222,6 +222,28 @@ data class CoachHistoryItem(
 data class CoachMessageRequest(
     @SerializedName("message") val message: String,
     @SerializedName("history") val history: List<CoachHistoryItem> = emptyList(),
+    @SerializedName("language") val language: String = "en",
+)
+
+data class SleepStoryRequest(
+    @SerializedName("theme")    val theme:    String,
+    @SerializedName("duration") val duration: String,
+    @SerializedName("language") val language: String,
+)
+
+data class SleepStoryResponse(
+    @SerializedName("story") val story: String?,
+)
+
+// ── Leaderboard ───────────────────────────────────────────────────────────────
+
+data class LeaderboardEntryDto(
+    @SerializedName("rank")        val rank:        Int,
+    @SerializedName("_id")         val userId:      String? = null,
+    @SerializedName("displayName") val displayName: String? = null,
+    @SerializedName("totalMins")   val totalMins:   Double? = null,
+    @SerializedName("sessions")    val sessions:    Int?    = null,
+    @SerializedName("streak")      val streak:      Int?    = null,
 )
 
 data class CoachTechnique(
