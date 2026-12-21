@@ -1,5 +1,9 @@
 package com.breatheonline.breathe.ui.screens
 
+import com.breatheonline.breathe.utils.tr
+import com.breatheonline.breathe.ui.components.ManualSessionSheet
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.filled.Add
 import com.breatheonline.breathe.utils.appLocale
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -83,6 +87,8 @@ fun HistoryScreen(
 ) {
     val state by viewModel.state.collectAsState()
     var toDelete by remember { mutableStateOf<MeditationSession?>(null) }
+    var adding by rememberSaveable { mutableStateOf(false) }
+    if (adding) ManualSessionSheet(colors, onSave = { viewModel.addManual(it); adding = false }, onDismiss = { adding = false })
 
     toDelete?.let { session ->
         AlertDialog(
@@ -150,6 +156,9 @@ fun HistoryScreen(
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.subtitle,
                 )
+            }
+            IconButton(onClick = { adding = true }) {
+                Icon(Icons.Default.Add, contentDescription = tr("Add a session"), tint = colors.primary)
             }
         }
 

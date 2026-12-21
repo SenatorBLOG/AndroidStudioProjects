@@ -716,4 +716,28 @@ internal val TRANSLATIONS: Map<String, Translation> = mapOf(
         Translation("Оно исчезнет с глобуса у всех.", "Desaparecerá del globo para todos."),
     "Delete" to
         Translation("Удалить", "Eliminar"),
+    "Add a session" to
+        Translation("Добавить занятие", "Añadir sesión"),
+    "For breathing you did without the app. It counts in your statistics and on the website." to
+        Translation("Для дыхания без приложения. Занятие попадёт в статистику и на сайт.", "Para respiraciones sin la app. Cuenta en tus estadísticas y en la web."),
+    "Technique" to
+        Translation("Техника", "Técnica"),
+    "Today" to
+        Translation("Сегодня", "Hoy"),
+    "Yesterday" to
+        Translation("Вчера", "Ayer"),
+    "Time" to
+        Translation("Время", "Hora"),
+    "This time has not come yet today." to
+        Translation("Это время сегодня ещё не наступило.", "Esa hora aún no ha llegado hoy."),
+    "Length" to
+        Translation("Длительность", "Duración"),
+    "Mood before" to
+        Translation("Настроение до", "Ánimo antes"),
+    "Mood after" to
+        Translation("Настроение после", "Ánimo después"),
+    "Notes (optional)" to
+        Translation("Заметки (необязательно)", "Notas (opcional)"),
+    "Save session" to
+        Translation("Сохранить занятие", "Guardar sesión"),
 )

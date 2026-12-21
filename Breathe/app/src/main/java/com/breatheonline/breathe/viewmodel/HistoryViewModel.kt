@@ -25,7 +25,24 @@ data class HistoryState(
 @HiltViewModel
 class HistoryViewModel @Inject constructor(
     private val sessionRepository: SessionRepository,
+    private val saveHandler: SessionSaveHandler,
 ) : ViewModel() {
+
+    /** Saves a session done without the app; it syncs like any other. */
+    fun addManual(entry: com.breatheonline.breathe.ui.components.ManualSession) {
+        viewModelScope.launch {
+            val (completedAt, cycles) = manualSessionTiming(entry, java.time.ZoneId.systemDefault())
+            saveHandler.save(
+                exerciseType   = entry.technique,
+                elapsedSeconds = entry.minutes * 60,
+                cycles         = cycles,
+                completedAt    = completedAt,
+                feedback       = SessionFeedback(moodBefore = entry.moodBefore, moodAfter = entry.moodAfter, notes = entry.notes,
+                    timeOfDay = timeOfDayFor(entry.time)),
+            )
+        }
+    }
+
 
     private val _state = MutableStateFlow(HistoryState())
     val state: StateFlow<HistoryState> = _state.asStateFlow()
@@ -59,4 +76,24 @@ class HistoryViewModel @Inject constructor(
     }
 
     fun consumeDeleteFailed() = _state.update { it.copy(deleteFailed = false) }
+}
+
+/** When the session ended and about how many breathing cycles it had. */
+internal fun manualSessionTiming(
+    entry: com.breatheonline.breathe.ui.components.ManualSession,
+    zone: java.time.ZoneId,
+    today: java.time.LocalDate = java.time.LocalDate.now(zone),
+): Pair<java.time.Instant, Int> {
+    val completedAt = today.minusDays(entry.daysAgo.toLong()).atTime(entry.time).atZone(zone).toInstant()
+    val preset = BREATH_PRESETS.firstOrNull { it.key == entry.technique }
+    val cycleSeconds = preset?.let { it.inhaleS + it.hold1S + it.exhaleS + it.hold2S }?.takeIf { it > 0 } ?: 12
+    return completedAt to (entry.minutes * 60 / cycleSeconds)
+}
+
+/** Same words the session form stores, as the website does. */
+internal fun timeOfDayFor(time: java.time.LocalTime): String = when (time.hour) {
+    in 5..11  -> "Morning"
+    in 12..16 -> "Afternoon"
+    in 17..20 -> "Evening"
+    else      -> "Night"
 }
