@@ -257,7 +257,7 @@ fun HomeScreen(
                         )
                     }
                     state.lastSleepHours?.let { h ->
-                        val sleepStr = if (h % 1.0 < 0.1) "${h.toInt()}h" else "${h.toInt()}h ${((h % 1.0) * 60).toInt()}m"
+                        val sleepStr = if (h % 1.0 < 0.1) tr("%1\$sh", h.toInt()) else tr("%1\$sh %2\$sm", h.toInt(), ((h % 1.0) * 60).toInt())
                         Spacer(Modifier.width(12.dp))
                         Row(
                             verticalAlignment = Alignment.CenterVertically,

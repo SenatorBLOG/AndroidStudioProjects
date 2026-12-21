@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens.stats.meditation
 
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -62,7 +63,7 @@ internal fun ActivityChart(
             else -> dm.date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(2)
         }
     }
-    val subLabels = if (period == 0) data.map { dm -> if (dm.minutes > 0) "${dm.minutes}m" else "" } else null
+    val subLabels = if (period == 0) data.map { dm -> if (dm.minutes > 0) tr("%1\$sm", dm.minutes) else "" } else null
 
     val totalMinutes = data.sumOf { it.minutes }
     val activeDays = data.count { it.minutes > 0 }

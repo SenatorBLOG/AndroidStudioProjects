@@ -18,6 +18,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
+import com.breatheonline.breathe.data.ble.HeartRateChange
+import com.breatheonline.breathe.data.ble.HeartRateMonitor
+import com.breatheonline.breathe.data.ble.SessionHeartRate
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -90,7 +94,9 @@ data class BreatheState(
     val streakDays:        Int          = 0,
     val totalMinutes:      Int          = 0,
     val totalSessions:     Int          = 0,
+    // Live pulse from a Bluetooth sensor, and how it changed over the finished session
     val heartRate:         Int?         = null,
+    val heartRateChange:   HeartRateChange? = null,
     // Achievements the server unlocked for the session just finished
     val unlockedAchievements: List<String> = emptyList(),
 )
@@ -102,6 +108,7 @@ class BreatheViewModel @Inject constructor(
     savedStateHandle:     SavedStateHandle,
     private val saveHandler:      SessionSaveHandler,
     private val meditationRepo:   MeditationRepository,
+    private val heartRateMonitor: HeartRateMonitor,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -114,6 +121,8 @@ class BreatheViewModel @Inject constructor(
     private val timer    = BreathTimerController(viewModelScope)
     private val guidance = BreathGuidanceController(context)
 
+    private val sessionHeartRate = SessionHeartRate()
+
     // Pending session data captured when the user ends a session
     private var sessionEnded       = false
     private var sessionSaved       = false
@@ -124,6 +133,9 @@ class BreatheViewModel @Inject constructor(
     init {
         guidance.init()
         observeLocalStats()
+        viewModelScope.launch {
+            heartRateMonitor.state.collect { sensor -> _state.update { it.copy(heartRate = sensor.bpm) } }
+        }
         viewModelScope.launch {
             val saved = context.userPrefs.data.first()[UserPrefsKeys.GUIDANCE_MODE]
             GuidanceMode.entries.firstOrNull { it.name == saved }?.let { mode ->
@@ -147,7 +159,10 @@ class BreatheViewModel @Inject constructor(
                 _state.update { it.copy(phase = ph, phaseDurationMs = durMs, phaseSecondsLeft = secsLeft) }
             },
             onPhaseTick      = { secsLeft -> _state.update { it.copy(phaseSecondsLeft = secsLeft) } },
-            onElapsedTick    = { _state.update { it.copy(elapsedSeconds = it.elapsedSeconds + 1) } },
+            onElapsedTick    = {
+                val s = _state.updateAndGet { it.copy(elapsedSeconds = it.elapsedSeconds + 1) }
+                s.heartRate?.let { bpm -> sessionHeartRate.add(s.elapsedSeconds - 1, bpm) }
+            },
             onCycleCompleted = { _state.update { it.copy(cyclesCompleted = it.cyclesCompleted + 1) } },
             onGuidance       = { phase ->
                 val s = _state.value
@@ -175,6 +190,7 @@ class BreatheViewModel @Inject constructor(
                 isCompleted       = true,
                 isPaused          = false,
                 showFeedbackModal = pendingElapsed > 0,
+                heartRateChange   = sessionHeartRate.change(pendingElapsed),
             )
         }
     }

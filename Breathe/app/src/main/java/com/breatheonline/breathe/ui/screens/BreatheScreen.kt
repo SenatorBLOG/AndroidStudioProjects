@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.ui.screens
 
+import com.breatheonline.breathe.utils.tr
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
@@ -78,6 +79,8 @@ import com.breatheonline.breathe.R
 import com.breatheonline.breathe.ui.components.AtmosphericBackground
 import com.breatheonline.breathe.ui.components.GlowButton
 import com.breatheonline.breathe.ui.components.SessionFeedbackModal
+import com.breatheonline.breathe.ui.components.HeartRateSensorRow
+import com.breatheonline.breathe.ui.components.PulseRed
 import com.breatheonline.breathe.ui.components.AmbientSoundRow
 import com.breatheonline.breathe.ui.theme.AppColors
 import com.breatheonline.breathe.viewmodel.BREATH_PRESETS
@@ -192,6 +195,8 @@ fun BreatheScreen(
                     onGuidance= { m, g -> viewModel.setGuidance(m, g) },
                 )
             }
+
+            item(key = "heart_rate") { HeartRateSensorRow(colors = colors, modifier = Modifier.padding(top = 14.dp)) }
 
             item(key = "ambient") { AmbientSoundRow(colors = colors, modifier = Modifier.padding(top = 14.dp)) }
 
@@ -627,12 +632,9 @@ private fun SessionStatsRow(state: BreatheState, colors: AppColors) {
             .padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        StatPill("${state.streakDays}d",   stringResource(R.string.stat_label_streak),    colors, Modifier.weight(1f))
-        StatPill("${state.totalMinutes}m", stringResource(R.string.sessions_total_label), colors, Modifier.weight(1f))
+        StatPill(tr("%1\$sd", state.streakDays),   stringResource(R.string.stat_label_streak),    colors, Modifier.weight(1f))
+        StatPill(tr("%1\$sm", state.totalMinutes), stringResource(R.string.sessions_total_label), colors, Modifier.weight(1f))
         StatPill("${state.totalSessions}", stringResource(R.string.stat_sessions),        colors, Modifier.weight(1f))
-        if (state.heartRate != null) {
-            StatPill("${state.heartRate}", stringResource(R.string.breathe_heart_rate_label), colors, Modifier.weight(1f))
-        }
     }
 }
 
@@ -920,7 +922,7 @@ private fun PhaseBar(
         Spacer(Modifier.width(10.dp))
 
         Text(
-            text      = "${value}s",
+            text      = tr("%1\$ss", value),
             style     = MaterialTheme.typography.labelMedium,
             color     = colors.primary.copy(alpha = accentAlpha),
             modifier  = Modifier.width(28.dp),
@@ -1198,6 +1200,14 @@ private fun CompletionOverlay(state: BreatheState, colors: AppColors, onDone: ()
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.subtitle,
             )
+            state.heartRateChange?.let { change ->
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text  = tr("Pulse: %1\$s → %2\$s bpm", change.start, change.end),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = PulseRed,
+                )
+            }
             if (state.unlockedAchievements.isNotEmpty()) {
                 Spacer(Modifier.height(20.dp))
                 Text(

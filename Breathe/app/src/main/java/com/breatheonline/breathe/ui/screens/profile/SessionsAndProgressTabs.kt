@@ -90,14 +90,14 @@ internal fun SessionsTab(colors: AppColors, state: ProfileState) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 BentoChip(
-                    value    = "${state.currentStreak}d",
+                    value    = tr("%1\$sd", state.currentStreak),
                     label    = stringResource(R.string.sessions_streak_label),
                     icon     = Icons.Default.Bolt,
                     colors   = colors,
                     modifier = Modifier.fillMaxWidth().weight(1f),
                 )
                 BentoChip(
-                    value    = "${state.longestStreak}d",
+                    value    = tr("%1\$sd", state.longestStreak),
                     label    = stringResource(R.string.sessions_best_label),
                     icon     = Icons.Default.EmojiEvents,
                     colors   = colors,
@@ -424,8 +424,8 @@ internal fun ProgressTab(colors: AppColors, state: ProfileState) {
             }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SessionStatCard(stringResource(R.string.sessions_stat_current_streak), "${state.currentStreak}d", colors, Modifier.weight(1f))
-                SessionStatCard(stringResource(R.string.sessions_stat_best_streak),    "${state.longestStreak}d", colors, Modifier.weight(1f))
+                SessionStatCard(stringResource(R.string.sessions_stat_current_streak), tr("%1\$sd", state.currentStreak), colors, Modifier.weight(1f))
+                SessionStatCard(stringResource(R.string.sessions_stat_best_streak),    tr("%1\$sd", state.longestStreak), colors, Modifier.weight(1f))
             }
         }
 

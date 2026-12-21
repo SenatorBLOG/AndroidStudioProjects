@@ -141,7 +141,8 @@ internal fun DurationDonutSection(buckets: DurationBuckets, colors: AppColors) {
                             labels[i].substringBefore(" "),
                             style    = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                             color    = colors.subtitle,
-                            modifier = Modifier.width(44.dp),
+                            maxLines = 1,
+                            modifier = Modifier.width(58.dp),
                         )
                         Box(
                             modifier = Modifier
@@ -207,9 +208,9 @@ internal fun StatsCardsGrid(state: StatsState, colors: AppColors) {
     val sparkMins   = state.weeklyData.map { it.minutes.toFloat() }
     val sparkActive = state.weeklyData.map { if (it.minutes > 0) 1f else 0f }
 
-    val sessDelta = if (state.sessionsPrev7d == 0 && state.sessionsThisWeek == 0) 0f
+    val sessDelta = if (state.sessionsPrev7d == 0 && state.sessions7d == 0) 0f
         else if (state.sessionsPrev7d == 0) 100f
-        else (state.sessionsThisWeek - state.sessionsPrev7d).toFloat() / state.sessionsPrev7d * 100f
+        else (state.sessions7d - state.sessionsPrev7d).toFloat() / state.sessionsPrev7d * 100f
 
     val avgDelta = if (state.avgSessionMinPrev7d == 0 && state.avgSessionMin7d == 0) 0f
         else if (state.avgSessionMinPrev7d == 0) 100f
@@ -224,14 +225,14 @@ internal fun StatsCardsGrid(state: StatsState, colors: AppColors) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
-            text = tr("This week"),
+            text = tr("Last 7 days"),
             style = MaterialTheme.typography.titleSmall,
             color = colors.title,
             modifier = Modifier.padding(bottom = 2.dp),
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             MiniStatCard(
-                value    = "${state.sessionsThisWeek}",
+                value    = "${state.sessions7d}",
                 label    = tr("Sessions · 7 days"),
                 colors   = colors,
                 modifier = Modifier.weight(1f),
@@ -252,8 +253,8 @@ internal fun StatsCardsGrid(state: StatsState, colors: AppColors) {
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             val avgLabel = if (state.avgSessionMin7d >= 60)
-                "${state.avgSessionMin7d / 60}h ${state.avgSessionMin7d % 60}m"
-            else "${state.avgSessionMin7d}m"
+                tr("%1\$sh %2\$sm", state.avgSessionMin7d / 60, state.avgSessionMin7d % 60)
+            else tr("%1\$sm", state.avgSessionMin7d)
 
             MiniStatCard(
                 value    = avgLabel,
@@ -302,10 +303,11 @@ internal fun StatsCardsGrid(state: StatsState, colors: AppColors) {
                                 )
                             }
                             Text(
-                                if (avg > 0f) "${avg.toInt()}m" else "—",
+                                if (avg > 0f) tr("%1\$sm", avg.toInt()) else "—",
                                 style    = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
                                 color    = if (isBest) colors.primary else colors.subtitle,
-                                modifier = Modifier.width(22.dp),
+                                maxLines = 1,
+                                modifier = Modifier.width(32.dp),
                                 textAlign = TextAlign.End,
                             )
                         }
@@ -324,8 +326,8 @@ internal fun StatsCardsGrid(state: StatsState, colors: AppColors) {
             ) {
                 Spacer(Modifier.height(4.dp))
                 listOf(
-                    Triple(tr("Good"),  ms.positivePct, Color(0xFF4AE8A0)),
-                    Triple("Ok",    ms.neutralPct,  Color(0xFF4A9EFF)),
+                    Triple(tr("Positive"), ms.positivePct, Color(0xFF4AE8A0)),
+                    Triple(tr("Neutral"), ms.neutralPct,  Color(0xFF4A9EFF)),
                     Triple(tr("Tough"), ms.negativePct, Color(0xFFFF8A8A)),
                 ).forEach { (lbl, pct, col) ->
                     Row(
@@ -333,7 +335,7 @@ internal fun StatsCardsGrid(state: StatsState, colors: AppColors) {
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(lbl, style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
-                            color = colors.subtitle, modifier = Modifier.width(26.dp))
+                            color = colors.subtitle, maxLines = 1, modifier = Modifier.width(48.dp))
                         Box(
                             modifier = Modifier.weight(1f).height(4.dp)
                                 .clip(RoundedCornerShape(2.dp))
@@ -382,7 +384,7 @@ internal fun StatsCardsGrid(state: StatsState, colors: AppColors) {
                         modifier              = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceEvenly,
                     ) {
-                        listOf("S","M","T","W","T","F","S").forEach { d ->
+                        listOf(7, 1, 2, 3, 4, 5, 6).map { DayOfWeek.of(it).getDisplayName(TextStyle.NARROW, Locale.getDefault()) }.forEach { d ->
                             Text(d, style = MaterialTheme.typography.labelSmall.copy(fontSize = 7.sp),
                                 color = colors.subtitle.copy(alpha = 0.6f),
                                 modifier = Modifier.weight(1f), textAlign = TextAlign.Center)

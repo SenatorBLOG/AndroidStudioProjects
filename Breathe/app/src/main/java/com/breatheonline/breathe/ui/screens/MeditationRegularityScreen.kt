@@ -235,7 +235,7 @@ fun MeditationRegularityScreen(colors: AppColors, navController: NavController) 
                         val avgMin = state.averageSessionDuration / 60
                         val avgSec = state.averageSessionDuration % 60
                         Text(
-                            text       = if (avgMin > 0) "${avgMin}m ${avgSec}s" else "${avgSec}s",
+                            text       = if (avgMin > 0) tr("%1\$sm %2\$ss", avgMin, avgSec) else tr("%1\$ss", avgSec),
                             style      = MaterialTheme.typography.titleLarge,
                             color      = colors.title,
                             fontWeight = FontWeight.Bold,
@@ -457,7 +457,7 @@ private fun WeekdayBars(averages: List<Float>, accent: Color, colors: AppColors)
                     )
                 }
                 Text(
-                    text     = if (avg > 0f) "${"%.0f".format(avg)}m" else "—",
+                    text     = if (avg > 0f) tr("%1\$sm", "%.0f".format(avg)) else "—",
                     style    = MaterialTheme.typography.labelSmall,
                     color    = if (avg > 0f) colors.primary else colors.subtitle.copy(alpha = 0.4f),
                     modifier = Modifier.width(28.dp),

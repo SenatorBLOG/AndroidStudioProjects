@@ -83,7 +83,7 @@ private fun StageRow(
             }
         }
         Text(
-            text = "${minutes / 60}h ${minutes % 60}m",
+            text = tr("%1\$sh %2\$sm", minutes / 60, minutes % 60),
             color = colors.title,
             fontWeight = FontWeight.SemiBold,
         )

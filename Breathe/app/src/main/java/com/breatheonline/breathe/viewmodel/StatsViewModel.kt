@@ -152,6 +152,7 @@ data class StatsState(
     val durationBuckets:        DurationBuckets   = DurationBuckets(),
     val moodStats:              MoodStats         = MoodStats(),
     val consistencyPct:         Int               = 0,
+    val sessions7d:             Int               = 0,
     val sessionsPrev7d:         Int               = 0,
     val avgSessionMin7d:        Int               = 0,
     val avgSessionMinPrev7d:    Int               = 0,
@@ -446,6 +447,7 @@ class StatsViewModel @Inject constructor(
                 moodPoints             = buildMoodPointsLocal(list),
                 durationBuckets        = DurationBuckets(bs, bm, bl, be, localAvgMin),
                 consistencyPct         = activeDays7 * 100 / 7,
+                sessions7d             = last7.size,
                 sessionsPrev7d         = prev7.size,
                 avgSessionMin7d        = if (last7.isEmpty()) 0 else last7.sumOf { s -> s.duration } / last7.size / 60,
                 avgSessionMinPrev7d    = if (prev7.isEmpty()) 0 else prev7.sumOf { s -> s.duration } / prev7.size / 60,
@@ -536,6 +538,7 @@ class StatsViewModel @Inject constructor(
                 durationBuckets        = buildDurationBuckets(list),
                 moodStats              = buildMoodStats(list),
                 consistencyPct         = activeDays7 * 100 / 7,
+                sessions7d             = last7.size,
                 sessionsPrev7d         = prev7.size,
                 avgSessionMin7d        = run {
                     val valid = last7.map { s -> s.durationSeconds }.filter { it > 0 }
@@ -888,7 +891,7 @@ class StatsViewModel @Inject constructor(
     fun formatSleepDuration(min: Int): String {
         val h = min / 60
         val m = min % 60
-        return if (m == 0) "${h}h" else "${h}h ${m}m"
+        return if (m == 0) tr("%1\$sh", h) else tr("%1\$sh %2\$sm", h, m)
     }
 
     fun formatMinutesToClock(min: Int): String {

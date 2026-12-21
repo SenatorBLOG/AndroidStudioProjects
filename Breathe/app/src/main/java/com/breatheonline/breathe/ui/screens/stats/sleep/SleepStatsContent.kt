@@ -394,7 +394,7 @@ private fun formatCompactDuration(minutes: Int): String {
     if (minutes <= 0) return "--"
     val hours = minutes / 60
     val mins = minutes % 60
-    return if (hours == 0) "${mins}m" else if (mins == 0) "${hours}h" else "${hours}h ${mins}m"
+    return if (hours == 0) tr("%1\$sm", mins) else if (mins == 0) tr("%1\$sh", hours) else tr("%1\$sh %2\$sm", hours, mins)
 }
 
 private fun deltaLabel(delta: Int, target: String, unit: String = "m"): String {

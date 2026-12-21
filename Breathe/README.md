@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white" alt="Compose"/>
   <img src="https://img.shields.io/badge/Min%20SDK-26-3DDC84?logo=android&logoColor=white" alt="Min SDK 26"/>
   <img src="https://img.shields.io/badge/Target%20SDK-36-3DDC84?logo=android&logoColor=white" alt="Target SDK 36"/>
-  <img src="https://img.shields.io/badge/Unit%20Tests-136%20passing-success" alt="Tests"/>
+  <img src="https://img.shields.io/badge/Unit%20Tests-151%20passing-success" alt="Tests"/>
 </p>
 
 ---
@@ -98,7 +98,7 @@ The app talks to a companion REST API at `https://breatheonline.app/api`, the sa
 ./gradlew testDebugUnitTest
 ```
 
-136 unit tests cover two-way session sync, guest mode, breathing-phase timing, breathing-preset integrity, streak/BMI/session calculations, sleep aggregation and insights, health-data merging, API model parsing, the sign-in error flow, music cache, and integration-repository logic.
+151 unit tests cover two-way session sync, guest mode, breathing-phase timing, breathing-preset integrity, streak/BMI/session calculations, sleep aggregation and insights, health-data merging, API model parsing, the sign-in error flow, music cache, and integration-repository logic.
 
 Two emulator runs in CI use a real Android 16 image: `walkthrough.sh` opens the guest screens and checks the minified release build, and `signed_in.sh` goes from sign-up to account deletion against the website's real backend with a throwaway database.
 

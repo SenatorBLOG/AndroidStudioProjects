@@ -157,13 +157,13 @@ internal val TRANSLATIONS: Map<String, Translation> = mapOf(
     "Long 16-30m" to
         Translation("Длинные 16–30 мин", "Largas 16-30 min"),
     "Extended 30+m" to
-        Translation("Очень длинные 30+ мин", "Muy largas 30+ min"),
+        Translation("Долгие 30+ мин", "Extensas 30+ min"),
     "Session duration" to
         Translation("Длина занятий", "Duración de las sesiones"),
     "avg min" to
         Translation("мин в среднем", "min de media"),
-    "This week" to
-        Translation("Эта неделя", "Esta semana"),
+    "Last 7 days" to
+        Translation("Последние 7 дней", "Últimos 7 días"),
     "Sessions · 7 days" to
         Translation("Занятия · 7 дней", "Sesiones · 7 días"),
     "Consistency" to
@@ -566,4 +566,68 @@ internal val TRANSLATIONS: Map<String, Translation> = mapOf(
         Translation("Войдите, чтобы добавить место.", "Inicia sesión para añadir un lugar."),
     "Could not add the place. Try again." to
         Translation("Не удалось добавить место. Попробуйте ещё раз.", "No se pudo añadir el lugar. Inténtalo de nuevo."),
+    "Connect a pulse sensor" to
+        Translation("Подключить датчик пульса", "Conectar sensor de pulso"),
+    "Waiting for the pulse…" to
+        Translation("Ждём пульс…", "Esperando el pulso…"),
+    "Connecting…" to
+        Translation("Подключаемся…", "Conectando…"),
+    "Sensor disconnected" to
+        Translation("Датчик отключился", "Sensor desconectado"),
+    "Live pulse" to
+        Translation("Пульс сейчас", "Pulso en vivo"),
+    "Works with chest straps, arm bands and watches that broadcast heart rate over Bluetooth. Your pulse is only shown here: it is not saved or sent anywhere." to
+        Translation("Подойдут нагрудный датчик, браслет на руку или часы, которые передают пульс по Bluetooth. Пульс только показывается здесь: он не сохраняется и никуда не отправляется.", "Funciona con bandas de pecho, brazaletes y relojes que transmiten el pulso por Bluetooth. Tu pulso solo se muestra aquí: no se guarda ni se envía."),
+    "Bluetooth access is needed to find the sensor." to
+        Translation("Чтобы найти датчик, нужен доступ к Bluetooth.", "Se necesita acceso a Bluetooth para encontrar el sensor."),
+    "Bluetooth is off." to
+        Translation("Bluetooth выключен.", "El Bluetooth está apagado."),
+    "Searching. Put the sensor on so it wakes up." to
+        Translation("Ищем. Наденьте датчик, чтобы он включился.", "Buscando. Ponte el sensor para que se active."),
+    "No sensors found. Put the sensor on and disconnect it from other apps." to
+        Translation("Датчики не найдены. Наденьте датчик и отключите его от других приложений.", "No se encontraron sensores. Póntelo y desconéctalo de otras apps."),
+    "Could not connect. Try again." to
+        Translation("Не удалось подключиться. Попробуйте ещё раз.", "No se pudo conectar. Inténtalo de nuevo."),
+    "Connect" to
+        Translation("Подключить", "Conectar"),
+    "Find a sensor" to
+        Translation("Найти датчик", "Buscar sensor"),
+    "Search again" to
+        Translation("Искать ещё раз", "Buscar de nuevo"),
+    "Open app settings" to
+        Translation("Открыть настройки приложения", "Abrir ajustes de la app"),
+    "No signal. Check that the sensor touches the skin." to
+        Translation("Нет сигнала. Проверьте, что датчик касается кожи.", "Sin señal. Comprueba que el sensor toca la piel."),
+    "Lowest" to
+        Translation("Минимум", "Mínimo"),
+    "Highest" to
+        Translation("Максимум", "Máximo"),
+    "Disconnect" to
+        Translation("Отключить", "Desconectar"),
+    "At rest" to
+        Translation("В покое", "En reposo"),
+    "Calm pulse" to
+        Translation("Спокойный", "Tranquilo"),
+    "Raised" to
+        Translation("Повышенный", "Elevado"),
+    "High pulse" to
+        Translation("Высокий", "Alto"),
+    "Very high" to
+        Translation("Очень высокий", "Muy alto"),
+    "Pulse: %1\$s → %2\$s bpm" to
+        Translation("Пульс: %1\$s → %2\$s уд/мин", "Pulso: %1\$s → %2\$s lpm"),
+    "%1\$sh %2\$sm" to
+        Translation("%1\$s ч %2\$s мин", "%1\$s h %2\$s min"),
+    "%1\$sm %2\$ss" to
+        Translation("%1\$s мин %2\$s с", "%1\$s min %2\$s s"),
+    "%1\$sh" to
+        Translation("%1\$s ч", "%1\$s h"),
+    "%1\$sm" to
+        Translation("%1\$s мин", "%1\$s min"),
+    "%1\$sd" to
+        Translation("%1\$s дн.", "%1\$s d"),
+    "%1\$ss" to
+        Translation("%1\$s с", "%1\$s s"),
+    "%1\$sms" to
+        Translation("%1\$s мс", "%1\$s ms"),
 )

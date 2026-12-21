@@ -94,7 +94,7 @@ internal fun SleepDayContent(
             Spacer(Modifier.height(10.dp))
             SleepStagesDonut(
                 totals = view.stageTotals,
-                centerText = "${view.durationMin / 60}h ${view.durationMin % 60}m",
+                centerText = tr("%1\$sh %2\$sm", view.durationMin / 60, view.durationMin % 60),
                 colors = colors,
             )
             Spacer(Modifier.height(12.dp))

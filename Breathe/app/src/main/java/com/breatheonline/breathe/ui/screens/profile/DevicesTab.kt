@@ -360,7 +360,7 @@ private fun HealthDataRow(
             latestSleep?.let { s ->
                 HealthMetricChip(
                     label = tr("Sleep"),
-                    value = "${s.duration / 60}h ${s.duration % 60}m",
+                    value = tr("%1\$sh %2\$sm", s.duration / 60, s.duration % 60),
                     color = providerColor,
                     colors = colors,
                 )

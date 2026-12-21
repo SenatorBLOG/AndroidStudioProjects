@@ -162,7 +162,7 @@ private fun HealthContent(state: HealthState, colors: AppColors) {
                     AggregateTile(
                         icon   = Icons.Default.Hotel,
                         label  = stringResource(R.string.health_avg_sleep),
-                        value  = if (m > 0) "${h}h ${m}m" else "${h}h",
+                        value  = if (m > 0) tr("%1\$sh %2\$sm", h, m) else tr("%1\$sh", h),
                         sub    = stringResource(R.string.health_last_7_days),
                         color  = accentSleep,
                         colors = colors,
@@ -277,7 +277,7 @@ private fun SleepBarChart(days: List<SleepDayDto>, accent: Color, colors: AppCol
             days.forEach { d ->
                 val h = d.duration / 60
                 Text(
-                    text      = "${h}h",
+                    text      = tr("%1\$sh", h),
                     style     = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
                     color     = accent.copy(alpha = 0.8f),
                     textAlign = TextAlign.Center,

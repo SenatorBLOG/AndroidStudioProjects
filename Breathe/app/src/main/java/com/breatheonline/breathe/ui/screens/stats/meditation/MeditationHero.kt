@@ -51,10 +51,10 @@ internal fun HealthPanel(health: HealthSummary, colors: AppColors) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (health.avgSleep7dMin != null) {
                 val h = health.avgSleep7dMin / 60; val m = health.avgSleep7dMin % 60
-                HealthTile(Icons.Default.Hotel, tr("AVG SLEEP"), if (m > 0) "${h}h ${m}m" else "${h}h", colors, Modifier.weight(1f))
+                HealthTile(Icons.Default.Hotel, tr("AVG SLEEP"), if (m > 0) tr("%1\$sh %2\$sm", h, m) else tr("%1\$sh", h), colors, Modifier.weight(1f))
             } else { Spacer(Modifier.weight(1f)) }
             if (health.avgHrv7d != null) {
-                HealthTile(Icons.Default.TrendingUp, tr("AVG HRV"), "${health.avgHrv7d}ms", colors, Modifier.weight(1f))
+                HealthTile(Icons.Default.TrendingUp, tr("AVG HRV"), tr("%1\$sms", health.avgHrv7d), colors, Modifier.weight(1f))
             } else { Spacer(Modifier.weight(1f)) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
