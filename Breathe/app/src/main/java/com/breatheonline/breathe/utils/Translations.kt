@@ -698,4 +698,10 @@ internal val TRANSLATIONS: Map<String, Translation> = mapOf(
         Translation("Настроение вверх", "Ánimo arriba"),
     "Mood improved by 3+ points after a session" to
         Translation("Настроение выросло на 3+ балла за занятие", "El ánimo subió 3+ puntos en una sesión"),
+    "No connection. Check the internet and try again." to
+        Translation("Нет связи. Проверьте интернет и попробуйте ещё раз.", "Sin conexión. Revisa internet e inténtalo de nuevo."),
+    "Could not read your sessions." to
+        Translation("Не удалось прочитать ваши занятия.", "No se pudieron leer tus sesiones."),
+    "Could not disconnect. Try again." to
+        Translation("Не удалось отключить. Попробуйте ещё раз.", "No se pudo desconectar. Inténtalo de nuevo."),
 )

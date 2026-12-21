@@ -98,6 +98,14 @@ android {
             applicationIdSuffix = ".debug"
             manifestPlaceholders["appLabel"] = "Breathe Dev"
         }
+        // Same code and optimizations as release, installable next to it: for measuring speed
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".bench"
+            manifestPlaceholders["appLabel"] = "Breathe Bench"
+            matchingFallbacks += listOf("release")
+        }
     }
 
     buildFeatures {

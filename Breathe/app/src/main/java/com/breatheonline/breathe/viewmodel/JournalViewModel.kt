@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.viewmodel
 
+import com.breatheonline.breathe.utils.userMessage
 import com.breatheonline.breathe.utils.tr
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -41,7 +42,7 @@ class JournalViewModel @Inject constructor(
                     }
                 }
                 .onFailure { err ->
-                    _state.update { it.copy(isLoading = false, error = err.message ?: tr("Network error")) }
+                    _state.update { it.copy(isLoading = false, error = userMessage(err, tr("Network error"))) }
                 }
         }
     }

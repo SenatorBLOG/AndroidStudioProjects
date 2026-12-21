@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.viewmodel
 
+import com.breatheonline.breathe.utils.userMessage
 import com.breatheonline.breathe.utils.tr
 import android.util.Log
 import androidx.lifecycle.ViewModel
@@ -80,7 +81,7 @@ class HealthViewModel @Inject constructor(
                 }
                 .onFailure { e ->
                     Log.e("HealthViewModel", "getIntegrationStatus failed", e)
-                    _state.update { it.copy(isLoading = false, error = e.message ?: tr("Network error")) }
+                    _state.update { it.copy(isLoading = false, error = userMessage(e, tr("Network error"))) }
                 }
         }
     }

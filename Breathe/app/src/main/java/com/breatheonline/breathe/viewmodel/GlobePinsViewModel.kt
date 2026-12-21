@@ -1,5 +1,7 @@
 package com.breatheonline.breathe.viewmodel
 
+import com.breatheonline.breathe.utils.userMessage
+import com.breatheonline.breathe.utils.tr
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import android.content.Context
@@ -9,7 +11,6 @@ import com.breatheonline.breathe.data.models.CreatePinRequest
 import com.breatheonline.breathe.data.models.GlobePinDto
 import com.breatheonline.breathe.data.models.GlobeStatsDto
 import com.breatheonline.breathe.data.models.ReportRequest
-import com.breatheonline.breathe.utils.tr
 import com.breatheonline.breathe.utils.UserPrefsKeys
 import com.breatheonline.breathe.utils.userPrefs
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -78,7 +79,7 @@ class GlobePinsViewModel @Inject constructor(
                     }
                 }
                 .onFailure { err ->
-                    _state.update { it.copy(status = PinsStatus.Error(err.message ?: context.getString(R.string.globe_network_error))) }
+                    _state.update { it.copy(status = PinsStatus.Error(userMessage(err, context.getString(R.string.globe_network_error)))) }
                 }
         }
     }

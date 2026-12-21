@@ -35,6 +35,7 @@ class HomeViewModel @Inject constructor(
     private val meditationRepository: MeditationRepository,
     private val integrationRepository: IntegrationRepository,
     private val sessionRepository: SessionRepository,
+    private val tokenManager: com.breatheonline.breathe.utils.TokenManager,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeUiState())
@@ -57,6 +58,11 @@ class HomeViewModel @Inject constructor(
                         val first = resp.body()?.name?.unescapeHtml()?.split(" ")?.firstOrNull().orEmpty()
                         _state.update { it.copy(userName = first) }
                     }
+                }
+                .onFailure {
+                    // Offline: the name saved at the last successful load
+                    val first = tokenManager.cachedName()?.split(" ")?.firstOrNull().orEmpty()
+                    _state.update { it.copy(userName = first) }
                 }
         }
     }

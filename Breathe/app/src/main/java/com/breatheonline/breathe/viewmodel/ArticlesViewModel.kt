@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.viewmodel
 
+import com.breatheonline.breathe.utils.userMessage
 import com.breatheonline.breathe.utils.tr
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -263,7 +264,7 @@ class PostsViewModel @Inject constructor(
             .onFailure { err ->
                 _state.update {
                     it.copy(
-                        status        = if (reset) PostsStatus.Error(err.message ?: tr("Network error")) else it.status,
+                        status        = if (reset) PostsStatus.Error(userMessage(err, tr("Network error"))) else it.status,
                         isLoadingMore = false,
                     )
                 }

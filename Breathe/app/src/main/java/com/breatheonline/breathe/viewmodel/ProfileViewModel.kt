@@ -1,5 +1,6 @@
 package com.breatheonline.breathe.viewmodel
 
+import com.breatheonline.breathe.utils.userMessage
 import com.breatheonline.breathe.utils.tr
 import android.content.Context
 import android.content.pm.PackageManager
@@ -193,6 +194,7 @@ class ProfileViewModel @Inject constructor(
             .onSuccess { resp ->
                 if (resp.isSuccessful) {
                     resp.body()?.let { user ->
+                        tokenManager.saveProfile((user.nickname ?: user.name)?.unescapeHtml(), user.email)
                         _state.update {
                             it.copy(
                                 userName  = (user.nickname ?: user.name)?.unescapeHtml() ?: "User",
@@ -211,7 +213,13 @@ class ProfileViewModel @Inject constructor(
                 }
             }
             .onFailure { e ->
-                _state.update { it.copy(error = e.message ?: tr("Network error loading profile")) }
+                _state.update {
+                    it.copy(
+                        error     = userMessage(e, tr("Network error loading profile")),
+                        userName  = it.userName.ifBlank { tokenManager.cachedName().orEmpty() },
+                        userEmail = it.userEmail.ifBlank { tokenManager.cachedEmail().orEmpty() },
+                    )
+                }
             }
     }
 
@@ -224,7 +232,7 @@ class ProfileViewModel @Inject constructor(
                     if (r.isSuccessful) _state.update { it.copy(availableChallenges = r.body() ?: emptyList()) }
                     else _state.update { it.copy(error = "Failed to load challenges (${r.code()})") }
                 }
-                .onFailure { e -> _state.update { it.copy(error = e.message ?: tr("Network error loading challenges")) } }
+                .onFailure { e -> _state.update { it.copy(error = userMessage(e, tr("Network error loading challenges"))) } }
         }
         val mine = async {
             runCatching { apiService.getMyChallenges() }
@@ -308,7 +316,7 @@ class ProfileViewModel @Inject constructor(
             _state.update { it.copy(isSyncing = true) }
             runCatching { apiService.disconnectIntegration(provider) }
                 .onSuccess { fetchIntegrations() }
-                .onFailure { _state.update { s -> s.copy(error = "Failed to disconnect: ${it.message}") } }
+                .onFailure { _state.update { s -> s.copy(error = userMessage(it, tr("Could not disconnect. Try again."))) } }
             _state.update { it.copy(isSyncing = false) }
         }
     }

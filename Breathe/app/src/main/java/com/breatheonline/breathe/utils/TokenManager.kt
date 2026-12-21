@@ -32,8 +32,16 @@ class TokenManager @Inject constructor(
     fun getToken(): String? = prefs.getString(KEY_TOKEN, null)
 
     fun clearToken() {
-        prefs.edit().remove(KEY_TOKEN).apply()
+        prefs.edit().remove(KEY_TOKEN).remove(KEY_NAME).remove(KEY_EMAIL).apply()
     }
+
+    /** Name and email of the signed-in user, so the profile still shows them offline. */
+    fun saveProfile(name: String?, email: String?) {
+        prefs.edit().putString(KEY_NAME, name).putString(KEY_EMAIL, email).apply()
+    }
+
+    fun cachedName(): String? = prefs.getString(KEY_NAME, null)
+    fun cachedEmail(): String? = prefs.getString(KEY_EMAIL, null)
 
     fun isLoggedIn(): Boolean = getToken() != null
 
@@ -83,6 +91,8 @@ class TokenManager @Inject constructor(
 
         private const val PREFS_FILE = "secure_auth"
         private const val KEY_TOKEN  = "jwt_token"
+        private const val KEY_NAME   = "profile_name"
+        private const val KEY_EMAIL  = "profile_email"
         private const val TAG        = "TokenManager"
     }
 }

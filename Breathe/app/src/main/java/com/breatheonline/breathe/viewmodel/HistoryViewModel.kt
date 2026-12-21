@@ -1,5 +1,7 @@
 package com.breatheonline.breathe.viewmodel
 
+import com.breatheonline.breathe.utils.userMessage
+import com.breatheonline.breathe.utils.tr
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.breatheonline.breathe.data.models.MeditationSession
@@ -31,7 +33,7 @@ class HistoryViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             sessionRepository.getAll()
-                .catch { err -> _state.update { it.copy(status = SessionsStatus.Error(err.message ?: "Database error")) } }
+                .catch { err -> _state.update { it.copy(status = SessionsStatus.Error(userMessage(err, tr("Could not read your sessions.")))) } }
                 .collect { sessions ->
                     _state.update {
                         it.copy(
