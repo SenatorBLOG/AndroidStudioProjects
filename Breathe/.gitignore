@@ -48,3 +48,6 @@ package-lock.json
 /.android-home/
 /.kotlin/
 /*.png
+
+# QA account data for the local test server
+tools/qa-backup.json

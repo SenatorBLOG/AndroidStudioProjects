@@ -1,5 +1,7 @@
 package com.breatheonline.breathe.ui.components
 
+import androidx.compose.ui.text.AnnotatedString
+import com.breatheonline.breathe.utils.simpleMarkdown
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.breatheonline.breathe.utils.tr
 import androidx.compose.animation.core.RepeatMode
@@ -337,7 +339,7 @@ private fun TypewriterText(text: String, isLatest: Boolean, colors: AppColors) {
 
     Row(verticalAlignment = Alignment.Bottom) {
         Text(
-            text  = displayed,
+            text  = simpleMarkdown(displayed),
             style = MaterialTheme.typography.bodyMedium,
             color = colors.text,
         )

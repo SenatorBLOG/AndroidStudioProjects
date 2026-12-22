@@ -108,7 +108,7 @@ class SleepStoryViewModel @Inject constructor(
 
     private fun narrate() {
         val story = (_storyState.value as? StoryState.Success)?.text ?: return
-        narrator.speak(story, storyLanguage, _options.value.speed)
+        narrator.speak(com.breatheonline.breathe.utils.plainText(story), storyLanguage, _options.value.speed)
     }
 
     fun reset() {
