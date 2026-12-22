@@ -17,6 +17,14 @@ class SimpleMarkdownTest {
     }
 
     @Test
+    fun `story sounds in italics are shown without stars`() {
+        assertEquals(
+            "Волна шуршит: шш-ш-ш. Вдох — волна накатывает.",
+            simpleMarkdown("Волна шуршит: *шш-ш-ш*. *Вдох* — волна накатывает.").text,
+        )
+    }
+
+    @Test
     fun `plain text keeps sums and single stars in words`() {
         assertEquals("4 * 4 = 16, Мягкий песок", plainText("4 * 4 = 16, Мягкий песок"))
         assertEquals("Inhale slowly\nhold", plainText("- Inhale *slowly*\n- hold"))

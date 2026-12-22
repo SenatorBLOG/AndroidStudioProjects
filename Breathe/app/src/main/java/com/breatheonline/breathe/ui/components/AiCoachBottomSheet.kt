@@ -27,7 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,11 +47,13 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -169,15 +171,12 @@ fun AiCoachBottomSheet(
                 contentPadding         = PaddingValues(vertical = 12.dp),
                 verticalArrangement    = Arrangement.spacedBy(4.dp),
             ) {
-                itemsIndexed(state.messages) { index, message ->
-                    val isLatestCoach =
-                        message.role == ChatRole.COACH && index == state.messages.lastIndex
-
+                items(state.messages, key = { it.id }) { message ->
                     when (message.role) {
                         ChatRole.USER  -> UserBubble(message, colors)
                         ChatRole.COACH -> CoachBubble(
                             message   = message,
-                            isLatest  = isLatestCoach && !state.isLoading,
+                            onRevealed = { viewModel.markRevealed(message.id) },
                             colors    = colors,
                             onTry     = { technique ->
                                 onDismiss()
@@ -191,7 +190,7 @@ fun AiCoachBottomSheet(
                 }
 
                 if (state.isLoading) {
-                    item { TypingIndicator(colors) }
+                    item(key = "typing") { TypingIndicator(colors) }
                 }
             }
 
@@ -263,7 +262,7 @@ private fun UserBubble(message: ChatMessage, colors: AppColors) {
 @Composable
 private fun CoachBubble(
     message: ChatMessage,
-    isLatest: Boolean,
+    onRevealed: () -> Unit,
     colors: AppColors,
     onTry:    (CoachTechnique) -> Unit,
 ) {
@@ -284,9 +283,10 @@ private fun CoachBubble(
                 .padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
             TypewriterText(
-                text     = message.text,
-                isLatest = isLatest,
-                colors   = colors,
+                text       = message.text,
+                animate    = message.animate,
+                onRevealed = onRevealed,
+                colors     = colors,
             )
         }
 
@@ -322,28 +322,33 @@ private fun CoachBubble(
 // ── Typewriter text ────────────────────────────────────────────────────────────
 
 @Composable
-private fun TypewriterText(text: String, isLatest: Boolean, colors: AppColors) {
-    var displayed by remember(text) { mutableStateOf(if (isLatest) "" else text) }
+private fun TypewriterText(text: String, animate: Boolean, onRevealed: () -> Unit, colors: AppColors) {
+    var displayed by remember(text) { mutableStateOf(if (animate) "" else text) }
+    val currentOnRevealed by rememberUpdatedState(onRevealed)
+    val currentAnimate    by rememberUpdatedState(animate)
 
-    LaunchedEffect(text, isLatest) {
-        if (isLatest) {
-            val start = displayed.length
-            for (i in start..text.length) {
+    LaunchedEffect(text, animate) {
+        if (animate) {
+            for (i in displayed.length..text.length) {
                 displayed = text.substring(0, i)
                 delay(12L)
             }
-        } else {
-            displayed = text
+            currentOnRevealed()
         }
     }
+    // Sheet closed or bubble scrolled away mid-typing: it was seen, don't replay it next time
+    DisposableEffect(Unit) {
+        onDispose { if (currentAnimate) currentOnRevealed() }
+    }
 
+    val shown = if (animate) displayed else text
     Row(verticalAlignment = Alignment.Bottom) {
         Text(
-            text  = simpleMarkdown(displayed),
+            text  = simpleMarkdown(shown),
             style = MaterialTheme.typography.bodyMedium,
             color = colors.text,
         )
-        if (isLatest && displayed.length < text.length) {
+        if (animate && shown.length < text.length) {
             Spacer(Modifier.width(2.dp))
             Box(
                 modifier = Modifier

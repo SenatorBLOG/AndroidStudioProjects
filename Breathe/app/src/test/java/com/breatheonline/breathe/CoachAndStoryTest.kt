@@ -2,11 +2,13 @@ package com.breatheonline.breathe
 
 import com.breatheonline.breathe.audio.StoryNarrator
 import com.breatheonline.breathe.data.api.ApiService
+import com.breatheonline.breathe.data.models.CoachMessageResponse
 import com.breatheonline.breathe.data.models.LeaderboardEntryDto
 import com.breatheonline.breathe.utils.TokenManager
 import com.breatheonline.breathe.utils.supportedLanguage
 import com.breatheonline.breathe.viewmodel.AiCoachViewModel
 import com.breatheonline.breathe.viewmodel.BREATH_PRESETS
+import com.breatheonline.breathe.viewmodel.ChatRole
 import com.breatheonline.breathe.viewmodel.LeaderboardTab
 import com.breatheonline.breathe.viewmodel.LeaderboardViewModel
 import com.breatheonline.breathe.viewmodel.OnboardingViewModel
@@ -17,6 +19,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -42,6 +45,28 @@ class CoachAndStoryTest {
         assertEquals(before, vm.state.value.messages)
         vm.dismissCrisisHelp()
         assertEquals(false, vm.state.value.showCrisisHelp)
+    }
+
+    @Test
+    fun `a coach reply is typed out once, not again when the sheet reopens`() {
+        val api = fake<ApiService> { _, _ ->
+            Response.success(CoachMessageResponse("Try box breathing.", null, 9, true))
+        }
+        val vm = AiCoachViewModel(api)
+        fun reply(n: Int) = vm.state.value.messages.filter { it.role == ChatRole.COACH }[n]
+
+        vm.send("I feel tense")
+        assertTrue(reply(1).animate)
+
+        // Typewriter finished (or bubble left the screen): stays revealed from then on
+        vm.markRevealed(reply(1).id)
+        assertFalse(reply(1).animate)
+
+        // A reply still being typed is shown whole once the user sends the next message
+        vm.send("thanks")
+        assertTrue(reply(2).animate)
+        vm.send("one more")
+        assertFalse(reply(2).animate)
     }
 
     @Test

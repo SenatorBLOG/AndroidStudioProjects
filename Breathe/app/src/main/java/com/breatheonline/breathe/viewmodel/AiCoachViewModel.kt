@@ -27,6 +27,8 @@ data class ChatMessage(
     val role:      ChatRole,
     val text:      String,
     val technique: CoachTechnique? = null,
+    // True until the typewriter has shown it once; kept here so reopening the sheet doesn't replay it
+    val animate:   Boolean         = false,
 )
 
 // ── UI state ──────────────────────────────────────────────────────────────────
@@ -54,7 +56,7 @@ class AiCoachViewModel @Inject constructor(
     private val _state = MutableStateFlow(AiCoachUiState())
     val state: StateFlow<AiCoachUiState> = _state.asStateFlow()
 
-    init { addCoachMessage(WELCOME_ID, WELCOME_TEXT) }
+    init { addCoachMessage(WELCOME_ID, WELCOME_TEXT, animate = true) }
 
     // ── Public API ────────────────────────────────────────────────────────────
 
@@ -74,7 +76,8 @@ class AiCoachViewModel @Inject constructor(
 
         _state.update { s ->
             s.copy(
-                messages = s.messages + ChatMessage(
+                // A reply still being typed is shown in full once the user moves on
+                messages = s.messages.map { if (it.animate) it.copy(animate = false) else it } + ChatMessage(
                     id   = System.currentTimeMillis().toString(),
                     role = ChatRole.USER,
                     text = text.trim(),
@@ -103,6 +106,7 @@ class AiCoachViewModel @Inject constructor(
                                     role      = ChatRole.COACH,
                                     text      = body.reply,
                                     technique = body.technique,
+                                    animate   = true,
                                 ),
                                 isLoading    = false,
                                 messagesLeft = body.messagesLeft,
@@ -130,16 +134,21 @@ class AiCoachViewModel @Inject constructor(
 
     fun dismissCrisisHelp() = _state.update { it.copy(showCrisisHelp = false) }
 
+    /** The typewriter finished, or its bubble left the screen: from now on show the text at once. */
+    fun markRevealed(id: String) = _state.update { s ->
+        s.copy(messages = s.messages.map { if (it.id == id && it.animate) it.copy(animate = false) else it })
+    }
+
     fun reset() {
         _state.value = AiCoachUiState()
-        addCoachMessage(WELCOME_ID, WELCOME_TEXT)
+        addCoachMessage(WELCOME_ID, WELCOME_TEXT, animate = true)
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    private fun addCoachMessage(id: String, text: String, technique: CoachTechnique? = null) {
+    private fun addCoachMessage(id: String, text: String, animate: Boolean = false) {
         _state.update { s ->
-            s.copy(messages = s.messages + ChatMessage(id, ChatRole.COACH, text, technique))
+            s.copy(messages = s.messages + ChatMessage(id, ChatRole.COACH, text, animate = animate))
         }
     }
 

@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.breatheonline.breathe.R
 import com.breatheonline.breathe.ui.theme.AppColors
+import com.breatheonline.breathe.utils.simpleMarkdown
 import com.breatheonline.breathe.viewmodel.STORY_SPEEDS
 import com.breatheonline.breathe.viewmodel.SleepStoryViewModel
 import com.breatheonline.breathe.viewmodel.StoryLength
@@ -89,7 +90,7 @@ fun SleepStorySheet(viewModel: SleepStoryViewModel, colors: AppColors, onDismiss
                         }
                     }
                     Text(
-                        s.text,
+                        simpleMarkdown(s.text),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.text,
                         modifier = Modifier
