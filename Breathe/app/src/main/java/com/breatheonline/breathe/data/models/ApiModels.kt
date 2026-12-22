@@ -236,6 +236,11 @@ data class CoachMessageRequest(
     @SerializedName("language") val language: String = "en",
 )
 
+/** The summary of a session's notes comes back in this language. */
+data class NlpAnalyzeRequest(
+    @SerializedName("language") val language: String,
+)
+
 data class SleepStoryRequest(
     @SerializedName("theme")    val theme:    String,
     @SerializedName("duration") val duration: String,

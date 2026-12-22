@@ -56,6 +56,17 @@ class TranslationsTest {
     }
 
     @Test
+    fun `every challenge the server offers has a translated title`() {
+        // Titles as seeded in the website's api/models/Challenge.js
+        listOf(
+            "Box Breathing — 7 Days", "Morning Ritual — 7 Days", "Sleep Reset — 7 Days",
+            "Box Breathing — 21 Days", "Anxiety Buster — 21 Days", "Energy Boost — 21 Days",
+        ).forEach { assertTrue(it, it in TRANSLATIONS) }
+        assertEquals("Заряд энергии — 21 день", translate("Energy Boost — 21 Days", "ru"))
+        assertEquals("A New Challenge", translate("A New Challenge", "ru"))
+    }
+
+    @Test
     fun `voice cues follow the app language`() {
         assertEquals("Вдох", phaseCue(BreathPhase.INHALE, "ru"))
         assertEquals("Mantén", phaseCue(BreathPhase.HOLD2, "es"))

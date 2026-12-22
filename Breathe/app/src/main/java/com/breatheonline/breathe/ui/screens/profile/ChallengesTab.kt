@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import com.breatheonline.breathe.R
 import com.breatheonline.breathe.ui.icons.LucideAppIcons
 import com.breatheonline.breathe.ui.theme.AppColors
+import com.breatheonline.breathe.utils.challengeTitle
 
 @Composable
 internal fun ChallengesTab(
@@ -50,7 +51,7 @@ internal fun ChallengesTab(
             SectionCard(stringResource(R.string.challenges_ai_recommended), colors) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(LucideAppIcons.Bot, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
-                    Text(recommendation.challenge.name, fontWeight = FontWeight.Bold, color = colors.primary)
+                    Text(challengeTitle(recommendation.challenge.name), fontWeight = FontWeight.Bold, color = colors.primary)
                 }
                 Text(recommendation.reason.orEmpty(), color = colors.subtitle, style = MaterialTheme.typography.bodySmall)
                 Button(onClick = { onJoin(recommendation.challenge.slug) }, modifier = Modifier.padding(top = 10.dp)) {
@@ -66,13 +67,13 @@ internal fun ChallengesTab(
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = challengeIcon(challenge?.icon, challenge?.slug, challenge?.name),
-                            contentDescription = challenge?.name,
+                            contentDescription = challengeTitle(challenge?.name),
                             tint = colors.primary,
                             modifier = Modifier.size(24.dp),
                         )
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(challenge?.name ?: "", fontWeight = FontWeight.Bold, color = colors.title)
+                            Text(challengeTitle(challenge?.name), fontWeight = FontWeight.Bold, color = colors.title)
                             Text(
                                 stringResource(R.string.challenges_days_progress, uc.completedDays.size, challenge?.duration?.toString() ?: "?"),
                                 style = MaterialTheme.typography.labelSmall,
@@ -93,21 +94,21 @@ internal fun ChallengesTab(
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = challengeIcon(ch.icon, ch.slug, ch.name),
-                        contentDescription = ch.name,
+                        contentDescription = challengeTitle(ch.name),
                         tint = colors.primary,
                         modifier = Modifier.size(24.dp),
                     )
                     Spacer(Modifier.width(12.dp))
-                    Text(ch.name, Modifier.weight(1f), color = colors.title)
+                    Text(challengeTitle(ch.name), Modifier.weight(1f), color = colors.title)
                     Button(
                         onClick = { onJoin(ch.slug) },
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = colors.primary.copy(alpha = 0.10f),
+                            containerColor = colors.primary.copy(alpha = 0.18f),
                             contentColor = colors.primary,
                         ),
                     ) {
-                        Text(stringResource(R.string.challenges_join), fontSize = 10.sp)
+                        Text(stringResource(R.string.challenges_join), fontSize = 12.sp)
                     }
                 }
             }

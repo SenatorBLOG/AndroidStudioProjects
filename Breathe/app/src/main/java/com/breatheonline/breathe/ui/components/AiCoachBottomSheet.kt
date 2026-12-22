@@ -46,6 +46,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -90,14 +91,19 @@ fun AiCoachBottomSheet(
     var inputText  by rememberSaveable { mutableStateOf("") }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    // Scroll to bottom whenever message count changes
+    // On open, jump to the very end of the chat (a tall last reply shows its
+    // "Try" chip, not just its top). Afterwards, scroll to each new message.
+    var openedAtEnd by remember { mutableStateOf(false) }
     LaunchedEffect(state.messages.size, state.isLoading) {
         val target = if (state.isLoading) state.messages.size else state.messages.lastIndex
-        if (target >= 0) listState.animateScrollToItem(target)
-    }
-    // On first open, jump to last message immediately
-    LaunchedEffect(Unit) {
-        if (state.messages.isNotEmpty()) listState.scrollToItem(state.messages.lastIndex)
+        if (target < 0) return@LaunchedEffect
+        if (!openedAtEnd) {
+            openedAtEnd = true
+            listState.scrollToItem(target)
+            listState.scrollBy(100_000f) // stops at the end of the list
+        } else {
+            listState.animateScrollToItem(target)
+        }
     }
     LaunchedEffect(initialPrompt) {
         if (!initialPrompt.isNullOrBlank()) viewModel.sendPrefilled(initialPrompt)

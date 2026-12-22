@@ -21,6 +21,7 @@ import com.breatheonline.breathe.data.models.LikeResponse
 import com.breatheonline.breathe.data.models.SleepStoryRequest
 import com.breatheonline.breathe.data.models.SleepStoryResponse
 import com.breatheonline.breathe.data.models.LoginRequest
+import com.breatheonline.breathe.data.models.NlpAnalyzeRequest
 import com.breatheonline.breathe.data.models.NlpInsights
 import com.breatheonline.breathe.data.models.PinLikeResponse
 import com.breatheonline.breathe.data.models.PostDto
@@ -102,7 +103,7 @@ interface ApiService {
     suspend fun getNlpInsights(): Response<NlpInsights>
 
     @POST("nlp/analyze/{sessionId}")
-    suspend fun analyzeNotes(@Path("sessionId") sessionId: String): Response<Unit>
+    suspend fun analyzeNotes(@Path("sessionId") sessionId: String, @Body body: NlpAnalyzeRequest): Response<Unit>
 
     // ── Challenges ────────────────────────────────────────────────────────────
 
@@ -113,7 +114,7 @@ interface ApiService {
     suspend fun getMyChallenges(): Response<List<UserChallengeDto>>
 
     @GET("challenges/recommend")
-    suspend fun getChallengeRecommendation(): Response<ChallengeRecommendationDto>
+    suspend fun getChallengeRecommendation(@Query("language") language: String): Response<ChallengeRecommendationDto>
 
     @POST("challenges/{slug}/join")
     suspend fun joinChallenge(@Path("slug") slug: String): Response<UserChallengeDto>

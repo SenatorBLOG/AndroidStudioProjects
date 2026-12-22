@@ -4,6 +4,7 @@ import com.breatheonline.breathe.data.api.ApiService
 import com.breatheonline.breathe.data.models.ChallengeDto
 import com.breatheonline.breathe.data.models.ChallengeRecommendationDto
 import com.breatheonline.breathe.data.models.UserChallengeDto
+import com.breatheonline.breathe.utils.appLanguage
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -33,7 +34,7 @@ class ChallengesRepository @Inject constructor(
 
     // Получаем AI рекомендацию
     suspend fun getChallengeRecommendation(): Result<ChallengeRecommendationDto> = runCatching {
-        val response = api.getChallengeRecommendation()
+        val response = api.getChallengeRecommendation(appLanguage())
         if (response.isSuccessful) {
             response.body() ?: throw Exception("Empty response body")
         } else {

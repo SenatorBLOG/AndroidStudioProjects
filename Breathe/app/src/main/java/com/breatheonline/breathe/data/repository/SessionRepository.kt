@@ -5,8 +5,10 @@ import androidx.datastore.preferences.core.emptyPreferences
 import com.breatheonline.breathe.data.api.ApiService
 import com.breatheonline.breathe.data.models.CreateSessionRequest
 import com.breatheonline.breathe.data.models.MeditationSession
+import com.breatheonline.breathe.data.models.NlpAnalyzeRequest
 import com.breatheonline.breathe.data.models.UnlockedAchievement
 import com.breatheonline.breathe.utils.TokenManager
+import com.breatheonline.breathe.utils.appLanguage
 import com.breatheonline.breathe.utils.UserPrefsKeys
 import com.breatheonline.breathe.utils.userPrefs
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -71,7 +73,7 @@ class SessionRepository @Inject constructor(
                 meditationRepo.linkToServer(session.id, body.id)
                 unlocked += body.newAchievements.orEmpty()
                 // Same as the website: notes feed the emotional journal. Not critical if it fails.
-                if (session.notes.isNotBlank()) runCatching { apiService.analyzeNotes(body.id) }
+                if (session.notes.isNotBlank()) runCatching { apiService.analyzeNotes(body.id, NlpAnalyzeRequest(appLanguage())) }
             } else {
                 failures++
             }

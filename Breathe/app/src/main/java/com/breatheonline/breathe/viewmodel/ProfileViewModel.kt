@@ -2,6 +2,7 @@ package com.breatheonline.breathe.viewmodel
 
 import com.breatheonline.breathe.utils.userMessage
 import com.breatheonline.breathe.utils.tr
+import com.breatheonline.breathe.utils.appLanguage
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -239,7 +240,7 @@ class ProfileViewModel @Inject constructor(
                 .onSuccess { r -> if (r.isSuccessful) _state.update { it.copy(myChallenges = r.body() ?: emptyList()) } }
         }
         val recommendation = async {
-            runCatching { apiService.getChallengeRecommendation() }
+            runCatching { apiService.getChallengeRecommendation(appLanguage()) }
                 .onSuccess { r -> if (r.isSuccessful) _state.update { it.copy(recommendation = r.body()) } }
         }
         available.await(); mine.await(); recommendation.await()

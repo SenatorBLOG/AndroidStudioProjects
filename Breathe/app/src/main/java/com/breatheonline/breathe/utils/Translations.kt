@@ -748,4 +748,21 @@ internal val TRANSLATIONS: Map<String, Translation> = mapOf(
         Translation("Показать посты с этим тегом", "Mostrar publicaciones con esta etiqueta"),
     "Like" to
         Translation("Нравится", "Me gusta"),
+
+    // Challenge titles come from the server in English (see challengeTitle)
+    "Box Breathing — 7 Days" to
+        Translation("Квадратное дыхание — 7 дней", "Respiración cuadrada — 7 días"),
+    "Morning Ritual — 7 Days" to
+        Translation("Утренний ритуал — 7 дней", "Ritual matutino — 7 días"),
+    "Sleep Reset — 7 Days" to
+        Translation("Перезагрузка сна — 7 дней", "Reinicio del sueño — 7 días"),
+    "Box Breathing — 21 Days" to
+        Translation("Квадратное дыхание — 21 день", "Respiración cuadrada — 21 días"),
+    "Anxiety Buster — 21 Days" to
+        Translation("Прощай, тревога — 21 день", "Adiós, ansiedad — 21 días"),
+    "Energy Boost — 21 Days" to
+        Translation("Заряд энергии — 21 день", "Impulso de energía — 21 días"),
 )
+
+/** A challenge title in the app language; titles the app does not know stay as the server sent them. */
+fun challengeTitle(serverTitle: String?): String = serverTitle?.let { tr(it) }.orEmpty()
