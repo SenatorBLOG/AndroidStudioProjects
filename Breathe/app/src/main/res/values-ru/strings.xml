@@ -12,7 +12,12 @@
     <!-- Home screen -->
     <string name="tagline">дыши · расслабляйся · спи</string>
     <string name="home_breathe_header">ДЫШИ</string>
-    <string name="home_streak_count">%1$d дней подряд</string>
+    <plurals name="home_streak_count">
+        <item quantity="one">%1$d день подряд</item>
+        <item quantity="few">%1$d дня подряд</item>
+        <item quantity="many">%1$d дней подряд</item>
+        <item quantity="other">%1$d дня подряд</item>
+    </plurals>
     <string name="home_today_minutes">%1$d мин сегодня</string>
     <string name="home_bpm">%1$d уд/мин</string>
     <string name="home_sleep_prefix">%1$s</string>
@@ -808,6 +813,7 @@
     <string name="story_listen">Слушать</string>
     <string name="story_stop">Остановить</string>
     <string name="story_error">Не удалось создать сказку. Попробуйте ещё раз.</string>
+    <string name="story_error_unavailable">Сказки сейчас недоступны. Попробуйте позже.</string>
     <string name="story_error_limit">Бесплатные запросы к ИИ на сегодня закончились. Возвращайтесь завтра.</string>
     <string name="crisis_title">Вы не одни</string>
     <string name="crisis_subtitle">Если вы думаете о том, чтобы причинить себе вред, поговорите с человеком прямо сейчас. Это бесплатно.</string>
@@ -853,4 +859,10 @@
     <string name="faq_write_to_us">Не нашли ответ? Напишите нам или спросите в сообществе.</string>
     <string name="spots_title">Места для дыхания</string>
     <string name="spots_intro">Спокойные места от участников сообщества. Добавьте своё.</string>
+    <plurals name="journal_entries">
+        <item quantity="one">%d запись</item>
+        <item quantity="few">%d записи</item>
+        <item quantity="many">%d записей</item>
+        <item quantity="other">%d записи</item>
+    </plurals>
 </resources>

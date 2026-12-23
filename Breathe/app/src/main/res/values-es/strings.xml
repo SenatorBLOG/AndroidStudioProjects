@@ -12,7 +12,11 @@
     <!-- Home screen -->
     <string name="tagline">respira · relájate · duerme</string>
     <string name="home_breathe_header">RESPIRA</string>
-    <string name="home_streak_count">%1$d días seguidos</string>
+    <plurals name="home_streak_count">
+        <item quantity="one">%1$d día seguido</item>
+        <item quantity="many">%1$d días seguidos</item>
+        <item quantity="other">%1$d días seguidos</item>
+    </plurals>
     <string name="home_today_minutes">%1$d min hoy</string>
     <string name="home_bpm">%1$d ppm</string>
     <string name="home_sleep_prefix">%1$s</string>
@@ -774,6 +778,7 @@
     <string name="story_listen">Escuchar</string>
     <string name="story_stop">Detener</string>
     <string name="story_error">No se pudo crear el cuento. Inténtalo de nuevo.</string>
+    <string name="story_error_unavailable">Los cuentos no están disponibles ahora. Inténtalo más tarde.</string>
     <string name="story_error_limit">Ya usaste las consultas gratis de hoy. Vuelve mañana.</string>
     <string name="crisis_title">No estás solo</string>
     <string name="crisis_subtitle">Si piensas en hacerte daño, habla con una persona ahora. Estos servicios son gratuitos.</string>
@@ -819,4 +824,9 @@
     <string name="faq_write_to_us">¿No encuentras la respuesta? Escríbenos o pregunta en la comunidad.</string>
     <string name="spots_title">Lugares para respirar</string>
     <string name="spots_intro">Lugares tranquilos de la comunidad. Añade el tuyo.</string>
+    <plurals name="journal_entries">
+        <item quantity="one">%d entrada</item>
+        <item quantity="many">%d entradas</item>
+        <item quantity="other">%d entradas</item>
+    </plurals>
 </resources>

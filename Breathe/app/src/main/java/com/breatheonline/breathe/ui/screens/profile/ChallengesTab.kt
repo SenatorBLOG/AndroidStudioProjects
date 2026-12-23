@@ -32,6 +32,7 @@ import com.breatheonline.breathe.R
 import com.breatheonline.breathe.ui.icons.LucideAppIcons
 import com.breatheonline.breathe.ui.theme.AppColors
 import com.breatheonline.breathe.utils.challengeTitle
+import com.breatheonline.breathe.utils.tr
 
 @Composable
 internal fun ChallengesTab(
@@ -53,7 +54,7 @@ internal fun ChallengesTab(
                     Icon(LucideAppIcons.Bot, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
                     Text(challengeTitle(recommendation.challenge.name), fontWeight = FontWeight.Bold, color = colors.primary)
                 }
-                Text(recommendation.reason.orEmpty(), color = colors.subtitle, style = MaterialTheme.typography.bodySmall)
+                Text(tr(recommendation.reason.orEmpty()), color = colors.subtitle, style = MaterialTheme.typography.bodySmall)
                 Button(onClick = { onJoin(recommendation.challenge.slug) }, modifier = Modifier.padding(top = 10.dp)) {
                     Text(stringResource(R.string.challenges_join_now))
                 }

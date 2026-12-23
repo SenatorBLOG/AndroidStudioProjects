@@ -96,6 +96,7 @@ class SleepStoryViewModel @Inject constructor(
                         }
                         // Stories share the AI coach's daily limit
                         resp.code() == 429 -> StoryState.Error(R.string.story_error_limit)
+                        resp.code() >= 500 -> StoryState.Error(R.string.story_error_unavailable)
                         else               -> StoryState.Error(R.string.story_error)
                     }
                 },

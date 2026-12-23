@@ -283,7 +283,7 @@ private fun GenreChip(
             .padding(horizontal = 14.dp, vertical = 7.dp),
     ) {
         Text(
-            text       = genre.label,
+            text       = tr(genre.label),
             style      = MaterialTheme.typography.labelSmall,
             color      = if (selected) colors.primary else colors.subtitle,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,

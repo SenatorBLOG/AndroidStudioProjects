@@ -1212,7 +1212,7 @@ private fun CompletionOverlay(state: BreatheState, colors: AppColors, onDone: ()
             if (state.unlockedAchievements.isNotEmpty()) {
                 Spacer(Modifier.height(20.dp))
                 Text(
-                    text      = stringResource(R.string.session_unlocked, state.unlockedAchievements.joinToString(", ")),
+                    text      = stringResource(R.string.session_unlocked, state.unlockedAchievements.joinToString(", ") { tr(it) }),
                     style     = MaterialTheme.typography.bodyMedium,
                     color     = colors.primary,
                     textAlign = TextAlign.Center,

@@ -129,6 +129,17 @@ fun AchievementsScreen(
     }
 }
 
+/** Readable names for the data sources an achievement counts. */
+internal fun sourceTypeLabel(type: String): String = when (type) {
+    "app_sessions"   -> tr("App sessions")
+    "web_sessions"   -> tr("Website sessions")
+    "health_connect" -> "Health Connect"
+    "fitbit"         -> "Fitbit"
+    "google_fit"     -> "Google Fit"
+    "wearables"      -> tr("Wearables")
+    else             -> type
+}
+
 private val BADGE_EMOJI = mapOf(
     "first_breath" to "🌬️", "sessions_5" to "⭐", "sessions_10" to "🎯", "sessions_50" to "💪", "sessions_100" to "💯",
     "streak_3" to "🔥", "streak_7" to "⚡", "streak_30" to "🌟", "long_session" to "🌊", "early_bird" to "🌅",
@@ -472,7 +483,7 @@ private fun AchievementMetaCard(achievement: AchievementDto, colors: AppColors) 
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        MetaRow(tr("Sources"), achievement.sourceTypes.joinToString(" · ").ifBlank { "app · web" }, colors)
+        MetaRow(tr("Sources"), achievement.sourceTypes.joinToString(" · ") { sourceTypeLabel(it) }.ifBlank { tr("App and website") }, colors)
         MetaRow(tr("Last progress"), formatAchievementDate(achievement.lastProgressAt) ?: tr("Not started yet"), colors)
         MetaRow(tr("Completed"), if (achievement.status == "completed") tr("Yes") else tr("Not yet"), colors)
         val nextLevel = achievement.levels.firstOrNull { it.targetValue > achievement.currentValue }

@@ -132,7 +132,9 @@ private fun EntryRow(entry: LeaderboardEntryDto, tab: LeaderboardTab, isMe: Bool
             modifier = Modifier.width(40.dp),
         )
         Column(Modifier.weight(1f)) {
-            val name = entry.displayName?.unescapeHtml() ?: stringResource(R.string.globe_author_fallback)
+            // The server names users without a nickname "Anonymous"
+            val name = entry.displayName?.unescapeHtml()?.takeUnless { it.isBlank() || it == "Anonymous" }
+                ?: stringResource(R.string.globe_author_fallback)
             Text(
                 text       = if (isMe) stringResource(R.string.leaderboard_you, name) else name,
                 style      = MaterialTheme.typography.bodyMedium,

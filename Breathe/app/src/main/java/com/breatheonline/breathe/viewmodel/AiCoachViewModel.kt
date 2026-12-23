@@ -117,6 +117,8 @@ class AiCoachViewModel @Inject constructor(
                         val hours = parseHours(resp.errorBody()?.string())
                         _state.update { it.copy(isLoading = false, limitReached = true, hoursUntilReset = hours) }
                     }
+                    // 5xx: the AI behind the coach is down or not set up on the server
+                    resp.code() >= 500 -> appendError(tr("The AI coach is unavailable right now. Please try again later."))
                     else -> appendError(tr("Server error %1\$s. Please try again.", resp.code()))
                 }
             }

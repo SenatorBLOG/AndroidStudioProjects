@@ -3,6 +3,7 @@ package com.breatheonline.breathe.ui.screens
 import com.breatheonline.breathe.utils.appLocale
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.breatheonline.breathe.utils.localDateFormat
+import com.breatheonline.breathe.utils.readableNotes
 import com.breatheonline.breathe.utils.tr
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -56,6 +57,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import com.breatheonline.breathe.R
@@ -326,7 +328,7 @@ private fun MonthGroup(
             Text(month, style = MaterialTheme.typography.labelSmall, color = colors.subtitle, fontWeight = FontWeight.Medium)
             Box(Modifier.weight(1f).height(1.dp).background(colors.subtitle.copy(alpha = 0.15f)))
             Text(
-                "${entries.size} ${if (entries.size == 1) "entry" else "entries"}",
+                pluralStringResource(R.plurals.journal_entries, entries.size, entries.size),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.subtitle.copy(alpha = 0.5f),
             )
@@ -395,7 +397,7 @@ private fun JournalEntry(
                     )
                     Text(dateStr.second, style = MaterialTheme.typography.labelSmall, color = colors.subtitle)
                     Spacer(Modifier.weight(1f))
-                    if (session.sessionLength > 0) {
+                    if (session.sessionLength >= 1) { // under a minute would read "0 min"
                         Box(
                             modifier = Modifier
                                 .clip(CircleShape)
@@ -414,7 +416,7 @@ private fun JournalEntry(
                 if (!session.notes.isNullOrBlank()) {
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        session.notes,
+                        readableNotes(session.notes),
                         style    = MaterialTheme.typography.bodySmall,
                         color    = colors.text.copy(alpha = 0.75f),
                         maxLines = 2,
@@ -491,7 +493,7 @@ private fun JournalEntry(
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Text(stringResource(R.string.journal_your_notes), style = MaterialTheme.typography.labelSmall, color = colors.subtitle, letterSpacing = 1.sp)
-                        Text(session.notes, style = MaterialTheme.typography.bodySmall, color = colors.text.copy(alpha = 0.8f), lineHeight = 18.sp)
+                        Text(readableNotes(session.notes), style = MaterialTheme.typography.bodySmall, color = colors.text.copy(alpha = 0.8f), lineHeight = 18.sp)
                     }
                 }
             }
@@ -681,12 +683,13 @@ private val TECHNIQUE_TYPES = mapOf(
 )
 
 private fun groupByMonth(sessions: List<JournalSession>): LinkedHashMap<String, List<JournalSession>> {
-    val fmt = DateTimeFormatter.ofPattern("MMMM yyyy", appLocale())
+    // LLLL: the month on its own ("Декабрь 2026", not "декабря 2026")
+    val fmt = DateTimeFormatter.ofPattern("LLLL yyyy", appLocale())
     val zone = ZoneId.systemDefault()
     val result = LinkedHashMap<String, MutableList<JournalSession>>()
     sessions.forEach { s ->
         val key = runCatching {
-            Instant.parse(s.sessionDate).atZone(zone).format(fmt)
+            Instant.parse(s.sessionDate).atZone(zone).format(fmt).replaceFirstChar { it.titlecase(appLocale()) }
         }.getOrDefault(tr("Unknown"))
         result.getOrPut(key) { mutableListOf() }.add(s)
     }

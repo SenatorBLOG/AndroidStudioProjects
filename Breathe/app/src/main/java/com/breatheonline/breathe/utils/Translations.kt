@@ -762,6 +762,38 @@ internal val TRANSLATIONS: Map<String, Translation> = mapOf(
         Translation("Прощай, тревога — 21 день", "Adiós, ansiedad — 21 días"),
     "Energy Boost — 21 Days" to
         Translation("Заряд энергии — 21 день", "Impulso de energía — 21 días"),
+    // The server's own reasons when its AI can't pick a challenge
+    "A great starting point for any breathing goal." to
+        Translation("Отличное начало для любой дыхательной цели.", "Un gran punto de partida para cualquier objetivo de respiración."),
+    "A great starting point for any goal." to
+        Translation("Отличное начало для любой цели.", "Un gran punto de partida para cualquier objetivo."),
+    // Session feedback and journal
+    "Mood %1\$s→%2\$s" to
+        Translation("Настроение %1\$s→%2\$s", "Ánimo %1\$s→%2\$s"),
+    "Feelings: %1\$s" to
+        Translation("Самочувствие: %1\$s", "Sensaciones: %1\$s"),
+    // Achievement sources
+    "App sessions" to
+        Translation("Занятия в приложении", "Sesiones en la app"),
+    "Website sessions" to
+        Translation("Занятия на сайте", "Sesiones en la web"),
+    "Wearables" to
+        Translation("Носимые устройства", "Dispositivos vestibles"),
+    "App and website" to
+        Translation("Приложение и сайт", "App y web"),
+    // Music genres
+    "Meditation" to
+        Translation("Медитация", "Meditación"),
+    "Ambient" to
+        Translation("Эмбиент", "Ambient"),
+    "Relaxation" to
+        Translation("Релакс", "Relajación"),
+    "Chill Out" to
+        Translation("Чилаут", "Chill out"),
+    "Lounge" to
+        Translation("Лаунж", "Lounge"),
+    "The AI coach is unavailable right now. Please try again later." to
+        Translation("AI-тренер сейчас недоступен. Попробуйте позже.", "El coach de IA no está disponible ahora. Inténtalo más tarde."),
 )
 
 /** A challenge title in the app language; titles the app does not know stay as the server sent them. */

@@ -12,7 +12,10 @@
     <!-- Home screen -->
     <string name="tagline">breathe · relax · sleep</string>
     <string name="home_breathe_header">BREATHE</string>
-    <string name="home_streak_count">%1$d day streak</string>
+    <plurals name="home_streak_count">
+        <item quantity="one">%1$d day streak</item>
+        <item quantity="other">%1$d day streak</item>
+    </plurals>
     <string name="home_today_minutes">%1$d min today</string>
     <string name="home_bpm">%1$d bpm</string>
     <string name="home_sleep_prefix">%1$s</string>
@@ -838,6 +841,7 @@
     <string name="story_listen">Listen</string>
     <string name="story_stop">Stop</string>
     <string name="story_error">Could not create a story. Please try again.</string>
+    <string name="story_error_unavailable">Bedtime stories are unavailable right now. Please try again later.</string>
     <string name="story_error_limit">You have used today’s free AI requests. Come back tomorrow.</string>
     <string name="crisis_title">You are not alone</string>
     <string name="crisis_subtitle">If you are thinking about hurting yourself, please talk to a person now. These services are free.</string>
@@ -851,4 +855,8 @@
     <string name="faq_write_to_us">Can’t find what you’re looking for? Write to us, or ask in the community.</string>
     <string name="spots_title">Breathing spots</string>
     <string name="spots_intro">Quiet places shared by the community. Add your own.</string>
+    <plurals name="journal_entries">
+        <item quantity="one">%d entry</item>
+        <item quantity="other">%d entries</item>
+    </plurals>
 </resources>

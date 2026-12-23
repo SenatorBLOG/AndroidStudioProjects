@@ -65,6 +65,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -225,7 +226,7 @@ fun HomeScreen(
                     )
                     Spacer(Modifier.width(4.dp))
                     Text(
-                        text  = stringResource(R.string.home_streak_count, state.currentStreak),
+                        text  = pluralStringResource(R.plurals.home_streak_count, state.currentStreak, state.currentStreak),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.subtitle,
                     )

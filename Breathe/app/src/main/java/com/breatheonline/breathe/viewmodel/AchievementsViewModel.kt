@@ -11,6 +11,7 @@ import com.breatheonline.breathe.data.models.IntegrationStatusDto
 import com.breatheonline.breathe.data.models.MeditationSession
 import com.breatheonline.breathe.data.repository.MeditationRepository
 import com.breatheonline.breathe.R
+import com.breatheonline.breathe.utils.loadWebsiteBadges
 import com.breatheonline.breathe.utils.mergeHeartRateDays
 import com.breatheonline.breathe.utils.mergeSleepDays
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -51,7 +52,7 @@ class AchievementsViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
             launch {
-                val badges = runCatching { apiService.getWebsiteBadges() }.getOrNull()?.takeIf { it.isSuccessful }?.body().orEmpty()
+                val badges = loadWebsiteBadges(apiService)
                 _state.update { it.copy(websiteBadges = badges) }
             }
 

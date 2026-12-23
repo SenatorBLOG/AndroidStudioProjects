@@ -31,6 +31,13 @@ data class User(
     @SerializedName("bodyProfile") val bodyProfile: BodyProfile?,
     @SerializedName("createdAt")   val createdAt: String?,
     @SerializedName("blockedUsers") val blockedUsers: List<String>? = null,
+    /** Website badges this user has earned (GET /auth/me); the full list is in utils/WebsiteBadges.kt. */
+    @SerializedName("achievements") val achievements: List<EarnedBadge>? = null,
+)
+
+data class EarnedBadge(
+    @SerializedName("id")         val id: String,
+    @SerializedName("unlockedAt") val unlockedAt: String? = null,
 )
 
 data class BodyProfile(

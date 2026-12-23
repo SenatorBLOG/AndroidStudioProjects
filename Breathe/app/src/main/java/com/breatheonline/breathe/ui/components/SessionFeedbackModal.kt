@@ -1,5 +1,7 @@
 package com.breatheonline.breathe.ui.components
 
+import com.breatheonline.breathe.utils.feelingLabel
+import com.breatheonline.breathe.utils.tr
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -498,7 +500,7 @@ private fun StepFeelings(
                                 modifier = Modifier.size(if (on) 20.dp else 16.dp),
                             )
                             Text(
-                                text  = key.replaceFirstChar { it.uppercase() },
+                                text  = feelingLabel(key),
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     color    = if (on) colors.title else colors.label,
                                     fontSize = 9.sp,
@@ -708,8 +710,8 @@ private fun StepNotes(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment     = Alignment.CenterVertically,
         ) {
-            SummaryChip("mood $moodBefore→$moodAfter", colors.label, colors)
-            feelings.forEach { f -> SummaryChip(f, colors.primary, colors) }
+            SummaryChip(tr("Mood %1\$s→%2\$s", moodBefore, moodAfter), colors.label, colors)
+            feelings.forEach { f -> SummaryChip(feelingLabel(f), colors.primary, colors) }
         }
     }
 }
