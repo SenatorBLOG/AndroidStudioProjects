@@ -122,5 +122,10 @@ private fun MeditationSession.toRequest(): CreateSessionRequest {
         notes            = notes,
         noiseLevel       = noiseLevel,
         technique        = type.take(40),
+        utcOffsetMinutes = utcOffsetMinutesAt(date),
     )
 }
+
+/** Minutes east of UTC on this phone at that moment (PST = -480), DST included. */
+internal fun utcOffsetMinutesAt(epochMillis: Long, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): Int =
+    zone.rules.getOffset(Instant.ofEpochMilli(epochMillis)).totalSeconds / 60

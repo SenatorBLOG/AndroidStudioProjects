@@ -4,6 +4,7 @@ import com.breatheonline.breathe.data.models.JournalSession
 import com.breatheonline.breathe.data.models.MeditationSession
 import com.breatheonline.breathe.data.models.NlpData
 import com.breatheonline.breathe.data.models.NlpInsights
+import com.breatheonline.breathe.data.repository.utcOffsetMinutesAt
 import com.breatheonline.breathe.utils.FEELING_KEYS
 import com.breatheonline.breathe.utils.feelingLabel
 import com.breatheonline.breathe.utils.readableNotes
@@ -19,6 +20,14 @@ class LiveServerGapsTest {
 
     private fun local(id: Int, notes: String, remoteId: String? = null, date: Long = 1_766_000_000_000L) =
         MeditationSession(id = id, duration = 600, date = date, remoteId = remoteId, notes = notes, moodBefore = 4, moodAfter = 7)
+
+    @Test
+    fun `sessions tell the server the phone's offset, summer time included`() {
+        val la = java.time.ZoneId.of("America/Los_Angeles")
+        assertEquals(-480, utcOffsetMinutesAt(java.time.Instant.parse("2026-12-23T00:58:00Z").toEpochMilli(), la))
+        assertEquals(-420, utcOffsetMinutesAt(java.time.Instant.parse("2026-07-01T12:00:00Z").toEpochMilli(), la))
+        assertEquals(180, utcOffsetMinutesAt(0L, java.time.ZoneId.of("Europe/Moscow")))
+    }
 
     @Test
     fun `notes the server's AI never analysed still show in the journal`() {

@@ -33,12 +33,12 @@ class AuthRepository @Inject constructor(
             )
     }
 
-    /** True when the server sends reset emails; false for an older server without that feature. */
+    /** True when the server sends reset emails; false when it can't (older server: 404, no mail provider: 503). */
     suspend fun requestPasswordReset(email: String): Result<Boolean> = runCatching {
         val response = apiService.forgotPassword(mapOf("email" to email.trim()))
         when {
             response.isSuccessful    -> true
-            response.code() == 404   -> false
+            response.code() == 404 || response.code() == 503 -> false
             else                     -> throw IOException("Password reset failed: ${response.code()}")
         }
     }

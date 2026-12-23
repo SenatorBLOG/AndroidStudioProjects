@@ -116,6 +116,9 @@ data class CreateSessionRequest(
     val noiseLevel: String,
     /** Stored by the server so the website and other phones see the technique too. */
     @SerializedName("technique") val technique: String = "",
+    /** Phone's offset from UTC (minutes east) at the session's moment: the server runs in UTC
+     *  and needs it for Early Bird / Night Owl and day streaks. */
+    @SerializedName("utcOffsetMinutes") val utcOffsetMinutes: Int? = null,
 )
 
 // ── Journal / NLP ─────────────────────────────────────────────────────────────
