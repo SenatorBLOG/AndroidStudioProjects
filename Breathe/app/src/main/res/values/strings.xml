@@ -855,8 +855,6 @@
     <string name="crisis_website">Website</string>
     <string name="crisis_disclaimer">Breathe is a wellness app, not a crisis service.</string>
     <string name="forgot_password">Forgot your password?</string>
-    <string name="forgot_password_body">Write to %1$s from the email of your account and we will reset it for you.</string>
-    <string name="forgot_password_email">Write an email</string>
     <string name="faq_write_to_us">Can’t find what you’re looking for? Write to us, or ask in the community.</string>
     <string name="spots_title">Breathing spots</string>
     <string name="spots_intro">Quiet places shared by the community. Add your own.</string>

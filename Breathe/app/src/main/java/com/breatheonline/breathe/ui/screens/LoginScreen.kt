@@ -60,9 +60,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.appcompat.app.AppCompatDelegate
-import android.content.Intent
-import androidx.compose.material3.AlertDialog
-import androidx.core.net.toUri
 import androidx.core.os.LocaleListCompat
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
@@ -81,8 +78,6 @@ import com.breatheonline.breathe.viewmodel.AuthViewModel
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kotlinx.coroutines.launch
-
-private const val SUPPORT_EMAIL = "support@breatheonline.app"
 
 @Composable
 fun LoginScreen(
@@ -113,54 +108,17 @@ fun LoginScreen(
     }
 
     var showForgotPassword by rememberSaveable { mutableStateOf(false) }
-    val resetState by viewModel.resetState.collectAsState()
-    if (showForgotPassword) {
-        var resetEmail by remember { mutableStateOf(email.trim()) }
-        val close = { showForgotPassword = false; viewModel.resetPasswordResetState() }
-        AlertDialog(
-            onDismissRequest = close,
-            containerColor   = colors.surface,
-            title = { Text(stringResource(R.string.forgot_password), color = colors.title, style = MaterialTheme.typography.titleLarge) },
-            text  = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    val message = when (resetState) {
-                        AuthViewModel.ResetState.SENT       -> tr("If an account uses this email, a reset link is on its way. Check your inbox and spam folder.")
-                        AuthViewModel.ResetState.BY_SUPPORT -> stringResource(R.string.forgot_password_body, SUPPORT_EMAIL)
-                        AuthViewModel.ResetState.FAILED     -> tr("Could not send the link. Check your connection, or write to %1\$s.", SUPPORT_EMAIL)
-                        else                                -> tr("Enter the email of your account and we'll send you a link to choose a new password.")
-                    }
-                    Text(message, color = colors.subtitle, style = MaterialTheme.typography.bodyMedium)
-                    if (resetState == AuthViewModel.ResetState.IDLE || resetState == AuthViewModel.ResetState.SENDING) {
-                        OutlinedTextField(
-                            value = resetEmail,
-                            onValueChange = { resetEmail = it },
-                            singleLine = true,
-                            label = { Text(stringResource(R.string.login_email)) },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                when (resetState) {
-                    AuthViewModel.ResetState.IDLE, AuthViewModel.ResetState.SENDING -> TextButton(
-                        enabled = resetState == AuthViewModel.ResetState.IDLE && Patterns.EMAIL_ADDRESS.matcher(resetEmail.trim()).matches(),
-                        onClick = { viewModel.requestPasswordReset(resetEmail) },
-                    ) { Text(tr("Send link"), color = colors.primary) }
-                    AuthViewModel.ResetState.SENT -> TextButton(onClick = close) { Text(stringResource(R.string.btn_done), color = colors.primary) }
-                    else -> TextButton(onClick = {
-                        close()
-                        val mail = Intent(Intent.ACTION_SENDTO, "mailto:$SUPPORT_EMAIL?subject=Password%20reset%20request".toUri())
-                        // Without a mail app the address is still on screen to copy down
-                        runCatching { context.startActivity(mail) }
-                    }) { Text(stringResource(R.string.forgot_password_email), color = colors.primary) }
-                }
-            },
-            dismissButton = {
-                if (resetState != AuthViewModel.ResetState.SENT) TextButton(onClick = close) {
-                    Text(stringResource(R.string.profile_cancel), color = colors.subtitle)
-                }
-            },
+    val resetUi by viewModel.reset.collectAsState()
+    if (showForgotPassword && loginState !is AuthUiState.Success) {
+        PasswordResetDialog(
+            state         = resetUi,
+            initialEmail  = email,
+            colors        = colors,
+            onSendCode    = viewModel::sendResetCode,
+            onCheckCode   = viewModel::checkResetCode,
+            onSetPassword = viewModel::setNewPassword,
+            onChangeEmail = viewModel::changeResetEmail,
+            onClose       = { showForgotPassword = false; viewModel.closeReset() },
         )
     }
 

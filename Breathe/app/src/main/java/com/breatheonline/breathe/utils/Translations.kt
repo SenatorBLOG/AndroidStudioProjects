@@ -638,14 +638,47 @@ internal val TRANSLATIONS: Map<String, Translation> = mapOf(
         Translation("Неделя", "Semana"),
     "Month" to
         Translation("Месяц", "Mes"),
-    "If an account uses this email, a reset link is on its way. Check your inbox and spam folder." to
-        Translation("Если такой аккаунт есть, письмо со ссылкой уже в пути. Проверьте почту и папку «Спам».", "Si existe una cuenta con este correo, el enlace va en camino. Revisa tu bandeja y la carpeta de spam."),
-    "Could not send the link. Check your connection, or write to %1\$s." to
-        Translation("Не удалось отправить ссылку. Проверьте интернет или напишите на %1\$s.", "No se pudo enviar el enlace. Revisa tu conexión o escribe a %1\$s."),
-    "Enter the email of your account and we'll send you a link to choose a new password." to
-        Translation("Введите email аккаунта, и мы пришлём ссылку, чтобы задать новый пароль.", "Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una nueva contraseña."),
-    "Send link" to
-        Translation("Отправить ссылку", "Enviar enlace"),
+    // Password reset (email → 6-digit code → new password)
+    "Enter the email of your account. We'll send a 6-digit code to it." to
+        Translation("Введите email аккаунта — мы отправим на него код из 6 цифр.", "Escribe el correo de tu cuenta: te enviaremos un código de 6 dígitos."),
+    "Signed up with Google? Just tap \"Sign in with Google\": no password needed." to
+        Translation("Регистрировались через Google? Просто нажмите «Войти через Google» — пароль не нужен.", "¿Te registraste con Google? Toca «Iniciar sesión con Google»: no necesitas contraseña."),
+    "We sent a code to %1\$s. Check your inbox and spam folder." to
+        Translation("Мы отправили код на %1\$s. Проверьте почту и папку «Спам».", "Enviamos un código a %1\$s. Revisa tu bandeja de entrada y el spam."),
+    "Code from the email" to
+        Translation("Код из письма", "Código del correo"),
+    "Change email" to
+        Translation("Изменить email", "Cambiar correo"),
+    "Send again" to
+        Translation("Отправить ещё раз", "Enviar de nuevo"),
+    "Send again in %1\$d s" to
+        Translation("Отправить ещё раз через %1\$d с", "Reenviar en %1\$d s"),
+    "Code accepted. Choose a new password: at least 8 characters." to
+        Translation("Код подтверждён. Придумайте новый пароль — не меньше 8 символов.", "Código aceptado. Elige una contraseña nueva: al menos 8 caracteres."),
+    "New password" to
+        Translation("Новый пароль", "Nueva contraseña"),
+    "Send code" to
+        Translation("Отправить код", "Enviar código"),
+    "Next" to
+        Translation("Далее", "Siguiente"),
+    "Save and sign in" to
+        Translation("Сохранить и войти", "Guardar y entrar"),
+    "Wrong code. Attempts left: %1\$d" to
+        Translation("Неверный код. Осталось попыток: %1\$d", "Código incorrecto. Intentos restantes: %1\$d"),
+    "This code is not right. Check the email and try again." to
+        Translation("Неверный код. Проверьте письмо и попробуйте ещё раз.", "El código no es correcto. Revisa el correo e inténtalo de nuevo."),
+    "This code has expired. Ask for a new one." to
+        Translation("Срок действия кода истёк. Запросите новый.", "El código ha caducado. Pide uno nuevo."),
+    "Too many wrong codes. Ask for a new one." to
+        Translation("Слишком много неверных попыток. Запросите новый код.", "Demasiados códigos incorrectos. Pide uno nuevo."),
+    "The password needs at least 8 characters." to
+        Translation("Пароль должен быть не короче 8 символов.", "La contraseña necesita al menos 8 caracteres."),
+    "Too many attempts. Please wait a few minutes." to
+        Translation("Слишком много попыток. Подождите несколько минут.", "Demasiados intentos. Espera unos minutos."),
+    "We couldn't send the email. Please try again in a few minutes." to
+        Translation("Не удалось отправить письмо. Попробуйте ещё раз через несколько минут.", "No pudimos enviar el correo. Inténtalo de nuevo en unos minutos."),
+    "Something went wrong. Please try again." to
+        Translation("Что-то пошло не так. Попробуйте ещё раз.", "Algo salió mal. Inténtalo de nuevo."),
     "Badges" to
         Translation("Значки", "Insignias"),
     "The same badges as on the website." to

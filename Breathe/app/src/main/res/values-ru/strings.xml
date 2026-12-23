@@ -827,8 +827,6 @@
     <string name="crisis_website">Сайт</string>
     <string name="crisis_disclaimer">Breathe — приложение для хорошего самочувствия, а не кризисная служба.</string>
     <string name="forgot_password">Забыли пароль?</string>
-    <string name="forgot_password_body">Напишите на %1$s с почты вашего аккаунта, и мы сбросим пароль.</string>
-    <string name="forgot_password_email">Написать письмо</string>
 
     <!-- Statistics -->
     <string name="btn_back">Назад</string>

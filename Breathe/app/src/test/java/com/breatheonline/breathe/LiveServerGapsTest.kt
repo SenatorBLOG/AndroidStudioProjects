@@ -5,6 +5,7 @@ import com.breatheonline.breathe.data.models.MeditationSession
 import com.breatheonline.breathe.data.models.NlpData
 import com.breatheonline.breathe.data.models.NlpInsights
 import com.breatheonline.breathe.data.models.UserChallengeDto
+import com.breatheonline.breathe.data.repository.resetFailure
 import com.breatheonline.breathe.data.repository.utcOffsetMinutesAt
 import com.breatheonline.breathe.ui.screens.profile.splitChallenges
 import com.breatheonline.breathe.utils.FEELING_KEYS
@@ -47,6 +48,19 @@ class LiveServerGapsTest {
         val (active, done) = splitChallenges(listOf(uc("a"), uc("b", completedAt = "2026-12-08T00:00:00Z"), uc("c", abandoned = true)))
         assertEquals(listOf("a"), active.map { it.id })
         assertEquals(listOf("b"), done.map { it.id })
+    }
+
+    @Test
+    fun `password reset errors read as plain words in every language`() {
+        val wrong = resetFailure(400, """{"error":"invalid_code","attemptsLeft":3}""")
+        assertEquals(3, wrong.attemptsLeft)
+        assertEquals("Неверный код. Осталось попыток: 3", translate(wrong.message!!, "ru", wrong.attemptsLeft!!))
+        assertEquals("Срок действия кода истёк. Запросите новый.", translate(resetFailure(400, """{"error":"expired_code"}""").message!!, "ru"))
+        assertEquals("Demasiados códigos incorrectos. Pide uno nuevo.", translate(resetFailure(400, """{"error":"too_many_attempts"}""").message!!, "es"))
+        // No mail provider on the server: a plain "try again later", never "write to support"
+        val noMail = resetFailure(503, """{"error":"email_unavailable"}""").message!!
+        assertEquals("Не удалось отправить письмо. Попробуйте ещё раз через несколько минут.", translate(noMail, "ru"))
+        assertEquals("Слишком много попыток. Подождите несколько минут.", translate(resetFailure(429, null).message!!, "ru"))
     }
 
     @Test

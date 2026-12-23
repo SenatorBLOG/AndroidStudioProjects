@@ -33,14 +33,26 @@ class AuthRepository @Inject constructor(
             )
     }
 
-    /** True when the server sends reset emails; false when it can't (older server: 404, no mail provider: 503). */
-    suspend fun requestPasswordReset(email: String): Result<Boolean> = runCatching {
-        val response = apiService.forgotPassword(mapOf("email" to email.trim()))
-        when {
-            response.isSuccessful    -> true
-            response.code() == 404 || response.code() == 503 -> false
-            else                     -> throw IOException("Password reset failed: ${response.code()}")
-        }
+    // ── Password reset: email → 6-digit code → new password (signs the user in) ──
+
+    /** Asks the server to email a reset code. Failures carry an English message for [tr]. */
+    suspend fun requestPasswordReset(email: String, language: String): Result<Unit> = runCatching {
+        val response = apiService.forgotPassword(mapOf("email" to email.trim(), "language" to language))
+        if (!response.isSuccessful) throw resetFailure(response.code(), response.errorBody()?.string())
+    }
+
+    suspend fun checkResetCode(email: String, code: String): Result<Unit> = runCatching {
+        val response = apiService.checkResetCode(mapOf("email" to email.trim(), "code" to code.trim()))
+        if (!response.isSuccessful) throw resetFailure(response.code(), response.errorBody()?.string())
+    }
+
+    suspend fun resetPassword(email: String, code: String, password: String): Result<AuthResponse> = runCatching {
+        val response = apiService.resetPassword(mapOf("email" to email.trim(), "code" to code.trim(), "password" to password))
+        if (!response.isSuccessful) throw resetFailure(response.code(), response.errorBody()?.string())
+        val body = response.body()
+        val token = body?.token ?: error("Sign-in failed. Please try again.")
+        tokenManager.saveToken(token)
+        body
     }
 
     suspend fun loginWithGoogle(idToken: String): Result<AuthResponse> = runCatching {
@@ -83,5 +95,24 @@ class AuthRepository @Inject constructor(
 
     private companion object {
         const val WRONG_CREDENTIALS = "Email or password is incorrect."
+    }
+}
+
+/** A failed reset step: [message] is English for tr(); [attemptsLeft] fills "%1$d" when set. */
+class ResetError(message: String, val attemptsLeft: Int? = null) : Exception(message)
+
+internal fun resetFailure(code: Int, rawBody: String?): ResetError {
+    val json = runCatching { JsonParser.parseString(rawBody.orEmpty()).asJsonObject }.getOrNull()
+    val error = runCatching { json?.get("error")?.asString }.getOrNull()
+    val left = runCatching { json?.get("attemptsLeft")?.asInt }.getOrNull()
+    return when {
+        error == "invalid_code" && left != null -> ResetError("Wrong code. Attempts left: %1\$d", left)
+        error == "invalid_code"      -> ResetError("This code is not right. Check the email and try again.")
+        error == "expired_code"      -> ResetError("This code has expired. Ask for a new one.")
+        error == "too_many_attempts" -> ResetError("Too many wrong codes. Ask for a new one.")
+        error == "weak_password"     -> ResetError("The password needs at least 8 characters.")
+        code == 429                  -> ResetError("Too many attempts. Please wait a few minutes.")
+        code == 404 || code == 503   -> ResetError("We couldn't send the email. Please try again in a few minutes.")
+        else                         -> ResetError("Something went wrong. Please try again.")
     }
 }

@@ -9,6 +9,12 @@ const req = (m) => require(require.resolve(m, { paths: [API] }));
     LOGIN_RATE_MAX: '1000', REGISTER_RATE_MAX: '1000',
   });
   process.chdir(API);
+  // No real mail here: reset letters are printed to the console instead (code + link)
+  process.env.RESEND_API_KEY = process.env.RESEND_API_KEY || 'local-print-only';
+  const mail = req(API + '/services/emailService');
+  mail.sendPasswordReset = async (to, m) => console.log(`[mail] reset code for ${to}: ${m.code} (${m.language}) ${m.link}`);
+  mail.sendGoogleAccountNotice = async (to) => console.log(`[mail] ${to} signs in with Google`);
+  mail.sendWelcome = async (to) => console.log(`[mail] welcome to ${to}`);
   const app = req(API + '/app');
   const mongoose = req('mongoose');
   await mongoose.connect(process.env.MONGO_URI);

@@ -55,6 +55,12 @@ interface ApiService {
     @POST("auth/forgot-password")
     suspend fun forgotPassword(@Body body: Map<String, String>): Response<Unit>
 
+    @POST("auth/check-reset-code")
+    suspend fun checkResetCode(@Body body: Map<String, String>): Response<Unit>
+
+    @POST("auth/reset-password")
+    suspend fun resetPassword(@Body body: Map<String, String>): Response<AuthResponse>
+
     @GET("achievements")
     suspend fun getWebsiteBadges(): Response<List<com.breatheonline.breathe.data.models.WebsiteBadge>>
 

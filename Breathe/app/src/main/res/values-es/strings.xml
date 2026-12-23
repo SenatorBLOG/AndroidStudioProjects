@@ -792,8 +792,6 @@
     <string name="crisis_website">Sitio web</string>
     <string name="crisis_disclaimer">Breathe es una app de bienestar, no un servicio de crisis.</string>
     <string name="forgot_password">¿Olvidaste tu contraseña?</string>
-    <string name="forgot_password_body">Escribe a %1$s desde el correo de tu cuenta y la restableceremos.</string>
-    <string name="forgot_password_email">Escribir un correo</string>
 
     <!-- Statistics -->
     <string name="btn_back">Atrás</string>
