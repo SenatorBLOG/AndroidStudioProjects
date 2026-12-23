@@ -27,6 +27,39 @@ internal fun feelingLabel(key: String, language: String = appLanguage()): String
     } ?: key.replaceFirstChar { it.uppercase() }
 }
 
+/**
+ * Themes the server's note analysis may return (a fixed English list in api/routes/nlp.js).
+ * Shown in the journal and the meditation stats in the app language.
+ */
+private val THEME_TEXT: Map<String, Translation> = mapOf(
+    "anxiety"     to Translation("Тревога", "Ansiedad"),
+    "stress"      to Translation("Стресс", "Estrés"),
+    "calm"        to Translation("Спокойствие", "Calma"),
+    "gratitude"   to Translation("Благодарность", "Gratitud"),
+    "focus"       to Translation("Сосредоточенность", "Concentración"),
+    "fatigue"     to Translation("Усталость", "Cansancio"),
+    "sadness"     to Translation("Грусть", "Tristeza"),
+    "joy"         to Translation("Радость", "Alegría"),
+    "overwhelm"   to Translation("Перегруженность", "Agobio"),
+    "peace"       to Translation("Умиротворение", "Paz"),
+    "frustration" to Translation("Раздражение", "Frustración"),
+    "hope"        to Translation("Надежда", "Esperanza"),
+    "tension"     to Translation("Напряжение", "Tensión"),
+    "relief"      to Translation("Облегчение", "Alivio"),
+    "clarity"     to Translation("Ясность", "Claridad"),
+)
+
+internal val THEME_KEYS: Set<String> get() = THEME_TEXT.keys
+
+internal fun themeLabel(key: String, language: String = appLanguage()): String {
+    val text = THEME_TEXT[key.trim().lowercase()]
+    return when (language) {
+        "ru" -> text?.ru
+        "es" -> text?.es
+        else -> null
+    } ?: key.trim().replaceFirstChar { it.uppercase() }
+}
+
 private const val FEELINGS_MARKER = "Feelings: "
 
 /** Session notes as saved ("<text> | Feelings: calm, focused"), with the feelings in the app language. */

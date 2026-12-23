@@ -152,7 +152,7 @@
     <string name="feedback_optional">(необязательно)</string>
     <string name="feedback_trains_coach">Ваш отзыв обучает персонального AI-тренера по дыханию.</string>
     <string name="feedback_notes_placeholder">Как прошла сессия? Есть наблюдения…</string>
-    <string name="feedback_continue">Продолжи��ь</string>
+    <string name="feedback_continue">Продолжить</string>
     <string name="feedback_save">Сохранить</string>
     <string name="feedback_back">Назад</string>
     <string name="feedback_time_morning">Утро</string>
@@ -271,6 +271,9 @@
     <string name="devices_health_connect_section">HEALTH CONNECT</string>
     <string name="devices_health_connect_devices">Amazfit · Xiaomi · Samsung Health</string>
     <string name="devices_connected_status">Подключено</string>
+    <string name="devices_legacy_title">FITBIT И GOOGLE FIT</string>
+    <string name="devices_legacy_note">Google закрыл прямой доступ к Fitbit и Google Fit. Данные часов теперь приходят через Health Connect: в приложении Fitbit или Google Fit разрешите передачу данных в Health Connect.</string>
+    <string name="devices_legacy_status">Больше не работает</string>
     <string name="devices_not_linked">Не привязано</string>
     <string name="devices_synced_ago">Синхронизировано %1$s</string>
     <string name="devices_disconnect">Отключить</string>
@@ -585,6 +588,8 @@
     <string name="challenges_join_now">Присоединиться</string>
     <string name="challenges_join">Вступить</string>
     <string name="challenges_days_progress">%1$d/%2$s дн</string>
+    <string name="challenges_completed">Завершённые</string>
+    <string name="challenges_done_days">Пройден · %1$s дн</string>
 
     <!-- Profile header -->
     <string name="profile_age_years">%1$s лет</string>

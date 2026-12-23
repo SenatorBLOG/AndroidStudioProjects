@@ -97,59 +97,6 @@ internal fun DevicesTab(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
 
-        // ── OAuth providers ───────────────────────────────────────────────────
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                text          = stringResource(R.string.devices_connected_services),
-                style         = MaterialTheme.typography.labelSmall,
-                color         = colors.subtitle,
-                letterSpacing = 2.sp,
-            )
-
-            oauthProviders().forEach { provider ->
-                val integration = state.integrations.find {
-                    it.provider == provider.key || it.provider == provider.key.replace("-", "_")
-                }
-                ProviderCard(
-                    provider    = provider,
-                    integration = integration,
-                    colors      = colors,
-                    isBusy      = state.isSyncing,
-                    onConnect   = {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onConnect(provider.key, context)
-                    },
-                    onDisconnect = {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onDisconnect(provider.key.replace("-", "_"))
-                    },
-                )
-            }
-        }
-
-        // ── Sync All button (only shown if at least one connected) ────────────
-        if (state.integrations.any { it.connected }) {
-            SpringButton(
-                onClick  = {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onSync()
-                },
-                enabled  = !state.isSyncing,
-                colors   = colors,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                if (state.isSyncing) {
-                    CircularProgressIndicator(modifier = Modifier.size(16.dp), color = colors.onPrimary, strokeWidth = 2.dp)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.devices_syncing), color = colors.onPrimary)
-                } else {
-                    Text(stringResource(R.string.devices_sync_all), color = colors.onPrimary)
-                }
-            }
-        }
-
-        HorizontalDivider(color = colors.subtitle.copy(alpha = 0.12f))
-
         // ── Health Connect ────────────────────────────────────────────────────
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
@@ -183,6 +130,43 @@ internal fun DevicesTab(
                 },
             )
         }
+
+        // ── Fitbit / Google Fit (legacy) ──────────────────────────────────────
+        // Google turned off the Fitbit Web API and the Google Fit REST API (2026): no new
+        // connections. Old links are shown so the user can remove them; watch data now
+        // reaches the app through Health Connect.
+        val legacy = oauthProviders().mapNotNull { provider ->
+            state.integrations.find { it.provider == provider.key || it.provider == provider.key.replace("-", "_") }
+                ?.let { provider to it }
+        }
+        if (legacy.isNotEmpty()) {
+            HorizontalDivider(color = colors.subtitle.copy(alpha = 0.12f))
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text          = stringResource(R.string.devices_legacy_title),
+                    style         = MaterialTheme.typography.labelSmall,
+                    color         = colors.subtitle,
+                    letterSpacing = 2.sp,
+                )
+                Text(
+                    text  = stringResource(R.string.devices_legacy_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.subtitle.copy(alpha = 0.7f),
+                )
+                legacy.forEach { (provider, integration) ->
+                    ProviderCard(
+                        provider    = provider,
+                        integration = integration,
+                        colors      = colors,
+                        isBusy      = state.isSyncing,
+                        onDisconnect = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            onDisconnect(provider.key.replace("-", "_"))
+                        },
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -194,10 +178,10 @@ private fun ProviderCard(
     integration: IntegrationStatusDto?,
     colors:      AppColors,
     isBusy:      Boolean,
-    onConnect:   () -> Unit,
     onDisconnect: () -> Unit,
 ) {
     val connected = integration?.connected == true
+    val warn = Color(0xFFE0A84B)
 
     Box(
         modifier = Modifier
@@ -269,18 +253,10 @@ private fun ProviderCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        if (connected) {
-                            Icon(
-                                imageVector = LucideAppIcons.CircleCheck,
-                                contentDescription = null,
-                                modifier = Modifier.size(10.dp),
-                                tint = provider.color,
-                            )
-                        }
                         Text(
-                            text  = if (connected) stringResource(R.string.devices_connected_status) else stringResource(R.string.devices_not_linked),
+                            text  = stringResource(R.string.devices_legacy_status),
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (connected) provider.color else colors.subtitle,
+                            color = warn,
                         )
                     }
                 }
@@ -307,26 +283,14 @@ private fun ProviderCard(
                     Spacer(Modifier.weight(1f))
                 }
 
-                if (connected) {
-                    OutlinedButton(
-                        onClick  = onDisconnect,
-                        enabled  = !isBusy,
-                        modifier = Modifier.height(32.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp),
-                        border   = androidx.compose.foundation.BorderStroke(1.dp, colors.subtitle.copy(alpha = 0.3f)),
-                    ) {
-                        Text(stringResource(R.string.devices_disconnect), style = MaterialTheme.typography.labelSmall, color = colors.subtitle)
-                    }
-                } else {
-                    SpringButton(
-                        onClick  = onConnect,
-                        enabled  = !isBusy,
-                        colors   = colors,
-                        modifier = Modifier.height(32.dp),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
-                    ) {
-                        Text(stringResource(R.string.devices_connect), style = MaterialTheme.typography.labelSmall, color = colors.onPrimary)
-                    }
+                OutlinedButton(
+                    onClick  = onDisconnect,
+                    enabled  = !isBusy,
+                    modifier = Modifier.height(32.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp),
+                    border   = androidx.compose.foundation.BorderStroke(1.dp, colors.subtitle.copy(alpha = 0.3f)),
+                ) {
+                    Text(stringResource(R.string.devices_disconnect), style = MaterialTheme.typography.labelSmall, color = colors.subtitle)
                 }
             }
         }

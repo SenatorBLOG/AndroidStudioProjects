@@ -61,9 +61,10 @@ internal fun ChallengesTab(
             }
         }
 
-        if (myChallenges.isNotEmpty()) {
+        val (active, completed) = splitChallenges(myChallenges)
+        if (active.isNotEmpty()) {
             SectionCard(stringResource(R.string.challenges_my_active), colors) {
-                myChallenges.forEach { uc ->
+                active.forEach { uc ->
                     val challenge = uc.challenge
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -89,8 +90,28 @@ internal fun ChallengesTab(
             }
         }
 
+        if (completed.isNotEmpty()) {
+            SectionCard(stringResource(R.string.challenges_completed), colors) {
+                completed.forEach { uc ->
+                    val challenge = uc.challenge
+                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(LucideAppIcons.Trophy, contentDescription = null, tint = colors.primary, modifier = Modifier.size(24.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(challengeTitle(challenge?.name), fontWeight = FontWeight.Bold, color = colors.title)
+                            Text(
+                                stringResource(R.string.challenges_done_days, challenge?.duration?.toString() ?: uc.completedDays.size.toString()),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.subtitle,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         SectionCard(stringResource(R.string.challenges_available), colors) {
-            val joined = myChallenges.mapNotNull { it.challenge?.slug }.toSet()
+            val joined = (active + completed).mapNotNull { it.challenge?.slug }.toSet()
             availableChallenges.filter { it.slug !in joined }.forEach { ch ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -130,4 +151,10 @@ private fun challengeIcon(icon: String?, slug: String?, name: String?): ImageVec
         "trophy" in key || "award" in key || "challenge" in key -> LucideAppIcons.Trophy
         else -> LucideAppIcons.Wind
     }
+}
+
+/** Challenges still running vs. finished ones; given-up challenges are left out of both. */
+internal fun splitChallenges(mine: List<UserChallengeDto>): Pair<List<UserChallengeDto>, List<UserChallengeDto>> {
+    val kept = mine.filterNot { it.abandoned }
+    return kept.filter { it.completedAt == null } to kept.filter { it.completedAt != null }
 }

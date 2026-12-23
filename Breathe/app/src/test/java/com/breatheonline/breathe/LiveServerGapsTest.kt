@@ -4,8 +4,12 @@ import com.breatheonline.breathe.data.models.JournalSession
 import com.breatheonline.breathe.data.models.MeditationSession
 import com.breatheonline.breathe.data.models.NlpData
 import com.breatheonline.breathe.data.models.NlpInsights
+import com.breatheonline.breathe.data.models.UserChallengeDto
 import com.breatheonline.breathe.data.repository.utcOffsetMinutesAt
+import com.breatheonline.breathe.ui.screens.profile.splitChallenges
 import com.breatheonline.breathe.utils.FEELING_KEYS
+import com.breatheonline.breathe.utils.THEME_KEYS
+import com.breatheonline.breathe.utils.themeLabel
 import com.breatheonline.breathe.utils.feelingLabel
 import com.breatheonline.breathe.utils.readableNotes
 import com.breatheonline.breathe.utils.translate
@@ -20,6 +24,30 @@ class LiveServerGapsTest {
 
     private fun local(id: Int, notes: String, remoteId: String? = null, date: Long = 1_766_000_000_000L) =
         MeditationSession(id = id, duration = 600, date = date, remoteId = remoteId, notes = notes, moodBefore = 4, moodAfter = 7)
+
+    @Test
+    fun `every theme the server's note analysis can return reads in Russian and Spanish`() {
+        // Same 15 words as the prompt in api/routes/nlp.js
+        val server = "anxiety, stress, calm, gratitude, focus, fatigue, sadness, joy, overwhelm, peace, frustration, hope, tension, relief, clarity"
+            .split(", ").toSet()
+        assertEquals(server, THEME_KEYS)
+        server.forEach { key ->
+            assertNotEquals(key, themeLabel(key, "ru").lowercase())
+            assertNotEquals(key, themeLabel(key, "es").lowercase())
+        }
+        assertEquals("Облегчение", themeLabel("relief", "ru"))
+        assertEquals("Relief", themeLabel("relief", "en"))
+        assertEquals("Wonder", themeLabel("wonder", "ru"))   // unknown word stays readable
+    }
+
+    @Test
+    fun `a finished challenge leaves the active list, a given-up one disappears`() {
+        fun uc(id: String, completedAt: String? = null, abandoned: Boolean = false) =
+            UserChallengeDto(id = id, challenge = null, startedAt = "2026-12-01T00:00:00Z", completedAt = completedAt, abandoned = abandoned)
+        val (active, done) = splitChallenges(listOf(uc("a"), uc("b", completedAt = "2026-12-08T00:00:00Z"), uc("c", abandoned = true)))
+        assertEquals(listOf("a"), active.map { it.id })
+        assertEquals(listOf("b"), done.map { it.id })
+    }
 
     @Test
     fun `sessions tell the server the phone's offset, summer time included`() {

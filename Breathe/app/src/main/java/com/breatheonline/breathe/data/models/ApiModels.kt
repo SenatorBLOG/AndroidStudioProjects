@@ -412,7 +412,9 @@ data class IntegrationStatusDto(
     val provider: String,
     val connected: Boolean,
     val lastSyncAt: String?,
-    val data: IntegrationDataDto?
+    val data: IntegrationDataDto?,
+    /** The provider refused the saved sign-in (expired or revoked): the user must connect again. */
+    val needsReconnect: Boolean = false,
 )
 
 data class IntegrationDataDto(

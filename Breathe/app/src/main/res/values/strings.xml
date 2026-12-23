@@ -269,6 +269,9 @@
     <string name="devices_health_connect_section">HEALTH CONNECT</string>
     <string name="devices_health_connect_devices">Amazfit · Xiaomi · Samsung Health</string>
     <string name="devices_connected_status">Connected</string>
+    <string name="devices_legacy_title">FITBIT AND GOOGLE FIT</string>
+    <string name="devices_legacy_note">Google has shut down direct access to Fitbit and Google Fit. Your watch data now comes through Health Connect: in the Fitbit or Google Fit app, allow sharing with Health Connect.</string>
+    <string name="devices_legacy_status">No longer works</string>
     <string name="devices_not_linked">Not linked</string>
     <string name="devices_synced_ago">Synced %1$s</string>
     <string name="devices_disconnect">Disconnect</string>
@@ -589,6 +592,8 @@
     <string name="challenges_join_now">Join Now</string>
     <string name="challenges_join">Join</string>
     <string name="challenges_days_progress">%1$d/%2$s days</string>
+    <string name="challenges_completed">Completed</string>
+    <string name="challenges_done_days">Done · %1$s days</string>
 
     <!-- Profile header -->
     <string name="profile_age_years">%1$s y</string>

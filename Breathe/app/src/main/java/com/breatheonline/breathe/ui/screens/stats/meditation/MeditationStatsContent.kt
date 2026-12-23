@@ -1,6 +1,7 @@
 package com.breatheonline.breathe.ui.screens.stats.meditation
 
 import com.breatheonline.breathe.utils.localDateFormat
+import com.breatheonline.breathe.utils.themeLabel
 import com.breatheonline.breathe.utils.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -492,7 +493,7 @@ private fun ThemesSentimentCard(nlp: NlpInsights, colors: AppColors) {
                             .background(colors.primary.copy(alpha = 0.12f))
                             .padding(horizontal = 10.dp, vertical = 4.dp),
                     ) {
-                        Text("$theme · $count", style = MaterialTheme.typography.labelSmall, color = colors.primary)
+                        Text("${themeLabel(theme)} · $count", style = MaterialTheme.typography.labelSmall, color = colors.primary)
                     }
                 }
             }

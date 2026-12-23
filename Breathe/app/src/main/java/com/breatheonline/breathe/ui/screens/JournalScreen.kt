@@ -4,6 +4,7 @@ import com.breatheonline.breathe.utils.appLocale
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.breatheonline.breathe.utils.localDateFormat
 import com.breatheonline.breathe.utils.readableNotes
+import com.breatheonline.breathe.utils.themeLabel
 import com.breatheonline.breathe.utils.tr
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -258,7 +259,7 @@ private fun OverviewCard(insights: NlpInsights, colors: AppColors) {
                 Text(stringResource(R.string.journal_recurring_themes), style = MaterialTheme.typography.labelSmall, color = colors.subtitle, letterSpacing = 0.5.sp)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     insights.topThemes.forEach { (theme, count) ->
-                        ThemeChip(text = "$theme · $count", accent = colors.primary)
+                        ThemeChip(text = "${themeLabel(theme)} · $count", accent = colors.primary)
                     }
                 }
             }
@@ -470,7 +471,7 @@ private fun JournalEntry(
                 // Themes + intensity
                 if (nlp.themes.isNotEmpty()) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        nlp.themes.forEach { ThemeChip(text = it.replaceFirstChar(Char::uppercase), accent = colors.primary) }
+                        nlp.themes.forEach { ThemeChip(text = themeLabel(it), accent = colors.primary) }
                         if (nlp.intensity != null) {
                             ThemeChip(text = "intensity ${nlp.intensity}/10", accent = colors.subtitle)
                         }
