@@ -142,6 +142,14 @@ fun ProfileScreen(
         }
     }
 
+    // Errors and "saved" notes from the view model: shown once, then cleared
+    LaunchedEffect(state.error) {
+        state.error?.let { android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_LONG).show(); viewModel.clearError() }
+    }
+    LaunchedEffect(state.notice) {
+        state.notice?.let { android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_SHORT).show(); viewModel.clearNotice() }
+    }
+
     LaunchedEffect(state.accountDeleted) {
         if (state.accountDeleted) navController.navigate(Route.LOGIN) { popUpTo(0) { inclusive = true } }
     }

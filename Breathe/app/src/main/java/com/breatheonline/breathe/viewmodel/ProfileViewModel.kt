@@ -104,6 +104,8 @@ data class ProfileState(
     val isSavingProfile:              Boolean = false,
     val isLoading:                    Boolean = false,
     val error:                        String? = null,
+    /** One-off good news ("Changes saved."), shown once like [error]. */
+    val notice:                       String? = null,
     val notificationPermissionNeeded: Boolean = false,
     val accountBusy:                  Boolean = false,
     val accountError:                 Boolean = false,
@@ -195,6 +197,7 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun clearError() { _state.update { it.copy(error = null) } }
+    fun clearNotice() { _state.update { it.copy(notice = null) } }
 
     private suspend fun fetchProfile() {
         runCatching { apiService.getProfile() }
@@ -216,8 +219,8 @@ class ProfileViewModel @Inject constructor(
                             )
                         }
                     }
-                } else {
-                    _state.update { it.copy(error = "Failed to load profile (${resp.code()})") }
+                } else if (resp.code() != 401) {   // 401 = signed out; the app handles that elsewhere
+                    _state.update { it.copy(error = tr("Could not load your profile. Try again later.")) }
                 }
             }
             .onFailure { e ->
@@ -238,7 +241,7 @@ class ProfileViewModel @Inject constructor(
             runCatching { apiService.getChallenges() }
                 .onSuccess { r ->
                     if (r.isSuccessful) _state.update { it.copy(availableChallenges = r.body() ?: emptyList()) }
-                    else _state.update { it.copy(error = "Failed to load challenges (${r.code()})") }
+                    else _state.update { it.copy(error = tr("Could not load challenges. Try again later.")) }
                 }
                 .onFailure { e -> _state.update { it.copy(error = userMessage(e, tr("Network error loading challenges"))) } }
         }
@@ -274,20 +277,35 @@ class ProfileViewModel @Inject constructor(
                 avatar = avatar,
                 bodyProfile = bodyProfile
             )
-            runCatching { apiService.updateProfile(req) }.onSuccess { refreshAll() }
+            runCatching { apiService.updateProfile(req) }
+                .onSuccess { r ->
+                    if (r.isSuccessful) {
+                        _state.update { it.copy(notice = tr("Changes saved.")) }
+                        refreshAll()
+                    } else {
+                        _state.update { it.copy(error = tr("Could not save. Try again later.")) }
+                    }
+                }
+                .onFailure { e -> _state.update { it.copy(error = userMessage(e, tr("Could not save. Try again later."))) } }
             _state.update { it.copy(isSavingProfile = false) }
         }
     }
 
-    fun joinChallenge(slug: String) {
-        viewModelScope.launch {
-            runCatching { apiService.joinChallenge(slug) }.onSuccess { fetchChallenges() }
-        }
-    }
+    fun joinChallenge(slug: String) = challengeAction { apiService.joinChallenge(slug) }
 
-    fun checkInChallenge(id: String) {
+    fun checkInChallenge(id: String) = challengeAction { apiService.checkIn(id) }
+
+    /** Runs a challenge call, reloads the list and says why it failed. 409 = already done: nothing to report. */
+    private fun challengeAction(call: suspend () -> retrofit2.Response<*>) {
         viewModelScope.launch {
-            runCatching { apiService.checkIn(id) }.onSuccess { fetchChallenges() }
+            runCatching { call() }
+                .onSuccess { r ->
+                    if (!r.isSuccessful && r.code() != 409) {
+                        _state.update { it.copy(error = tr("That did not work. Try again later.")) }
+                    }
+                    fetchChallenges()
+                }
+                .onFailure { e -> _state.update { it.copy(error = userMessage(e, tr("That did not work. Try again later."))) } }
         }
     }
 
@@ -427,11 +445,7 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    fun abandonChallenge(id: String) {
-        viewModelScope.launch {
-            runCatching { apiService.abandonChallenge(id) }.onSuccess { fetchChallenges() }
-        }
-    }
+    fun abandonChallenge(id: String) = challengeAction { apiService.abandonChallenge(id) }
 
     fun logout() { viewModelScope.launch { accountRepository.signOut() } }
 

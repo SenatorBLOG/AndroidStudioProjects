@@ -696,6 +696,16 @@ internal val TRANSLATIONS: Map<String, Translation> = mapOf(
         ),
     "Save" to
         Translation("Сохранить", "Guardar"),
+    "Changes saved." to
+        Translation("Изменения сохранены.", "Cambios guardados."),
+    "Could not save. Try again later." to
+        Translation("Не удалось сохранить. Попробуйте позже.", "No se pudo guardar. Inténtalo más tarde."),
+    "Could not load your profile. Try again later." to
+        Translation("Не удалось загрузить профиль. Попробуйте позже.", "No se pudo cargar tu perfil. Inténtalo más tarde."),
+    "Could not load challenges. Try again later." to
+        Translation("Не удалось загрузить челленджи. Попробуйте позже.", "No se pudieron cargar los retos. Inténtalo más tarde."),
+    "That did not work. Try again later." to
+        Translation("Не получилось. Попробуйте позже.", "No funcionó. Inténtalo más tarde."),
     "Badges" to
         Translation("Значки", "Insignias"),
     "The same badges as on the website." to
