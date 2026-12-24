@@ -61,6 +61,15 @@ class AccountRepository @Inject constructor(
         }
     }
 
+    /** Changes the password of a signed-in user. Failures carry an English message for tr(). */
+    suspend fun changePassword(current: String, new: String): Result<Unit> = runCatching {
+        val response = apiService.changePassword(mapOf("currentPassword" to current, "newPassword" to new))
+        if (!response.isSuccessful) throw PasswordChangeError(changePasswordFailure(response.code(), response.errorBody()?.string()))
+    }
+
+    /** The server refused the change; [message] is English for tr(). Network failures stay IOExceptions. */
+    class PasswordChangeError(message: String) : Exception(message)
+
     /** Writes everything the server holds about the user to a JSON file ready to share. */
     suspend fun exportData(): File = withContext(Dispatchers.IO) {
         val account = apiService.exportData().bodyOrThrow().use { JsonParser.parseString(it.string()).asJsonObject }
@@ -84,6 +93,17 @@ class AccountRepository @Inject constructor(
 
     companion object {
         const val EXPORT_DIR = "exports"
+
+        internal fun changePasswordFailure(code: Int, rawBody: String?): String {
+            val error = runCatching { JsonParser.parseString(rawBody.orEmpty()).asJsonObject["error"].asString }.getOrNull()
+            return when {
+                error == "wrong_password" -> "The current password is wrong."
+                error == "weak_password"  -> "The password needs at least 8 characters."
+                error == "google_account" -> "You sign in with Google, so this account has no password."
+                code == 429               -> "Too many attempts. Please wait a few minutes."
+                else                      -> "Something went wrong. Please try again."
+            }
+        }
 
         internal fun mergeExport(account: JsonObject, health: com.google.gson.JsonElement): JsonObject =
             account.deepCopy().apply { add("healthData", health) }

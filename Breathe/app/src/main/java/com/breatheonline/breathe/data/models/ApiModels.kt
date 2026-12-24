@@ -33,6 +33,8 @@ data class User(
     @SerializedName("blockedUsers") val blockedUsers: List<String>? = null,
     /** Website badges this user has earned (GET /auth/me); the full list is in utils/WebsiteBadges.kt. */
     @SerializedName("achievements") val achievements: List<EarnedBadge>? = null,
+    /** "password" or "google"; Google accounts have no password to change. */
+    @SerializedName("authType")     val authType: String? = null,
 )
 
 data class EarnedBadge(

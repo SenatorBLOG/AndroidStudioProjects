@@ -679,6 +679,23 @@ internal val TRANSLATIONS: Map<String, Translation> = mapOf(
         Translation("Не удалось отправить письмо. Попробуйте ещё раз через несколько минут.", "No pudimos enviar el correo. Inténtalo de nuevo en unos minutos."),
     "Something went wrong. Please try again." to
         Translation("Что-то пошло не так. Попробуйте ещё раз.", "Algo salió mal. Inténtalo de nuevo."),
+    "Change password" to
+        Translation("Сменить пароль", "Cambiar contraseña"),
+    "Current password" to
+        Translation("Текущий пароль", "Contraseña actual"),
+    "Password changed." to
+        Translation("Пароль изменён.", "Contraseña cambiada."),
+    "The current password is wrong." to
+        Translation("Текущий пароль неверный.", "La contraseña actual no es correcta."),
+    "You sign in with Google, so this account has no password." to
+        Translation("Вы входите через Google, у этого аккаунта нет пароля.", "Entras con Google, así que esta cuenta no tiene contraseña."),
+    "At least 8 characters. Forgot the current one? Sign out and tap \"Forgot your password?\"." to
+        Translation(
+            "Не короче 8 символов. Забыли текущий? Выйдите и нажмите «Забыли пароль?».",
+            "Al menos 8 caracteres. ¿Olvidaste la actual? Cierra sesión y toca «¿Olvidaste tu contraseña?».",
+        ),
+    "Save" to
+        Translation("Сохранить", "Guardar"),
     "Badges" to
         Translation("Значки", "Insignias"),
     "The same badges as on the website." to

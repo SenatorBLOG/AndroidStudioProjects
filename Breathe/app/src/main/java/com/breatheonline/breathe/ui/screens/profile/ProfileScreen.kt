@@ -276,6 +276,14 @@ fun ProfileScreen(
             onPrivacyPolicy = { navController.navigate(Route.PRIVACY_POLICY) },
             onExport        = { viewModel.exportData() },
             onDelete        = { viewModel.deleteAccount() },
+            password        = PasswordChangeUi(
+                available = state.hasPassword,
+                busy      = state.passwordBusy,
+                error     = state.passwordError,
+                done      = state.passwordChanged,
+            ),
+            onChangePassword       = viewModel::changePassword,
+            onPasswordDialogClosed = viewModel::resetPasswordChange,
         )
 
         Spacer(Modifier.height(16.dp))

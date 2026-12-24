@@ -115,4 +115,17 @@ class LiveServerGapsTest {
             assertNotEquals(reason, translate(reason, "es"))
         }
     }
+
+    @Test
+    fun `change password errors are translated`() {
+        val fail = com.breatheonline.breathe.data.repository.AccountRepository.Companion::changePasswordFailure
+        assertEquals("Текущий пароль неверный.", translate(fail(400, """{"error":"wrong_password"}"""), "ru"))
+        assertEquals("La contraseña necesita al menos 8 caracteres.", translate(fail(400, """{"error":"weak_password"}"""), "es"))
+        assertEquals("Вы входите через Google, у этого аккаунта нет пароля.", translate(fail(400, """{"error":"google_account"}"""), "ru"))
+        assertEquals("Слишком много попыток. Подождите несколько минут.", translate(fail(429, null), "ru"))
+        for (key in listOf("Change password", "Current password", "Password changed.", "Save")) {
+            assertNotEquals(key, translate(key, "ru"))
+            assertNotEquals(key, translate(key, "es"))
+        }
+    }
 }

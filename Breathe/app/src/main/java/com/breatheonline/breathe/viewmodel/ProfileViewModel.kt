@@ -109,6 +109,12 @@ data class ProfileState(
     val accountError:                 Boolean = false,
     val accountDeleted:               Boolean = false,
     val exportFile:                   File?   = null,
+
+    // Password change (only for email+password accounts)
+    val hasPassword:                  Boolean = false,
+    val passwordBusy:                 Boolean = false,
+    val passwordError:                String? = null,
+    val passwordChanged:              Boolean = false,
 )
 
 @HiltViewModel
@@ -206,6 +212,7 @@ class ProfileViewModel @Inject constructor(
                                 weight    = user.bodyProfile?.weightKg,
                                 age       = user.bodyProfile?.age,
                                 goal      = user.bodyProfile?.goal,
+                                hasPassword = user.authType != "google",
                             )
                         }
                     }
@@ -437,6 +444,23 @@ class ProfileViewModel @Inject constructor(
         val file = accountRepository.exportData()
         _state.update { it.copy(exportFile = file) }
     }
+
+    fun changePassword(current: String, new: String) {
+        if (_state.value.passwordBusy) return
+        viewModelScope.launch {
+            _state.update { it.copy(passwordBusy = true, passwordError = null) }
+            accountRepository.changePassword(current, new)
+                .onSuccess { _state.update { it.copy(passwordBusy = false, passwordChanged = true) } }
+                .onFailure { e ->
+                    val text = if (e is AccountRepository.PasswordChangeError) tr(e.message.orEmpty())
+                               else userMessage(e, tr("Something went wrong. Please try again."))
+                    _state.update { it.copy(passwordBusy = false, passwordError = text) }
+                }
+        }
+    }
+
+    /** Dialog closed: forget its result. */
+    fun resetPasswordChange() = _state.update { it.copy(passwordError = null, passwordChanged = false) }
 
     fun consumeExport()       = _state.update { it.copy(exportFile = null) }
     fun consumeAccountError() = _state.update { it.copy(accountError = false) }
