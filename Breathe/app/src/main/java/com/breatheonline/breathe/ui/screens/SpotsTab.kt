@@ -589,11 +589,10 @@ private fun AddPinSheet(
     var technique by rememberSaveable { mutableStateOf("other") }
     var gpsError  by rememberSaveable { mutableStateOf("") }
 
+    // Approximate location is enough for a place: others see it rounded to ~1 km anyway
     val locationLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { grants ->
-        val granted = grants[Manifest.permission.ACCESS_FINE_LOCATION]   == true ||
-                      grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
         if (granted) {
             val loc = getLastLocation(context)
             if (loc != null) { lat = loc.first; lng = loc.second; gpsError = "" }
@@ -640,17 +639,13 @@ private fun AddPinSheet(
                 )
             }
             TextButton(onClick = {
-                val hasFine   = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)   == PackageManager.PERMISSION_GRANTED
                 val hasCoarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-                if (hasFine || hasCoarse) {
+                if (hasCoarse) {
                     val loc = getLastLocation(context)
                     if (loc != null) { lat = loc.first; lng = loc.second; gpsError = "" }
                     else gpsError = tr("Location unavailable")
                 } else {
-                    locationLauncher.launch(arrayOf(
-                        Manifest.permission.ACCESS_FINE_LOCATION,
-                        Manifest.permission.ACCESS_COARSE_LOCATION,
-                    ))
+                    locationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
                 }
             }) { Text(stringResource(R.string.globe_use_gps), color = colors.primary) }
         }
@@ -762,7 +757,7 @@ private fun AddPinSheet(
 
 private fun getLastLocation(context: Context): Pair<Double, Double>? {
     val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-    for (provider in listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)) {
+    for (provider in listOf(LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER, LocationManager.GPS_PROVIDER)) {
         try {
             @Suppress("MissingPermission")
             val loc = lm.getLastKnownLocation(provider)
