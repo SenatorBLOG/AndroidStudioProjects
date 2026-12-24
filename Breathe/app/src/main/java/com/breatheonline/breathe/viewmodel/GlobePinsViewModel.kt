@@ -44,6 +44,10 @@ data class GlobePinsUiState(
     val snackbarMessage: String?           = null,
 )
 
+internal fun toggledLike(p: GlobePinDto): GlobePinDto =
+    if (p.likedByMe) p.copy(likedByMe = false, likeCount = (p.likeCount - 1).coerceAtLeast(0))
+    else p.copy(likedByMe = true, likeCount = p.likeCount + 1)
+
 // ── ViewModel ─────────────────────────────────────────────────────────────────
 
 @HiltViewModel
@@ -122,34 +126,22 @@ class GlobePinsViewModel @Inject constructor(
 
     fun consumeAddedPin() { _state.update { it.copy(addedPinId = null) } }
 
+    /** One like per person: a second tap takes it back. */
     fun likePin(pinId: String) {
         val original = _state.value.pins.find { it.id == pinId } ?: return
         _state.update { s ->
-            s.copy(pins = s.pins.map { p ->
-                if (p.id == pinId) p.copy(likeCount = p.likeCount + 1) else p
-            })
+            s.copy(pins = s.pins.map { p -> if (p.id == pinId) toggledLike(p) else p })
         }
         viewModelScope.launch {
-            runCatching { apiService.likePin(pinId) }
-                .onSuccess { resp ->
-                    if (resp.isSuccessful) {
-                        val body = resp.body() ?: return@onSuccess
-                        _state.update { s ->
-                            s.copy(pins = s.pins.map { p ->
-                                if (p.id == pinId) p.copy(likeCount = body.likeCount) else p
-                            })
-                        }
-                    } else {
-                        _state.update { s ->
-                            s.copy(pins = s.pins.map { p -> if (p.id == pinId) original else p })
-                        }
-                    }
-                }
-                .onFailure {
-                    _state.update { s ->
-                        s.copy(pins = s.pins.map { p -> if (p.id == pinId) original else p })
-                    }
-                }
+            val body = runCatching { apiService.likePin(pinId) }.getOrNull()?.takeIf { it.isSuccessful }?.body()
+            _state.update { s ->
+                if (body == null) s.copy(
+                    pins            = s.pins.map { p -> if (p.id == pinId) original else p },
+                    snackbarMessage = tr("Could not like the place. Try again."),
+                ) else s.copy(pins = s.pins.map { p ->
+                    if (p.id == pinId) p.copy(likeCount = body.likeCount, likedByMe = body.likedByMe ?: true) else p
+                })
+            }
         }
     }
 
@@ -163,7 +155,7 @@ class GlobePinsViewModel @Inject constructor(
 
     fun blockUser(userId: String) {
         viewModelScope.launch {
-            runCatching { apiService.blockUser(userId) }
+            runCatching { check(apiService.blockUser(userId).isSuccessful) }
                 .onSuccess {
                     _state.update { s ->
                         s.copy(

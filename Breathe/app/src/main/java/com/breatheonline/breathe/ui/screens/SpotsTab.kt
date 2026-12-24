@@ -35,6 +35,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
@@ -501,20 +503,21 @@ private fun PinDetailSheet(
                     Text(stringResource(R.string.globe_fly_there))
                 }
             }
+            val heart = Color(0xFFF87171)
             Button(
                 onClick  = onLike,
                 modifier = Modifier.weight(1f),
                 colors   = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFF87171).copy(alpha = 0.15f),
-                    contentColor   = Color(0xFFF87171),
+                    containerColor = heart.copy(alpha = if (pin.likedByMe) 0.32f else 0.15f),
+                    contentColor   = heart,
                 ),
                 shape = RoundedCornerShape(12.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(
-                        imageVector = LucideAppIcons.Heart,
-                        contentDescription = null,
-                        tint = Color(0xFFF87171),
+                        imageVector = if (pin.likedByMe) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                        contentDescription = tr(if (pin.likedByMe) "Unlike" else "Like"),
+                        tint = heart,
                         modifier = Modifier.size(16.dp),
                     )
                     Text("${pin.likeCount}")

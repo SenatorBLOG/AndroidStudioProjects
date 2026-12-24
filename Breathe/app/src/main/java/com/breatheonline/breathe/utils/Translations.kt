@@ -822,6 +822,12 @@ internal val TRANSLATIONS: Map<String, Translation> = mapOf(
         Translation("Показать посты с этим тегом", "Mostrar publicaciones con esta etiqueta"),
     "Like" to
         Translation("Нравится", "Me gusta"),
+    "Unlike" to
+        Translation("Убрать лайк", "Quitar me gusta"),
+    "Could not like the place. Try again." to
+        Translation("Не удалось поставить лайк. Попробуйте ещё раз.", "No se pudo dar me gusta. Inténtalo de nuevo."),
+    "Could not like the post. Try again." to
+        Translation("Не удалось поставить лайк. Попробуйте ещё раз.", "No se pudo dar me gusta. Inténtalo de nuevo."),
 
     // Challenge titles come from the server in English (see challengeTitle)
     "Box Breathing — 7 Days" to

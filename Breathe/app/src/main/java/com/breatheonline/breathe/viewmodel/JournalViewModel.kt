@@ -72,7 +72,7 @@ class JournalViewModel @Inject constructor(
                         _state.update { it.copy(insights = withUnanalyzedNotes(resp.body(), local), isLoading = false) }
                     } else {
                         _state.update {
-                            it.copy(insights = withUnanalyzedNotes(null, local), isLoading = false, error = "Server error ${resp.code()}")
+                            it.copy(insights = withUnanalyzedNotes(null, local), isLoading = false, error = tr("Server error. Please try again later."))
                         }
                     }
                 }

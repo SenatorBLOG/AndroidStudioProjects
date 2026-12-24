@@ -309,6 +309,7 @@ data class GlobePinDto(
     @SerializedName("createdAt")  val createdAt:String? = null,
     /** True for the user's own places, which they can delete. */
     @SerializedName("mine")       val mine:     Boolean = false,
+    @SerializedName("likedByMe")  val likedByMe:Boolean = false,
 )
 
 data class TopCityDto(
@@ -337,6 +338,8 @@ data class CreatePinRequest(
 
 data class PinLikeResponse(
     @SerializedName("likeCount") val likeCount: Int,
+    /** Null from an older server, which only ever adds a like. */
+    @SerializedName("likedByMe") val likedByMe: Boolean? = null,
 )
 
 // ── Community posts ───────────────────────────────────────────────────────────

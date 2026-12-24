@@ -126,23 +126,15 @@ class PostsViewModel @Inject constructor(
             })
         }
         viewModelScope.launch {
-            runCatching { apiService.togglePostLike(postId) }
-                .onSuccess { resp ->
-                    if (resp.isSuccessful) {
-                        val body = resp.body() ?: return@onSuccess
-                        _state.update { s ->
-                            s.copy(posts = s.posts.map { p ->
-                                if (p.id == postId) p.copy(likedByMe = body.likedByMe, likeCount = body.likeCount)
-                                else p
-                            })
-                        }
-                    }
-                }
-                .onFailure {
-                    _state.update { s ->
-                        s.copy(posts = s.posts.map { p -> if (p.id == postId) original else p })
-                    }
-                }
+            val body = runCatching { apiService.togglePostLike(postId) }.getOrNull()?.takeIf { it.isSuccessful }?.body()
+            _state.update { s ->
+                if (body == null) s.copy(
+                    posts           = s.posts.map { p -> if (p.id == postId) original else p },
+                    snackbarMessage = tr("Could not like the post. Try again."),
+                ) else s.copy(posts = s.posts.map { p ->
+                    if (p.id == postId) p.copy(likedByMe = body.likedByMe, likeCount = body.likeCount) else p
+                })
+            }
         }
     }
 
@@ -265,7 +257,11 @@ class PostsViewModel @Inject constructor(
             .onSuccess { resp ->
                 if (resp.isSuccessful) {
                     val body = resp.body()
-                    if (body != null) {
+                    if (body == null) {
+                        _state.update {
+                            it.copy(status = if (reset) PostsStatus.Error(tr("Server error. Please try again later.")) else it.status, isLoadingMore = false)
+                        }
+                    } else {
                         val page   = body.posts.filter { it.author?.id !in blockedUsers }
                         val merged = if (reset) page else (_state.value.posts + page).distinctBy { it.id }
                         _state.update {
@@ -281,7 +277,7 @@ class PostsViewModel @Inject constructor(
                 } else {
                     _state.update {
                         it.copy(
-                            status        = if (reset) PostsStatus.Error("Server error ${resp.code()}") else it.status,
+                            status        = if (reset) PostsStatus.Error(tr("Server error. Please try again later.")) else it.status,
                             isLoadingMore = false,
                         )
                     }

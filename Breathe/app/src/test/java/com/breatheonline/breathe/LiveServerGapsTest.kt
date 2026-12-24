@@ -15,6 +15,8 @@ import com.breatheonline.breathe.utils.feelingLabel
 import com.breatheonline.breathe.utils.readableNotes
 import com.breatheonline.breathe.utils.translate
 import com.breatheonline.breathe.viewmodel.withUnanalyzedNotes
+import com.breatheonline.breathe.viewmodel.toggledLike
+import com.breatheonline.breathe.data.models.GlobePinDto
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
@@ -25,6 +27,19 @@ class LiveServerGapsTest {
 
     private fun local(id: Int, notes: String, remoteId: String? = null, date: Long = 1_766_000_000_000L) =
         MeditationSession(id = id, duration = 600, date = date, remoteId = remoteId, notes = notes, moodBefore = 4, moodAfter = 7)
+
+    @Test
+    fun `a place is liked once and a second tap takes the like back`() {
+        val pin = GlobePinDto(id = "p", lat = 0.0, lng = 0.0, likeCount = 3)
+        val liked = toggledLike(pin)
+        assertEquals(4, liked.likeCount)
+        assertEquals(true, liked.likedByMe)
+        val unliked = toggledLike(liked)
+        assertEquals(3, unliked.likeCount)
+        assertEquals(false, unliked.likedByMe)
+        assertEquals(0, toggledLike(pin.copy(likeCount = 0, likedByMe = true)).likeCount)
+        assertNotEquals("Could not like the place. Try again.", translate("Could not like the place. Try again.", "ru"))
+    }
 
     @Test
     fun `every theme the server's note analysis can return reads in Russian and Spanish`() {
