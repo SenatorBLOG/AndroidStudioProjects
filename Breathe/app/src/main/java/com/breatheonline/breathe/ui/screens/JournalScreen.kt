@@ -107,6 +107,7 @@ fun JournalScreen(
     viewModel: JournalViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val premium by viewModel.premium.collectAsState()
 
     Column(
         modifier = Modifier
@@ -160,6 +161,24 @@ fun JournalScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             val capturedInsights = state.insights
+            if (!premium && !state.isLoading) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(colors.primary.copy(alpha = 0.10f))
+                        .border(1.dp, colors.primary.copy(alpha = 0.22f), RoundedCornerShape(16.dp))
+                        .padding(16.dp),
+                ) {
+                    Text(com.breatheonline.breathe.utils.tr("AI insights from your notes are part of Premium."), style = MaterialTheme.typography.bodyMedium, color = colors.title)
+                    androidx.compose.material3.Button(
+                        onClick  = { navController.navigate(Route.PREMIUM) },
+                        shape    = RoundedCornerShape(12.dp),
+                        colors   = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
+                        modifier = Modifier.padding(top = 10.dp).fillMaxWidth(),
+                    ) { Text(com.breatheonline.breathe.utils.tr("Get Premium")) }
+                }
+            }
             when {
                 state.isLoading -> {
                     ShimmerCardList(rows = 5, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))

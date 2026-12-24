@@ -56,13 +56,15 @@ class SessionSyncTest {
                 if (removed) Response.success(Unit) else Response.error<Unit>(404, "".toResponseBody(null))
             }
             "analyzeNotes" -> { analyzed += args[0] as String; Response.success(Unit) }
+            "verifyGooglePlay" -> Response.success(com.breatheonline.breathe.data.models.VerifyPurchaseResponse(premium = true))
             else -> error("Unexpected API call: $method")
         }
     }
 
     private val dao = FakeMeditationDao()
     private val context = FakeContext(token = "jwt")
-    private val repository = SessionRepository(MeditationRepository(dao), api, TokenManager(context), context)
+    private val premium = com.breatheonline.breathe.data.repository.PremiumRepository(api, TokenManager(context))
+    private val repository = SessionRepository(MeditationRepository(dao), api, TokenManager(context), context, premium)
 
     private fun local(id: Int = 0, date: Long = NIGHT_MS, synced: Boolean = false, remoteId: String? = null, notes: String = "") =
         MeditationSession(id = id, duration = 95, date = date, isSynced = synced, remoteId = remoteId, type = "box", notes = notes)
@@ -126,11 +128,19 @@ class SessionSyncTest {
     }
 
     @Test
-    fun `notes are analyzed for the journal, empty notes are not`() = runTest {
+    fun `a Premium account's notes are analyzed for the journal, empty notes are not`() = runTest {
+        premium.submit("purchase-token")
         repository.add(local())
         repository.add(local(date = NIGHT_MS + 60_000, notes = "Felt calm"))
         repository.sync()
         assertEquals(1, analyzed.size)
+    }
+
+    @Test
+    fun `a free account's notes are not sent for analysis`() = runTest {
+        repository.add(local(notes = "Felt calm"))
+        repository.sync()
+        assertEquals(0, analyzed.size)
     }
 
     @Test

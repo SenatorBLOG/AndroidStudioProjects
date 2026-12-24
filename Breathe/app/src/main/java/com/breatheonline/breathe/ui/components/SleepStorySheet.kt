@@ -39,7 +39,7 @@ import com.breatheonline.breathe.viewmodel.StoryTheme
 /** An AI bedtime story: pick a scene and a length, then read it or listen to it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SleepStorySheet(viewModel: SleepStoryViewModel, colors: AppColors, onDismiss: () -> Unit) {
+fun SleepStorySheet(viewModel: SleepStoryViewModel, colors: AppColors, onDismiss: () -> Unit, onGetPremium: () -> Unit = {}) {
     val state    by viewModel.storyState.collectAsState()
     val options  by viewModel.options.collectAsState()
     val speaking by viewModel.speaking.collectAsState()
@@ -101,6 +101,20 @@ fun SleepStorySheet(viewModel: SleepStoryViewModel, colors: AppColors, onDismiss
                     PillButton(stringResource(R.string.home_generate_another), false, colors, onClick = viewModel::reset)
                 }
 
+                is StoryState.PremiumRequired -> {
+                    Text(
+                        com.breatheonline.breathe.utils.tr("Sleep stories are part of Premium."),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.title,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    androidx.compose.material3.Button(
+                        onClick  = onGetPremium,
+                        colors   = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(com.breatheonline.breathe.utils.tr("Get Premium")) }
+                }
                 is StoryState.Idle, is StoryState.Error -> {
                     OptionRow(R.string.story_scene, colors) {
                         StoryTheme.entries.forEach { theme ->

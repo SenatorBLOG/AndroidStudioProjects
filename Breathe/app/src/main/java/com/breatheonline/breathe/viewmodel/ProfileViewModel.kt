@@ -114,6 +114,7 @@ data class ProfileState(
 
     // Password change (only for email+password accounts)
     val hasPassword:                  Boolean = false,
+    val isPremium:                    Boolean = false,
     val passwordBusy:                 Boolean = false,
     val passwordError:                String? = null,
     val passwordChanged:              Boolean = false,
@@ -216,6 +217,7 @@ class ProfileViewModel @Inject constructor(
                                 age       = user.bodyProfile?.age,
                                 goal      = user.bodyProfile?.goal,
                                 hasPassword = user.authType != "google",
+                                isPremium   = user.premium,
                             )
                         }
                     }

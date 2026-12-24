@@ -32,6 +32,7 @@ class SessionRepository @Inject constructor(
     private val apiService: ApiService,
     private val tokenManager: TokenManager,
     @ApplicationContext private val context: Context,
+    private val premiumRepository: PremiumRepository,
 ) {
     // One sync at a time, otherwise two of them could upload the same session
     private val mutex = Mutex()
@@ -72,8 +73,8 @@ class SessionRepository @Inject constructor(
             if (created.isSuccessful && body != null) {
                 meditationRepo.linkToServer(session.id, body.id)
                 unlocked += body.newAchievements.orEmpty()
-                // Same as the website: notes feed the emotional journal. Not critical if it fails.
-                if (session.notes.isNotBlank()) runCatching { apiService.analyzeNotes(body.id, NlpAnalyzeRequest(appLanguage())) }
+                // Same as the website: notes feed the emotional journal (a Premium feature). Not critical if it fails.
+                if (session.notes.isNotBlank() && premiumRepository.premium.value) runCatching { apiService.analyzeNotes(body.id, NlpAnalyzeRequest(appLanguage())) }
             } else {
                 failures++
             }

@@ -51,6 +51,7 @@ object Route {
     const val MEDITATION_REGULARITY = "meditation_regularity"
     const val SESSION_HISTORY       = "session_history"
     const val FAQ                   = "faq"
+    const val PREMIUM               = "premium"
     const val JOURNAL               = "journal"
     const val PRIVACY_POLICY        = "privacy_policy"
     const val MUSIC                 = "music"
@@ -218,6 +219,9 @@ fun AppNavGraph(
                 }
                 composable(Route.GUIDES) {
                     GuidesScreen(navController, colors)
+                }
+                composable(Route.PREMIUM) {
+                    PremiumScreen(colors = colors, navController = navController)
                 }
                 composable(Route.FAQ) {
                     FaqScreen(colors = colors, navController = navController)

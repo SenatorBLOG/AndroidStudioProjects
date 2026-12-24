@@ -157,7 +157,12 @@ fun HomeScreen(
     }
 
     if (showStorySheet) {
-        SleepStorySheet(viewModel = storyViewModel, colors = colors, onDismiss = { showStorySheet = false })
+        SleepStorySheet(
+            viewModel    = storyViewModel,
+            colors       = colors,
+            onDismiss    = { showStorySheet = false },
+            onGetPremium = { showStorySheet = false; storyViewModel.reset(); navController.navigate(Route.PREMIUM) },
+        )
     }
 
     Box(

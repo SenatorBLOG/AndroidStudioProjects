@@ -23,9 +23,20 @@ sealed interface StoryState {
     data object Loading : StoryState
     data class  Success(val text: String) : StoryState
     data class  Error(@StringRes val messageRes: Int) : StoryState
+    /** Sleep stories are a Premium feature. */
+    data object PremiumRequired : StoryState
 }
 
 /** [prompt] goes to the AI and stays in English; the story itself is written in the app language. */
+internal fun storyStateFor(code: Int, story: String?): StoryState = when {
+    code in 200..299 && !story.isNullOrBlank() -> StoryState.Success(story)
+    code == 403 -> StoryState.PremiumRequired
+    // Stories share the AI coach's daily limit
+    code == 429 -> StoryState.Error(R.string.story_error_limit)
+    code >= 500 -> StoryState.Error(R.string.story_error_unavailable)
+    else        -> StoryState.Error(R.string.story_error)
+}
+
 enum class StoryTheme(@StringRes val labelRes: Int, val emoji: String, val prompt: String) {
     FOREST(R.string.story_theme_forest, "🌲", "a quiet forest at dusk with fireflies"),
     OCEAN(R.string.story_theme_ocean, "🌊", "a calm ocean shore at night with gentle waves"),
@@ -88,16 +99,8 @@ class SleepStoryViewModel @Inject constructor(
                 )
             }.fold(
                 onSuccess = { resp ->
-                    val story = resp.body()?.story
-                    when {
-                        resp.isSuccessful && !story.isNullOrBlank() -> {
-                            storyLanguage = language
-                            StoryState.Success(story)
-                        }
-                        // Stories share the AI coach's daily limit
-                        resp.code() == 429 -> StoryState.Error(R.string.story_error_limit)
-                        resp.code() >= 500 -> StoryState.Error(R.string.story_error_unavailable)
-                        else               -> StoryState.Error(R.string.story_error)
+                    storyStateFor(resp.code(), resp.body()?.story).also {
+                        if (it is StoryState.Success) storyLanguage = language
                     }
                 },
                 onFailure = { StoryState.Error(R.string.story_error) },

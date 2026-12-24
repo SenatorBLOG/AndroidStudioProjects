@@ -37,6 +37,8 @@ data class AiCoachUiState(
     val messages:        List<ChatMessage> = emptyList(),
     val isLoading:       Boolean           = false,
     val limitReached:    Boolean           = false,
+    /** The limit hit was Premium's safety cap, so there is nothing to offer. */
+    val limitIsPremium:  Boolean           = false,
     val hoursUntilReset: Int               = 0,
     val messagesLeft:    Int?              = null,
     val showCrisisHelp:  Boolean           = false,
@@ -114,8 +116,9 @@ class AiCoachViewModel @Inject constructor(
                         }
                     }
                     resp.code() == 429 -> {
-                        val hours = parseHours(resp.errorBody()?.string())
-                        _state.update { it.copy(isLoading = false, limitReached = true, hoursUntilReset = hours) }
+                        val err   = resp.errorBody()?.string()
+                        val hours = parseHours(err)
+                        _state.update { it.copy(isLoading = false, limitReached = true, hoursUntilReset = hours, limitIsPremium = limitIsPremium(err)) }
                     }
                     // 5xx: the AI behind the coach is down or not set up on the server
                     resp.code() >= 500 -> appendError(tr("The AI coach is unavailable right now. Please try again later."))
@@ -168,3 +171,7 @@ class AiCoachViewModel @Inject constructor(
             ?.groupValues?.get(1)?.toInt() ?: 6
     } catch (_: Exception) { 6 }
 }
+
+/** True when the server says the limit hit belongs to a Premium account (its daily safety cap). */
+internal fun limitIsPremium(body: String?): Boolean =
+    Regex(""""premium"\s*:\s*true""").containsMatchIn(body ?: "")

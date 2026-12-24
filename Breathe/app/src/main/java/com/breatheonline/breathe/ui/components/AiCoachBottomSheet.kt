@@ -205,7 +205,12 @@ fun AiCoachBottomSheet(
 
             // ── Input area ────────────────────────────────────────────────────
             if (state.limitReached) {
-                LimitBanner(hoursUntilReset = state.hoursUntilReset, colors = colors)
+                LimitBanner(
+                    hoursUntilReset = state.hoursUntilReset,
+                    isPremium       = state.limitIsPremium,
+                    colors          = colors,
+                    onGetPremium    = { onDismiss(); navController.navigate(com.breatheonline.breathe.ui.screens.Route.PREMIUM) },
+                )
             } else {
                 InputRow(
                     value         = inputText,
@@ -488,7 +493,7 @@ private fun InputRow(
 // ── Limit banner ──────────────────────────────────────────────────────────────
 
 @Composable
-private fun LimitBanner(hoursUntilReset: Int, colors: AppColors) {
+private fun LimitBanner(hoursUntilReset: Int, isPremium: Boolean, colors: AppColors, onGetPremium: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -508,11 +513,20 @@ private fun LimitBanner(hoursUntilReset: Int, colors: AppColors) {
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text     = tr("Resets in %1\$sh. Create an account for more queries.", hoursUntilReset),
+                text     = if (isPremium) tr("Resets in %1\$sh.", hoursUntilReset)
+                           else "${tr("5 free messages a day. Unlimited with Premium.")} ${tr("Resets in %1\$sh.", hoursUntilReset)}",
                 style    = MaterialTheme.typography.labelSmall,
                 color    = colors.subtitle,
                 modifier = Modifier.padding(top = 3.dp),
             )
+            if (!isPremium) {
+                androidx.compose.material3.Button(
+                    onClick  = onGetPremium,
+                    shape    = RoundedCornerShape(12.dp),
+                    colors   = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
+                    modifier = Modifier.padding(top = 10.dp).fillMaxWidth(),
+                ) { Text(tr("Get Premium")) }
+            }
         }
     }
 }

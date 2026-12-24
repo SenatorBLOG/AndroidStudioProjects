@@ -3,6 +3,7 @@ package com.breatheonline.breathe.ui.screens.profile
 import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.Context
 import androidx.compose.ui.res.stringResource
+import com.breatheonline.breathe.utils.tr
 import com.breatheonline.breathe.R
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -219,6 +220,7 @@ fun ProfileScreen(
             colors            = colors,
             navController     = navController,
             onChallengesClick = { tab = TAB_CHALLENGES },
+            isPremium         = state.isPremium,
         )
         Spacer(Modifier.height(16.dp))
         TabBar(activeTab = tab, colors = colors, onSelect = { tab = it })
@@ -474,6 +476,7 @@ private fun QuickNavSection(
     colors: AppColors,
     navController:     NavController,
     onChallengesClick: () -> Unit,
+    isPremium:         Boolean = false,
 ) {
     Column(
         modifier            = Modifier.padding(horizontal = 20.dp),
@@ -484,6 +487,14 @@ private fun QuickNavSection(
             style         = MaterialTheme.typography.labelSmall,
             color         = colors.subtitle,
             letterSpacing = 1.sp,
+        )
+        NavCard(
+            icon     = LucideAppIcons.Sparkles,
+            title    = tr("Premium"),
+            subtitle = if (isPremium) tr("Active") else tr("Unlimited AI coach, sleep stories and diary insights"),
+            colors   = colors,
+            modifier = Modifier.fillMaxWidth(),
+            onClick  = { navController.navigate(Route.PREMIUM) },
         )
         Row(
             modifier              = Modifier.fillMaxWidth(),

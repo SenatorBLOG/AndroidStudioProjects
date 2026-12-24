@@ -6,7 +6,7 @@ package com.breatheonline.breathe.ui.screens
  * and prepares the content for future string-resource localisation.
  */
 
-internal const val PRIVACY_LAST_UPDATED = "December 20, 2026"
+internal const val PRIVACY_LAST_UPDATED = "December 24, 2026"
 internal const val PRIVACY_CONTACT_EMAIL = "privacy@breatheonline.app"
 
 /** A single bullet-level entry within a policy section. */
@@ -80,6 +80,7 @@ internal val PRIVACY_SECTIONS: List<PolicySectionData> = listOf(
             PolicyItem.Bullet(PolicyItem.BoldPrefix("Fitbit and Google Fit", " — only if you connect them, to receive your sleep and heart data.")),
             PolicyItem.Bullet(PolicyItem.BoldPrefix("Resend", " — delivers our emails to you.")),
             PolicyItem.Bullet(PolicyItem.BoldPrefix("Jamendo", " — provides the music library. Tracks are streamed from its servers.")),
+            PolicyItem.Bullet(PolicyItem.BoldPrefix("Google Play", " — processes the Premium purchase. We never see your card or payment details; we store only that your account has Premium and the purchase reference Google gives us, to confirm it.")),
             PolicyItem.Plain("No data is shared with advertising networks, data brokers, or social media platforms."),
         )
     ),

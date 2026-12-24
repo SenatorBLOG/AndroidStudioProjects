@@ -55,12 +55,19 @@ internal fun withUnanalyzedNotes(insights: NlpInsights?, local: List<MeditationS
 class JournalViewModel @Inject constructor(
     private val apiService: ApiService,
     private val meditationRepository: MeditationRepository,
+    private val premiumRepository: com.breatheonline.breathe.data.repository.PremiumRepository,
 ) : ViewModel() {
+
+    /** AI insights from notes are a Premium feature. */
+    val premium: StateFlow<Boolean> = premiumRepository.premium
 
     private val _state = MutableStateFlow(JournalState())
     val state: StateFlow<JournalState> = _state.asStateFlow()
 
-    init { load() }
+    init {
+        load()
+        viewModelScope.launch { premiumRepository.refresh() }
+    }
 
     fun load() {
         viewModelScope.launch {

@@ -33,7 +33,8 @@ class GuestModeTest {
     private val dao = FakeMeditationDao()
     private val context = FakeContext()
     private val tokenManager = TokenManager(context)
-    private val repository = SessionRepository(MeditationRepository(dao), api, tokenManager, context)
+    private val repository = SessionRepository(MeditationRepository(dao), api, tokenManager, context,
+        com.breatheonline.breathe.data.repository.PremiumRepository(api, tokenManager))
     private val handler = SessionSaveHandler(repository, tokenManager, context)
 
     private suspend fun save(seconds: Int, feedback: SessionFeedback? = SessionFeedback()) =

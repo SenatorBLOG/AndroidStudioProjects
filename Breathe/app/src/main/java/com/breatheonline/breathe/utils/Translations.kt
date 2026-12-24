@@ -874,6 +874,60 @@ internal val TRANSLATIONS: Map<String, Translation> = mapOf(
         Translation("Лаунж", "Lounge"),
     "The AI coach is unavailable right now. Please try again later." to
         Translation("AI-тренер сейчас недоступен. Попробуйте позже.", "El coach de IA no está disponible ahora. Inténtalo más tarde."),
+    "Premium" to
+        Translation("Премиум", "Premium"),
+    "Premium forever" to
+        Translation("Премиум навсегда", "Premium para siempre"),
+    "Get Premium" to
+        Translation("Получить Премиум", "Obtener Premium"),
+    "Active" to
+        Translation("Активен", "Activo"),
+    "The price of one cup of coffee. Once, forever, no subscriptions." to
+        Translation("Цена одной чашки кофе. Один раз, навсегда, без подписок.", "El precio de una taza de café. Una vez, para siempre, sin suscripciones."),
+    "Unlimited AI coach" to
+        Translation("AI-тренер без лимита", "Coach de IA sin límite"),
+    "Talk as much as you need. Free accounts get 5 messages a day." to
+        Translation("Общайтесь сколько нужно. Бесплатно — 5 сообщений в день.", "Habla todo lo que necesites. La versión gratuita tiene 5 mensajes al día."),
+    "Sleep stories" to
+        Translation("Истории для сна", "Historias para dormir"),
+    "A new calm story every night, read aloud." to
+        Translation("Каждый вечер новая спокойная история, прочитанная вслух.", "Cada noche una nueva historia tranquila, leída en voz alta."),
+    "AI insights from your diary" to
+        Translation("AI-разбор дневника", "Análisis de IA de tu diario"),
+    "Themes and mood in your notes, explained." to
+        Translation("Темы и настроение ваших заметок — понятным языком.", "Temas y estado de ánimo de tus notas, explicados."),
+    "Buy for %1\$s" to
+        Translation("Купить за %1\$s", "Comprar por %1\$s"),
+    "Restore purchase" to
+        Translation("Восстановить покупку", "Restaurar compra"),
+    "Payment through Google Play. One time, no subscription, nothing charged later." to
+        Translation("Оплата через Google Play. Один раз, без подписки, больше ничего не спишется.", "Pago con Google Play. Una sola vez, sin suscripción, sin cobros posteriores."),
+    "Premium is active. Thank you!" to
+        Translation("Премиум активен. Спасибо!", "Premium está activo. ¡Gracias!"),
+    "Your payment is waiting for confirmation. Premium turns on as soon as it goes through." to
+        Translation("Платёж ожидает подтверждения. Премиум включится, как только он пройдёт.", "Tu pago está pendiente de confirmación. Premium se activará en cuanto se complete."),
+    "This purchase belongs to another Breathe account. Sign in with that account." to
+        Translation("Эта покупка привязана к другому аккаунту Breathe. Войдите в тот аккаунт.", "Esta compra pertenece a otra cuenta de Breathe. Inicia sesión con esa cuenta."),
+    "No purchase found on this Google account." to
+        Translation("На этом аккаунте Google покупка не найдена.", "No se encontró ninguna compra en esta cuenta de Google."),
+    "Google Play is not available right now. Try again later." to
+        Translation("Google Play сейчас недоступен. Попробуйте позже.", "Google Play no está disponible ahora. Inténtalo más tarde."),
+    "Premium isn't on sale yet. Check back soon." to
+        Translation("Премиум ещё не в продаже. Загляните чуть позже.", "Premium aún no está a la venta. Vuelve pronto."),
+    "Could not confirm the purchase. We'll try again automatically." to
+        Translation("Не удалось подтвердить покупку. Попробуем снова автоматически.", "No se pudo confirmar la compra. Lo intentaremos de nuevo automáticamente."),
+    "The purchase did not go through. Try again." to
+        Translation("Покупка не прошла. Попробуйте ещё раз.", "La compra no se completó. Inténtalo de nuevo."),
+    "5 free messages a day. Unlimited with Premium." to
+        Translation("5 бесплатных сообщений в день. Без лимита — в Премиум.", "5 mensajes gratis al día. Sin límite con Premium."),
+    "Resets in %1\$sh." to
+        Translation("Обновится через %1\$s ч.", "Se reinicia en %1\$s h."),
+    "Sleep stories are part of Premium." to
+        Translation("Истории для сна — часть Премиум.", "Las historias para dormir son parte de Premium."),
+    "AI insights from your notes are part of Premium." to
+        Translation("AI-разбор заметок — часть Премиум.", "El análisis de IA de tus notas es parte de Premium."),
+    "Unlimited AI coach, sleep stories and diary insights" to
+        Translation("AI-тренер без лимита, истории для сна и разбор дневника", "Coach de IA sin límite, historias para dormir y análisis del diario"),
 )
 
 /** A challenge title in the app language; titles the app does not know stay as the server sent them. */
