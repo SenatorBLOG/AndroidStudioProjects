@@ -60,7 +60,7 @@ class AuthFlowTest {
     fun `http codes map to readable messages`() = runTest(dispatcher) {
         assertEquals("Email or password is incorrect.", loginError(401))
         assertEquals("Too many attempts. Please wait a moment.", loginError(429))
-        assertEquals("Server error (503). Please try again later.", loginError(503))
+        assertEquals("Server error. Please try again later.", loginError(503))
     }
 
     @Test
@@ -96,8 +96,8 @@ class AuthFlowTest {
     }
 
     @Test
-    fun `unknown error body is truncated`() = runTest(dispatcher) {
-        assertEquals("x".repeat(120), loginError(418, "x".repeat(500)))
+    fun `an unknown error body is not shown to the user`() = runTest(dispatcher) {
+        assertEquals("Something went wrong. Please try again.", loginError(418, "x".repeat(500)))
     }
 
     @Test

@@ -82,8 +82,8 @@ class AuthRepository @Inject constructor(
                 409         -> "An account with this email already exists."
                 422         -> "Please check your inputs and try again."
                 429         -> "Too many attempts. Please wait a moment."
-                in 500..599 -> "Server error (${code()}). Please try again later."
-                else        -> rawBody?.take(120) ?: "Something went wrong (${code()})."
+                in 500..599 -> "Server error. Please try again later."
+                else        -> "Something went wrong. Please try again."
             }
         )
     }

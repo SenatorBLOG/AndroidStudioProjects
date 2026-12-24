@@ -1,6 +1,7 @@
 package com.breatheonline.breathe.viewmodel
 
 import com.breatheonline.breathe.utils.tr
+import com.breatheonline.breathe.utils.userMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.breatheonline.breathe.data.models.AuthResponse
@@ -44,7 +45,7 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             repository.login(email, password)
                 .onSuccess { _loginState.value = AuthUiState.Success(it) }
-                .onFailure { _loginState.value = AuthUiState.Error(it.message?.let { m -> tr(m) } ?: tr("Login failed")) }
+                .onFailure { _loginState.value = AuthUiState.Error(authMessage(it, "Login failed")) }
         }
     }
 
@@ -54,7 +55,7 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             repository.register(name, email, password)
                 .onSuccess { _registerState.value = AuthUiState.Success(it) }
-                .onFailure { _registerState.value = AuthUiState.Error(it.message?.let { m -> tr(m) } ?: tr("Registration failed")) }
+                .onFailure { _registerState.value = AuthUiState.Error(authMessage(it, "Registration failed")) }
         }
     }
 
@@ -64,7 +65,7 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             repository.loginWithGoogle(idToken)
                 .onSuccess { _loginState.value = AuthUiState.Success(it) }
-                .onFailure { _loginState.value = AuthUiState.Error(it.message ?: "Google Sign-In failed") }
+                .onFailure { _loginState.value = AuthUiState.Error(authMessage(it, "Google sign-in failed. Please try again.")) }
         }
     }
 
@@ -133,6 +134,10 @@ class AuthViewModel @Inject constructor(
     fun changeResetEmail() { _reset.value = ResetUi(email = _reset.value.email) }
 
     fun closeReset() { _reset.value = ResetUi() }
+
+    /** No internet → "No connection"; otherwise the repository's English message, translated. */
+    private fun authMessage(e: Throwable, fallback: String): String =
+        if (e is java.io.IOException) userMessage(e, tr(fallback)) else tr(e.message ?: fallback)
 
     fun setLoginError(message: String) { _loginState.value = AuthUiState.Error(message) }
 

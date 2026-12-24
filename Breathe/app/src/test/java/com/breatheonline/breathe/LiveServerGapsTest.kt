@@ -128,4 +128,18 @@ class LiveServerGapsTest {
             assertNotEquals(key, translate(key, "es"))
         }
     }
+
+    @Test
+    fun `sign-in and sign-up errors are translated`() {
+        val keys = listOf(
+            "Google sign-in failed. Please try again.", "Sign-in failed. Please try again.",
+            "This email may already have an account. Try signing in instead.", "Too many attempts. Please wait a moment.",
+            "Password must be at least 8 characters", "Server error. Please try again later.",
+            "Changes saved.", "Could not save. Try again later.", "That did not work. Try again later.",
+        )
+        for (key in keys) {
+            assertNotEquals(key, translate(key, "ru"))
+            assertNotEquals(key, translate(key, "es"))
+        }
+    }
 }

@@ -696,6 +696,20 @@ internal val TRANSLATIONS: Map<String, Translation> = mapOf(
         ),
     "Save" to
         Translation("Сохранить", "Guardar"),
+    "Google sign-in failed. Please try again." to
+        Translation("Не удалось войти через Google. Попробуйте ещё раз.", "No se pudo entrar con Google. Inténtalo de nuevo."),
+    "Sign-in failed. Please try again." to
+        Translation("Не удалось войти. Попробуйте ещё раз.", "No se pudo iniciar sesión. Inténtalo de nuevo."),
+    "This email may already have an account. Try signing in instead." to
+        Translation("Возможно, с этим email уже есть аккаунт. Попробуйте войти.", "Puede que este correo ya tenga una cuenta. Prueba a iniciar sesión."),
+    "Too many attempts. Please wait a moment." to
+        Translation("Слишком много попыток. Подождите немного.", "Demasiados intentos. Espera un momento."),
+    "Password must be at least 8 characters" to
+        Translation("Пароль должен быть не короче 8 символов", "La contraseña debe tener al menos 8 caracteres"),
+    "Valid email required" to
+        Translation("Введите правильный email", "Introduce un correo válido"),
+    "Server error. Please try again later." to
+        Translation("Ошибка сервера. Попробуйте позже.", "Error del servidor. Inténtalo más tarde."),
     "Changes saved." to
         Translation("Изменения сохранены.", "Cambios guardados."),
     "Could not save. Try again later." to
