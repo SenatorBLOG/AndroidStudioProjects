@@ -33,8 +33,8 @@ android {
         applicationId = "com.breatheonline.breathe"
         minSdk        = 26
         targetSdk     = 36
-        versionCode   = 4
-        versionName   = "1.0.1"
+        versionCode   = 5
+        versionName   = "1.1.0"
         manifestPlaceholders["appLabel"] = "@string/app_name"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
