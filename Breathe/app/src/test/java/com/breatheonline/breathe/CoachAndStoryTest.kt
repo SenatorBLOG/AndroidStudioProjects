@@ -1,5 +1,7 @@
 package com.breatheonline.breathe
 
+import com.breatheonline.breathe.data.repository.PremiumRepository
+
 import com.breatheonline.breathe.audio.StoryNarrator
 import com.breatheonline.breathe.data.api.ApiService
 import com.breatheonline.breathe.data.models.CoachMessageResponse
@@ -38,7 +40,8 @@ class CoachAndStoryTest {
 
     @Test
     fun `crisis message shows help and never reaches the AI`() {
-        val vm = AiCoachViewModel(fake<ApiService> { method, _ -> error("Unexpected API call: $method") })
+        val api = fake<ApiService> { method, _ -> error("Unexpected API call: $method") }
+        val vm = AiCoachViewModel(api, PremiumRepository(api, TokenManager(FakeContext())))
         val before = vm.state.value.messages
         vm.send("I want to die")
         assertTrue(vm.state.value.showCrisisHelp)
@@ -52,7 +55,7 @@ class CoachAndStoryTest {
         val api = fake<ApiService> { _, _ ->
             Response.success(CoachMessageResponse("Try box breathing.", null, 9, true))
         }
-        val vm = AiCoachViewModel(api)
+        val vm = AiCoachViewModel(api, PremiumRepository(api, TokenManager(FakeContext())))
         fun reply(n: Int) = vm.state.value.messages.filter { it.role == ChatRole.COACH }[n]
 
         vm.send("I feel tense")

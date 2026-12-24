@@ -39,6 +39,8 @@ data class AiCoachUiState(
     val limitReached:    Boolean           = false,
     /** The limit hit was Premium's safety cap, so there is nothing to offer. */
     val limitIsPremium:  Boolean           = false,
+    /** Premium accounts don't see a countdown of messages left. */
+    val premium:         Boolean           = false,
     val hoursUntilReset: Int               = 0,
     val messagesLeft:    Int?              = null,
     val showCrisisHelp:  Boolean           = false,
@@ -53,9 +55,15 @@ private val WELCOME_TEXT get() =
 @HiltViewModel
 class AiCoachViewModel @Inject constructor(
     private val apiService: ApiService,
+    premiumRepository: com.breatheonline.breathe.data.repository.PremiumRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AiCoachUiState())
+
+    init {
+        // Bought Premium while the free limit was showing: let the user write again
+        viewModelScope.launch { premiumRepository.premium.collect { p -> _state.update { it.withPremium(p) } } }
+    }
     val state: StateFlow<AiCoachUiState> = _state.asStateFlow()
 
     init { addCoachMessage(WELCOME_ID, WELCOME_TEXT, animate = true) }
@@ -175,3 +183,7 @@ class AiCoachViewModel @Inject constructor(
 /** True when the server says the limit hit belongs to a Premium account (its daily safety cap). */
 internal fun limitIsPremium(body: String?): Boolean =
     Regex(""""premium"\s*:\s*true""").containsMatchIn(body ?: "")
+
+/** Premium lifts the free daily limit at once; Premium's own safety cap stays until it resets. */
+internal fun AiCoachUiState.withPremium(premium: Boolean): AiCoachUiState =
+    copy(premium = premium, limitReached = limitReached && !(premium && !limitIsPremium))

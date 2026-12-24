@@ -5,6 +5,8 @@ import com.breatheonline.breathe.utils.translate
 import com.breatheonline.breathe.viewmodel.PREMIUM_STRINGS
 import com.breatheonline.breathe.viewmodel.StoryState
 import com.breatheonline.breathe.viewmodel.limitIsPremium
+import com.breatheonline.breathe.viewmodel.AiCoachUiState
+import com.breatheonline.breathe.viewmodel.withPremium
 import com.breatheonline.breathe.viewmodel.storyStateFor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -36,5 +38,17 @@ class PremiumUiTest {
             assertTrue("missing translation: $s", s in TRANSLATIONS)
             assertNotEquals("ru: $s", s, translate(s, "ru"))
         }
+    }
+
+    @Test
+    fun `buying Premium lifts the free coach limit right away`() {
+        val stuck = AiCoachUiState(limitReached = true, limitIsPremium = false)
+        assertFalse(stuck.withPremium(true).limitReached)
+        // "Unlimited" means no countdown of messages left
+        assertTrue(stuck.withPremium(true).premium)
+        assertFalse(stuck.withPremium(false).premium)
+        assertTrue(stuck.withPremium(false).limitReached)
+        // Premium's own safety cap stays until it resets
+        assertTrue(AiCoachUiState(limitReached = true, limitIsPremium = true).withPremium(true).limitReached)
     }
 }

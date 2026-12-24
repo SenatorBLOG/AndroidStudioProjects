@@ -61,5 +61,28 @@ const req = (m) => require(require.resolve(m, { paths: [API] }));
     }
     console.log('QA account restored with', qaSessions.length, 'sessions');
   }
-  app.listen(5000, '127.0.0.1', () => console.log('READY', { users: users.length, sessions: sessions.length }));
+  // Premium on this copy: the purchase token "test-token" counts as bought (there is no Google here),
+  // and two local-only switches for trying the screens:
+  //   curl -X POST "localhost:5000/_local/premium?email=a@b.c&on=1"
+  //   curl -X POST "localhost:5000/_local/coach-used?email=a@b.c&count=5"
+  const gp = req(API + '/services/googlePlay');
+  gp.getProductPurchase = async (productId, token) =>
+    token === 'test-token' ? { purchaseState: 0, acknowledgementState: 1, orderId: 'LOCAL' } : { purchaseState: 1, acknowledgementState: 0, orderId: null };
+  gp.acknowledge = async () => {};
+  const express = req('express');
+  const outer = express();
+  const byEmail = (q) => User.findOne({ email: String(q.email || '').toLowerCase() });
+  outer.post('/_local/premium', async (q, res) => {
+    const u = await byEmail(q.query); if (!u) return res.status(404).send('no such user');
+    u.premium = q.query.on === '1' ? { active: true, since: new Date(), source: 'local' } : { active: false };
+    await u.save(); res.send(`premium ${u.premium.active} for ${u.email}\n`);
+  });
+  outer.post('/_local/coach-used', async (q, res) => {
+    const u = await byEmail(q.query); if (!u) return res.status(404).send('no such user');
+    const midnight = new Date(); midnight.setHours(24, 0, 0, 0);
+    await mongoose.model('RateLimit').findOneAndUpdate({ key: `coach:user:${u._id}` }, { count: +q.query.count || 0, resetAt: midnight }, { upsert: true });
+    res.send(`coach used ${+q.query.count || 0} for ${u.email}\n`);
+  });
+  outer.use(app);
+  outer.listen(5000, '127.0.0.1', () => console.log('READY', { users: users.length, sessions: sessions.length }));
 })().catch((e) => { console.error(e); process.exit(1); });

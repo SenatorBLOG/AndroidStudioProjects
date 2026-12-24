@@ -145,7 +145,7 @@ fun AiCoachBottomSheet(
                         letterSpacing = 3.sp,
                         fontWeight    = FontWeight.Bold,
                     )
-                    state.messagesLeft?.let { left ->
+                    state.messagesLeft?.takeIf { !state.premium }?.let { left ->
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text  = tr("%1\$s left today", left),
