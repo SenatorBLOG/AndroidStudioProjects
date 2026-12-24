@@ -42,11 +42,19 @@ private val HEALTH_RATIONALE_ACTIONS = setOf(
 class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var healthSync: HealthConnectSync
+    @Inject lateinit var premium: com.breatheonline.breathe.data.repository.PremiumRepository
+    @Inject lateinit var billing: com.breatheonline.breathe.billing.BillingClientWrapper
+    @Inject lateinit var tokenManager: com.breatheonline.breathe.utils.TokenManager
 
     override fun onStart() {
         super.onStart()
         // Keeps the website's health numbers current; quiet when not allowed or synced recently
         lifecycleScope.launch { runCatching { healthSync.syncIfDue() } }
+        // Premium: read it from the account, and hand any purchase the server hasn't confirmed yet
+        if (tokenManager.isLoggedIn()) lifecycleScope.launch {
+            runCatching { premium.refresh() }
+            runCatching { billing.syncOwned() }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

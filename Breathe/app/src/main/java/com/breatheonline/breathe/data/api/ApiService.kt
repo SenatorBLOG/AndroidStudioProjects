@@ -109,6 +109,9 @@ interface ApiService {
 
     // ── Journal / NLP ─────────────────────────────────────────────────────────
 
+    @POST("billing/google-play/verify")
+    suspend fun verifyGooglePlay(@Body body: com.breatheonline.breathe.data.models.VerifyPurchaseRequest): Response<com.breatheonline.breathe.data.models.VerifyPurchaseResponse>
+
     @GET("nlp/insights")
     suspend fun getNlpInsights(): Response<NlpInsights>
 

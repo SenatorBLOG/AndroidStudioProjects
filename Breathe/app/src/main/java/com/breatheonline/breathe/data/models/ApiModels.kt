@@ -35,6 +35,8 @@ data class User(
     @SerializedName("achievements") val achievements: List<EarnedBadge>? = null,
     /** "password" or "google"; Google accounts have no password to change. */
     @SerializedName("authType")     val authType: String? = null,
+    /** Premium bought once with Google Play; the server decides. */
+    @SerializedName("premium")      val premium: Boolean = false,
 )
 
 data class EarnedBadge(
@@ -457,4 +459,16 @@ data class HealthConnectImportRequest(
     val sleep:     List<SleepDayDto>,
     val hrv:       List<HrvDayDto>,
     val heartRate: List<HrDayDto>,
+)
+
+// ── Premium ───────────────────────────────────────────────────────────────────
+
+data class VerifyPurchaseRequest(
+    @SerializedName("productId")     val productId:     String,
+    @SerializedName("purchaseToken") val purchaseToken: String,
+)
+
+data class VerifyPurchaseResponse(
+    @SerializedName("premium") val premium: Boolean = false,
+    @SerializedName("pending") val pending: Boolean = false,
 )
