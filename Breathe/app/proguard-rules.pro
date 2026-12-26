@@ -35,6 +35,15 @@
 # Keep all data classes serialized/deserialized by Gson
 -keep class com.breatheonline.breathe.data.models.** { *; }
 -keepclassmembers class com.breatheonline.breathe.data.models.** { *; }
+# Request bodies that live outside data.models. Without these R8 renames the fields
+# (and drops @SerializedName), so the server gets {"a": ...}: Google sign-in and the
+# Health Connect upload broke in the Play build.
+-keep class com.breatheonline.breathe.data.api.GoogleLoginRequest { *; }
+-keep class com.breatheonline.breathe.data.health.HealthUpload { *; }
+-keep class com.breatheonline.breathe.data.health.StepsDayDto { *; }
+-keepclassmembers class * {
+    @com.google.gson.annotations.SerializedName <fields>;
+}
 
 # ── Hilt / Dagger ─────────────────────────────────────────────────────────────
 -keep class dagger.hilt.** { *; }
