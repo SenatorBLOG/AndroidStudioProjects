@@ -954,5 +954,5 @@
         <item quantity="other">%d minutes</item>
     </plurals>
     <string name="instagram_title">Breathe on Instagram</string>
-    <string name="instagram_subtitle">Breathing practices every day</string>
+    <string name="instagram_subtitle">Short breathing exercises you can follow right in the feed.</string>
 </resources>

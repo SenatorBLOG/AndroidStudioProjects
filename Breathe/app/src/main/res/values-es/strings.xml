@@ -924,5 +924,5 @@
         <item quantity="other">%d minutos</item>
     </plurals>
     <string name="instagram_title">Breathe en Instagram</string>
-    <string name="instagram_subtitle">Prácticas de respiración cada día</string>
+    <string name="instagram_subtitle">Ejercicios de respiración cortos que puedes seguir en el propio feed.</string>
 </resources>

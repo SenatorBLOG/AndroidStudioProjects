@@ -598,7 +598,7 @@ private fun QuickNavSection(
         NavCard(
             icon     = Lucide.Instagram,
             title    = stringResource(R.string.instagram_title),
-            subtitle = stringResource(R.string.instagram_subtitle) + " · " + com.breatheonline.breathe.ui.components.INSTAGRAM_HANDLE,
+            subtitle = com.breatheonline.breathe.ui.components.INSTAGRAM_HANDLE + " · " + stringResource(R.string.instagram_subtitle),
             colors   = colors,
             modifier = Modifier.fillMaxWidth(),
             onClick  = { com.breatheonline.breathe.ui.components.openInstagram(context, "profile") },
