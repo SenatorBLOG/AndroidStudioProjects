@@ -78,6 +78,8 @@ data class RemoteSession(
     @SerializedName("notes")            val notes:            String? = null,
     @SerializedName("technique")        val technique:        String? = null,
     @SerializedName("sessionDate")      val sessionDate:      String? = null,
+    /** false when the user skipped the rating on the website: the moods are placeholders then. */
+    @SerializedName("feedbackSubmitted") val feedbackSubmitted: Boolean? = null,
     @SerializedName("newAchievements")  val newAchievements:  List<UnlockedAchievement>? = null,
 ) {
     /** The server sends minutes in [sessionLength] and has no [duration] field. */
@@ -123,6 +125,8 @@ data class CreateSessionRequest(
     /** Phone's offset from UTC (minutes east) at the session's moment: the server runs in UTC
      *  and needs it for Early Bird / Night Owl and day streaks. */
     @SerializedName("utcOffsetMinutes") val utcOffsetMinutes: Int? = null,
+    /** false = the rating was skipped, so the server keeps this session out of mood averages. */
+    @SerializedName("feedbackSubmitted") val feedbackSubmitted: Boolean? = null,
 )
 
 // ── Journal / NLP ─────────────────────────────────────────────────────────────

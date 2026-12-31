@@ -168,6 +168,9 @@ data class StatsState(
     val sleepStats:             SleepStats        = SleepStats(),
     val sleepInsight:           String            = "",
     val sleepInsightFeedback:   Int?              = null,
+    // Progress: badges the account has earned, and whether the last sync with the server failed
+    val earnedBadges:           Set<String>       = emptySet(),
+    val syncFailed:             Boolean           = false,
 )
 
 // ── ViewModel ──────────────────────────────────────────────────────────────────
@@ -219,8 +222,11 @@ class StatsViewModel @Inject constructor(
     }
 
     private suspend fun fetchRemote() {
-        runCatching { sessionRepository.sync() }
-        _state.update { it.copy(isLoading = false) }
+        val synced = runCatching { sessionRepository.sync() }.isSuccess
+        _state.update { it.copy(isLoading = false, syncFailed = !synced) }
+        val earned = com.breatheonline.breathe.utils.loadWebsiteBadges(apiService)
+            .filter { it.unlocked }.map { it.id }.toSet()
+        if (earned.isNotEmpty()) _state.update { it.copy(earnedBadges = earned) }
     }
 
     fun refresh() = viewModelScope.launch { fetchRemote() }

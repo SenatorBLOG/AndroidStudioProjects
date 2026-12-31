@@ -161,6 +161,28 @@ class SessionSyncTest {
         assertEquals(0, dao.rows.value.size)
     }
 
+    @Test
+    fun `a rated session tells the server it was rated, a skipped one that it was not`() = runTest {
+        repository.add(local().copy(moodBefore = 4, moodAfter = 7))
+        repository.add(local(date = NIGHT_MS + 60_000))
+        repository.sync()
+
+        assertEquals(listOf(true, false), uploads.map { it.feedbackSubmitted })
+    }
+
+    @Test
+    fun `placeholder moods of a rating skipped on the website are not taken as answers`() = runTest {
+        serverSessions += remote("web").copy(moodBefore = 5, moodAfter = 5, feedbackSubmitted = false)
+        serverSessions += remote("rated", date = "2026-01-11T06:30:15Z").copy(moodBefore = 3, moodAfter = 8, feedbackSubmitted = true)
+        repository.sync()
+
+        val rows = dao.rows.value.sortedBy { it.date }
+        assertNull(rows[0].moodBefore)
+        assertNull(rows[0].moodAfter)
+        assertEquals(3, rows[1].moodBefore)
+        assertEquals(8, rows[1].moodAfter)
+    }
+
     // ── Plan ──────────────────────────────────────────────────────────────────
 
     @Test

@@ -832,4 +832,95 @@
         <item quantity="many">%d entradas</item>
         <item quantity="other">%d entradas</item>
     </plurals>
+
+    <!-- Progress (same texts as the website's Progress page) -->
+    <string name="progress_title">Tu progreso</string>
+    <string name="progress_first_title">Tu progreso empieza con una sesión</string>
+    <string name="progress_first_text">Elige lo que necesitas ahora. Con dos minutos basta.</string>
+    <string name="progress_first_calm">Calmarme</string>
+    <string name="progress_first_sleep">Dormir</string>
+    <string name="progress_first_focus">Concentrarme</string>
+    <string name="progress_first_tip">Al final, valora tu ánimo. Tras unas sesiones verás aquí qué técnica te ayuda y a qué hora del día.</string>
+    <string name="progress_today_first">Tu primera sesión dura unos dos minutos.</string>
+    <string name="progress_today_restart">Una sesión corta hoy inicia una nueva racha.</string>
+    <string name="progress_streak_today">Hoy ya cuenta.</string>
+    <string name="progress_streak_keep">Practica hoy para mantener la racha.</string>
+    <string name="progress_streak_none">Practica hoy para empezar una racha.</string>
+    <string name="progress_today">Hoy</string>
+    <string name="progress_start">Empezar</string>
+    <string name="progress_start_named">Empezar: %1$s</string>
+    <string name="progress_see">Ver mi progreso</string>
+    <string name="progress_reason_best">Es la que más ha mejorado tu ánimo.</string>
+    <string name="progress_reason_morning">Un ritmo parejo para empezar la mañana.</string>
+    <string name="progress_reason_afternoon">Una cuenta estable para la mitad del día.</string>
+    <string name="progress_reason_evening">Una exhalación larga para bajar el ritmo antes de dormir.</string>
+    <string name="progress_reason_night">Una exhalación larga para calmarte.</string>
+    <string name="progress_by_technique">Qué técnica te ayuda</string>
+    <string name="progress_by_part">Cuándo te ayuda más</string>
+    <string name="progress_best_technique">%1$s es la que más mejora tu ánimo: +%2$s de media.</string>
+    <string name="progress_technique_soon">Valora tu ánimo después de cada sesión. Con tres valoraciones en dos técnicas verás cuál te ayuda más.</string>
+    <string name="progress_technique_none">Las sesiones nuevas recuerdan su técnica. Haz y valora algunas, y la comparación aparecerá aquí.</string>
+    <string name="progress_part_soon">Valora tu ánimo a distintas horas para ver cuándo te ayuda más la práctica.</string>
+    <string name="progress_best_part">Tu ánimo mejora más %1$s: +%2$s de media.</string>
+    <string name="progress_part_morning">Mañana</string>
+    <string name="progress_part_afternoon">Tarde</string>
+    <string name="progress_part_evening">Noche</string>
+    <string name="progress_part_night">Madrugada</string>
+    <string name="progress_part_in_morning">por la mañana</string>
+    <string name="progress_part_in_afternoon">por la tarde</string>
+    <string name="progress_part_in_evening">por la noche</string>
+    <string name="progress_part_in_night">de madrugada</string>
+    <string name="progress_mood_from_to">ánimo %1$s → %2$s, %3$d valoraciones</string>
+    <string name="progress_last30">Últimos 30 días</string>
+    <string name="progress_time_practised">Tiempo de práctica</string>
+    <string name="progress_sessions">Sesiones</string>
+    <string name="progress_days_practised">Días con práctica</string>
+    <string name="progress_of_days">%1$d de 30</string>
+    <string name="progress_was_before">%1$s en los 30 días anteriores</string>
+    <string name="progress_next_badges">Próximas insignias</string>
+    <string name="progress_all_badges">Ya tienes todas las insignias de sesiones y rachas.</string>
+    <string name="progress_of_goal">%1$d de %2$d</string>
+    <string name="progress_see_badges">Ver todas las insignias</string>
+    <string name="progress_load_error">Tus sesiones no se sincronizaron. Están a salvo en este teléfono: revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="progress_all_charts">Todos los gráficos</string>
+    <string name="progress_retry">Intentar de nuevo</string>
+    <string name="progress_tech_box">Respiración cuadrada</string>
+    <string name="progress_tech_478">Respiración 4-7-8</string>
+    <string name="progress_tech_coherent">Respiración coherente</string>
+    <string name="progress_tech_belly">Respiración abdominal</string>
+    <string name="progress_tech_wimhof">Wim Hof</string>
+    <string name="progress_tech_alternate">Respiración alterna</string>
+    <string name="progress_tech_deep">Exhalación larga</string>
+    <string name="progress_tech_energy">Respiración energizante</string>
+    <string name="progress_tech_morning">Respiración matutina</string>
+    <string name="progress_tech_balanced">Respiración equilibrada</string>
+    <string name="progress_tech_custom">Tu propio ritmo</string>
+    <plurals name="progress_streak">
+        <item quantity="one">%d día seguido</item>
+        <item quantity="other">%d días seguidos</item>
+    </plurals>
+    <plurals name="progress_today_done">
+        <item quantity="one">Ya practicaste hoy. Primer día de una nueva racha.</item>
+        <item quantity="other">Ya practicaste hoy. Llevas %d días seguidos.</item>
+    </plurals>
+    <plurals name="progress_today_keep">
+        <item quantity="one">Practicaste ayer. Con una sesión hoy serán dos días seguidos.</item>
+        <item quantity="other">Una sesión hoy mantiene tu racha de %d días.</item>
+    </plurals>
+    <plurals name="progress_longest">
+        <item quantity="one">Tu racha más larga es de %d día.</item>
+        <item quantity="other">Tu racha más larga es de %d días.</item>
+    </plurals>
+    <plurals name="progress_calendar_summary">
+        <item quantity="one">%1$d día con práctica en las últimas %2$d semanas</item>
+        <item quantity="other">%1$d días con práctica en las últimas %2$d semanas</item>
+    </plurals>
+    <plurals name="progress_more_ratings">
+        <item quantity="one">falta %d sesión valorada para comparar</item>
+        <item quantity="other">faltan %d sesiones valoradas para comparar</item>
+    </plurals>
+    <plurals name="progress_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
 </resources>

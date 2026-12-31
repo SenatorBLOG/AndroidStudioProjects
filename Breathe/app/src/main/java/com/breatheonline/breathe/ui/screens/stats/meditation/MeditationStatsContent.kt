@@ -65,6 +65,8 @@ import java.time.format.DateTimeFormatter
 @Composable
 internal fun MeditationStatsContent(
     state: StatsState,
+    sessions: List<com.breatheonline.breathe.data.models.MeditationSession>,
+    onRetrySync: () -> Unit,
     period: Int,
     onPeriodSelect: (Int) -> Unit,
     colors: AppColors,
@@ -81,6 +83,22 @@ internal fun MeditationStatsContent(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 4.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        // ── Progress, as on the website: streak, what helps, last 30 days, next badges ──
+        progressItems(
+            sessions      = sessions,
+            earned        = state.earnedBadges,
+            syncFailed    = state.syncFailed,
+            onRetry       = onRetrySync,
+            colors        = colors,
+            navController = navController,
+        )
+
+        // Newcomers get the first-session card above instead of charts full of zeros.
+        if (sessions.isNotEmpty()) {
+        item {
+            MeditationSectionLabel(stringResource(R.string.progress_all_charts).uppercase(), colors)
+        }
+
         // ── Period tabs ───────────────────────────────────────────────────
         item {
             MeditationPeriodTabs(selected = period, onSelect = onPeriodSelect, colors = colors)
@@ -152,6 +170,8 @@ internal fun MeditationStatsContent(
             item {
                 NlpSection(nlp = nlp, colors = colors, navController = navController)
             }
+        }
+
         }
 
         // ── Quick links ───────────────────────────────────────────────────

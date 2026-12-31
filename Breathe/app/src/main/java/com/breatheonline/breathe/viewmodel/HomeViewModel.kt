@@ -27,6 +27,8 @@ data class HomeUiState(
     val currentStreak: Int = 0,
     val restingHeartRate: Int? = null,
     val lastSleepHours: Double? = null,
+    /** All sessions on this phone (Room mirrors the server): feeds the Today card. */
+    val sessions: List<com.breatheonline.breathe.data.models.MeditationSession> = emptyList(),
 )
 
 @HiltViewModel
@@ -77,7 +79,7 @@ class HomeViewModel @Inject constructor(
                     .sumOf { it.duration } / 60
                 val dates = sessions.map { epochToDate(it.date, zone) }.toSet()
                 val streak = SessionCalculations.computeCurrentStreak(dates, today)
-                _state.update { it.copy(todayMinutes = todayMinutes, currentStreak = streak) }
+                _state.update { it.copy(todayMinutes = todayMinutes, currentStreak = streak, sessions = sessions) }
             }
         }
     }

@@ -42,6 +42,7 @@ fun StatsScreen(
     viewModel: StatsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val sessions by viewModel.sessions.collectAsState()
     var period by rememberSaveable { mutableStateOf(0) }  // 0=Week 1=Month 2=Year
     var topTab by remember { mutableStateOf(initialTab) }  // 0=Meditation 1=Sleep
 
@@ -74,6 +75,8 @@ fun StatsScreen(
             } else {
                 MeditationStatsContent(
                     state         = state,
+                    sessions      = sessions,
+                    onRetrySync   = { viewModel.refresh() },
                     period        = period,
                     onPeriodSelect = { period = it },
                     colors        = colors,

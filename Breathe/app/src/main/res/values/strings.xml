@@ -862,4 +862,95 @@
         <item quantity="one">%d entry</item>
         <item quantity="other">%d entries</item>
     </plurals>
+
+    <!-- Progress (same texts as the website's Progress page) -->
+    <string name="progress_title">Your progress</string>
+    <string name="progress_first_title">Your progress starts with one session</string>
+    <string name="progress_first_text">Pick what you need right now. Two minutes is enough.</string>
+    <string name="progress_first_calm">Calm down</string>
+    <string name="progress_first_sleep">Fall asleep</string>
+    <string name="progress_first_focus">Concentrate</string>
+    <string name="progress_first_tip">Rate your mood at the end. After a few sessions this screen shows which technique helps you, and at what time of day.</string>
+    <string name="progress_today_first">Your first session takes about two minutes.</string>
+    <string name="progress_today_restart">A short session today starts a new streak.</string>
+    <string name="progress_streak_today">Today is done.</string>
+    <string name="progress_streak_keep">Practise today to keep it going.</string>
+    <string name="progress_streak_none">Practise today to start a streak.</string>
+    <string name="progress_today">Today</string>
+    <string name="progress_start">Start</string>
+    <string name="progress_start_named">Start: %1$s</string>
+    <string name="progress_see">See your progress</string>
+    <string name="progress_reason_best">Your mood has risen the most after this one.</string>
+    <string name="progress_reason_morning">An even rhythm to start the morning.</string>
+    <string name="progress_reason_afternoon">A steady count for the middle of the day.</string>
+    <string name="progress_reason_evening">A long exhale to wind down for the night.</string>
+    <string name="progress_reason_night">A long exhale to help you settle.</string>
+    <string name="progress_by_technique">Which technique helps you</string>
+    <string name="progress_by_part">When it helps you</string>
+    <string name="progress_best_technique">%1$s lifts your mood the most: +%2$s on average.</string>
+    <string name="progress_technique_soon">Rate your mood after a session. With three ratings for two techniques you will see which one helps more.</string>
+    <string name="progress_technique_none">New sessions remember their technique. Do and rate a few, and the comparison appears here.</string>
+    <string name="progress_part_soon">Rate your mood at different times of day to see when practice helps you most.</string>
+    <string name="progress_best_part">Your mood rises most in the %1$s: +%2$s on average.</string>
+    <string name="progress_part_morning">Morning</string>
+    <string name="progress_part_afternoon">Afternoon</string>
+    <string name="progress_part_evening">Evening</string>
+    <string name="progress_part_night">Night</string>
+    <string name="progress_part_in_morning">morning</string>
+    <string name="progress_part_in_afternoon">afternoon</string>
+    <string name="progress_part_in_evening">evening</string>
+    <string name="progress_part_in_night">night</string>
+    <string name="progress_mood_from_to">mood %1$s → %2$s, rated %3$d times</string>
+    <string name="progress_last30">Last 30 days</string>
+    <string name="progress_time_practised">Time practised</string>
+    <string name="progress_sessions">Sessions</string>
+    <string name="progress_days_practised">Days with practice</string>
+    <string name="progress_of_days">%1$d of 30</string>
+    <string name="progress_was_before">%1$s in the 30 days before</string>
+    <string name="progress_next_badges">Next badges</string>
+    <string name="progress_all_badges">You have earned every session and streak badge.</string>
+    <string name="progress_of_goal">%1$d of %2$d</string>
+    <string name="progress_see_badges">See all badges</string>
+    <string name="progress_load_error">Your sessions didn’t sync. They are safe on this phone; check your connection and try again.</string>
+    <string name="progress_all_charts">All charts</string>
+    <string name="progress_retry">Try again</string>
+    <string name="progress_tech_box">Box breathing</string>
+    <string name="progress_tech_478">4-7-8 breathing</string>
+    <string name="progress_tech_coherent">Coherent breathing</string>
+    <string name="progress_tech_belly">Belly breathing</string>
+    <string name="progress_tech_wimhof">Wim Hof</string>
+    <string name="progress_tech_alternate">Alternate nostril</string>
+    <string name="progress_tech_deep">Long exhale</string>
+    <string name="progress_tech_energy">Energizing breath</string>
+    <string name="progress_tech_morning">Morning breath</string>
+    <string name="progress_tech_balanced">Balanced breath</string>
+    <string name="progress_tech_custom">Your own rhythm</string>
+    <plurals name="progress_streak">
+        <item quantity="one">%d day in a row</item>
+        <item quantity="other">%d days in a row</item>
+    </plurals>
+    <plurals name="progress_today_done">
+        <item quantity="one">You have practised today. Day one of a new streak.</item>
+        <item quantity="other">You have practised today. That’s %d days in a row.</item>
+    </plurals>
+    <plurals name="progress_today_keep">
+        <item quantity="one">You practised yesterday. A session today makes it two days in a row.</item>
+        <item quantity="other">One session today keeps your %d-day streak going.</item>
+    </plurals>
+    <plurals name="progress_longest">
+        <item quantity="one">Your longest run is %d day.</item>
+        <item quantity="other">Your longest run is %d days.</item>
+    </plurals>
+    <plurals name="progress_calendar_summary">
+        <item quantity="one">%1$d day with practice in the last %2$d weeks</item>
+        <item quantity="other">%1$d days with practice in the last %2$d weeks</item>
+    </plurals>
+    <plurals name="progress_more_ratings">
+        <item quantity="one">%d more rated session to compare</item>
+        <item quantity="other">%d more rated sessions to compare</item>
+    </plurals>
+    <plurals name="progress_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
 </resources>

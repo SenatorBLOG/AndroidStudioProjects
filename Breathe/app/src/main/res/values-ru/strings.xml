@@ -868,4 +868,109 @@
         <item quantity="many">%d записей</item>
         <item quantity="other">%d записи</item>
     </plurals>
+
+    <!-- Progress (same texts as the website's Progress page) -->
+    <string name="progress_title">Ваш прогресс</string>
+    <string name="progress_first_title">Прогресс начинается с одной сессии</string>
+    <string name="progress_first_text">Выберите, что нужно прямо сейчас. Двух минут достаточно.</string>
+    <string name="progress_first_calm">Успокоиться</string>
+    <string name="progress_first_sleep">Уснуть</string>
+    <string name="progress_first_focus">Сосредоточиться</string>
+    <string name="progress_first_tip">В конце оцените настроение. Через несколько сессий здесь будет видно, какая техника помогает именно Вам и в какое время дня.</string>
+    <string name="progress_today_first">Первая сессия займёт около двух минут.</string>
+    <string name="progress_today_restart">Короткая сессия сегодня начнёт новую серию.</string>
+    <string name="progress_streak_today">Сегодня уже засчитано.</string>
+    <string name="progress_streak_keep">Позанимайтесь сегодня, чтобы не прервать серию.</string>
+    <string name="progress_streak_none">Позанимайтесь сегодня, чтобы начать серию.</string>
+    <string name="progress_today">Сегодня</string>
+    <string name="progress_start">Начать</string>
+    <string name="progress_start_named">Начать: %1$s</string>
+    <string name="progress_see">Мой прогресс</string>
+    <string name="progress_reason_best">После этой техники Ваше настроение растёт сильнее всего.</string>
+    <string name="progress_reason_morning">Ровный ритм для начала дня.</string>
+    <string name="progress_reason_afternoon">Спокойный счёт для середины дня.</string>
+    <string name="progress_reason_evening">Длинный выдох помогает замедлиться к ночи.</string>
+    <string name="progress_reason_night">Длинный выдох помогает успокоиться.</string>
+    <string name="progress_by_technique">Какая техника помогает Вам</string>
+    <string name="progress_by_part">Когда помогает лучше</string>
+    <string name="progress_best_technique">Сильнее всего настроение поднимает «%1$s»: в среднем +%2$s.</string>
+    <string name="progress_technique_soon">Оценивайте настроение после сессии. Когда у двух техник будет по три оценки, станет видно, какая помогает лучше.</string>
+    <string name="progress_technique_none">Новые сессии запоминают технику. Проведите и оцените несколько, и здесь появится сравнение.</string>
+    <string name="progress_part_soon">Оценивайте настроение в разное время дня, и станет видно, когда практика помогает больше.</string>
+    <string name="progress_best_part">Сильнее всего настроение растёт %1$s: в среднем +%2$s.</string>
+    <string name="progress_part_morning">Утро</string>
+    <string name="progress_part_afternoon">День</string>
+    <string name="progress_part_evening">Вечер</string>
+    <string name="progress_part_night">Ночь</string>
+    <string name="progress_part_in_morning">утром</string>
+    <string name="progress_part_in_afternoon">днём</string>
+    <string name="progress_part_in_evening">вечером</string>
+    <string name="progress_part_in_night">ночью</string>
+    <string name="progress_mood_from_to">настроение %1$s → %2$s, оценок: %3$d</string>
+    <string name="progress_last30">Последние 30 дней</string>
+    <string name="progress_time_practised">Время практики</string>
+    <string name="progress_sessions">Сессии</string>
+    <string name="progress_days_practised">Дни с практикой</string>
+    <string name="progress_of_days">%1$d из 30</string>
+    <string name="progress_was_before">за 30 дней до этого: %1$s</string>
+    <string name="progress_next_badges">Ближайшие достижения</string>
+    <string name="progress_all_badges">Все достижения за сессии и серии уже получены.</string>
+    <string name="progress_of_goal">%1$d из %2$d</string>
+    <string name="progress_see_badges">Все достижения</string>
+    <string name="progress_load_error">Сессии не синхронизировались. На телефоне они сохранены: проверьте интернет и попробуйте ещё раз.</string>
+    <string name="progress_all_charts">Все графики</string>
+    <string name="progress_retry">Попробовать ещё раз</string>
+    <string name="progress_tech_box">Квадратное дыхание</string>
+    <string name="progress_tech_478">Дыхание 4-7-8</string>
+    <string name="progress_tech_coherent">Когерентное дыхание</string>
+    <string name="progress_tech_belly">Дыхание животом</string>
+    <string name="progress_tech_wimhof">Вим Хоф</string>
+    <string name="progress_tech_alternate">Попеременное дыхание</string>
+    <string name="progress_tech_deep">Длинный выдох</string>
+    <string name="progress_tech_energy">Бодрящее дыхание</string>
+    <string name="progress_tech_morning">Утреннее дыхание</string>
+    <string name="progress_tech_balanced">Ровное дыхание</string>
+    <string name="progress_tech_custom">Свой ритм</string>
+    <plurals name="progress_streak">
+        <item quantity="one">%d день подряд</item>
+        <item quantity="few">%d дня подряд</item>
+        <item quantity="many">%d дней подряд</item>
+        <item quantity="other">%d дня подряд</item>
+    </plurals>
+    <plurals name="progress_today_done">
+        <item quantity="one">Сегодня Вы уже занимались. %d день подряд.</item>
+        <item quantity="few">Сегодня Вы уже занимались. %d дня подряд.</item>
+        <item quantity="many">Сегодня Вы уже занимались. %d дней подряд.</item>
+        <item quantity="other">Сегодня Вы уже занимались. %d дня подряд.</item>
+    </plurals>
+    <plurals name="progress_today_keep">
+        <item quantity="one">Одна сессия сегодня продолжит серию: уже %d день подряд.</item>
+        <item quantity="few">Одна сессия сегодня продолжит серию: уже %d дня подряд.</item>
+        <item quantity="many">Одна сессия сегодня продолжит серию: уже %d дней подряд.</item>
+        <item quantity="other">Одна сессия сегодня продолжит серию: уже %d дня подряд.</item>
+    </plurals>
+    <plurals name="progress_longest">
+        <item quantity="one">Самая длинная серия: %d день.</item>
+        <item quantity="few">Самая длинная серия: %d дня.</item>
+        <item quantity="many">Самая длинная серия: %d дней.</item>
+        <item quantity="other">Самая длинная серия: %d дня.</item>
+    </plurals>
+    <plurals name="progress_calendar_summary">
+        <item quantity="one">%1$d день с практикой за последние %2$d нед.</item>
+        <item quantity="few">%1$d дня с практикой за последние %2$d нед.</item>
+        <item quantity="many">%1$d дней с практикой за последние %2$d нед.</item>
+        <item quantity="other">%1$d дня с практикой за последние %2$d нед.</item>
+    </plurals>
+    <plurals name="progress_more_ratings">
+        <item quantity="one">для сравнения нужна ещё %d оценка</item>
+        <item quantity="few">для сравнения нужны ещё %d оценки</item>
+        <item quantity="many">для сравнения нужно ещё %d оценок</item>
+        <item quantity="other">для сравнения нужно ещё %d оценки</item>
+    </plurals>
+    <plurals name="progress_minutes">
+        <item quantity="one">%d минута</item>
+        <item quantity="few">%d минуты</item>
+        <item quantity="many">%d минут</item>
+        <item quantity="other">%d минуты</item>
+    </plurals>
 </resources>

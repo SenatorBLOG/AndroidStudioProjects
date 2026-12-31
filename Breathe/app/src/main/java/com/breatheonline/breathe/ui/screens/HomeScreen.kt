@@ -291,7 +291,21 @@ fun HomeScreen(
             }
         }
 
-        item(key = "spacer_after_header") { Spacer(Modifier.height(24.dp)) }
+        item(key = "spacer_after_header") { Spacer(Modifier.height(20.dp)) }
+
+        // ── Today: the user's day and a technique to start, as on the website ──
+        item(key = "today_card") {
+            AnimatedVisibility(visible = visible, enter = enter120) {
+                TodayCard(
+                    sessions = state.sessions,
+                    colors   = colors,
+                    onStart  = { navController.navigate(Route.breathe(it)) },
+                    onProgress = { navController.navigate(Route.history()) },
+                )
+            }
+        }
+
+        item(key = "spacer_after_today") { Spacer(Modifier.height(24.dp)) }
 
 
 
@@ -667,5 +681,44 @@ private fun HeroTechniqueCard(
             tint               = colors.primary,
             modifier           = Modifier.size(18.dp),
         )
+    }
+}
+
+@Composable
+private fun TodayCard(
+    sessions: List<com.breatheonline.breathe.data.models.MeditationSession>,
+    colors: AppColors,
+    onStart: (String) -> Unit,
+    onProgress: () -> Unit,
+) {
+    val now = remember(sessions) { java.time.ZonedDateTime.now() }
+    val suggestion = remember(sessions) { com.breatheonline.breathe.utils.ProgressInsights.suggestTechnique(sessions, now) }
+    com.breatheonline.breathe.ui.components.ProgressCard(colors) {
+        Text(
+            com.breatheonline.breathe.ui.components.todayLine(sessions, now),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.subtitle,
+        )
+        if (sessions.isNotEmpty()) com.breatheonline.breathe.ui.components.WeekStrip(sessions, now, colors)
+        Column {
+            Text(
+                com.breatheonline.breathe.ui.components.techniqueName(suggestion.technique),
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.title,
+            )
+            Text(
+                com.breatheonline.breathe.ui.components.suggestionReason(suggestion.reason),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.subtitle,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            com.breatheonline.breathe.ui.components.StartPill(stringResource(R.string.progress_start), colors) {
+                onStart(suggestion.technique)
+            }
+            if (sessions.isNotEmpty()) {
+                com.breatheonline.breathe.ui.components.StartPill(stringResource(R.string.progress_see), colors, quiet = true, onClick = onProgress)
+            }
+        }
     }
 }

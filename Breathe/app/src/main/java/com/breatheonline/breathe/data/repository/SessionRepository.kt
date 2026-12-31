@@ -124,6 +124,7 @@ private fun MeditationSession.toRequest(): CreateSessionRequest {
         noiseLevel       = noiseLevel,
         technique        = type.take(40),
         utcOffsetMinutes = utcOffsetMinutesAt(date),
+        feedbackSubmitted = moodBefore != null || moodAfter != null,
     )
 }
 

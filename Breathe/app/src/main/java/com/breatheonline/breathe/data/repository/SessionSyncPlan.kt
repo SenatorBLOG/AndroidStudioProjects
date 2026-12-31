@@ -71,23 +71,27 @@ internal fun planSessionSync(
 internal fun RemoteSession.epochMillis(): Long? =
     runCatching { Instant.parse(effectiveDate).toEpochMilli() }.getOrNull()
 
-private fun RemoteSession.toLocal(time: Long) = MeditationSession(
-    duration         = durationSeconds,
-    date             = time,
-    isSynced         = true,
-    remoteId         = id,
-    type             = technique?.takeIf { it.isNotBlank() } ?: type.orEmpty(),
-    cycles           = cycles ?: 0,
-    moodBefore       = moodBefore,
-    moodAfter        = moodAfter,
-    focusLevel       = focusLevel,
-    stressLevel      = stressLevel,
-    breathingDepth   = breathingDepth,
-    calmnessScore    = calmnessScore,
-    distractionCount = distractionCount ?: 0,
-    notes            = notes.orEmpty(),
-    timeOfDay        = timeOfDay.orEmpty(),
-)
+private fun RemoteSession.toLocal(time: Long): MeditationSession {
+    // A rating skipped on the website still carries placeholder numbers: keep them out.
+    val rated = feedbackSubmitted != false
+    return MeditationSession(
+        duration         = durationSeconds,
+        date             = time,
+        isSynced         = true,
+        remoteId         = id,
+        type             = technique?.takeIf { it.isNotBlank() } ?: type.orEmpty(),
+        cycles           = cycles ?: 0,
+        moodBefore       = moodBefore.takeIf { rated },
+        moodAfter        = moodAfter.takeIf { rated },
+        focusLevel       = focusLevel.takeIf { rated },
+        stressLevel      = stressLevel.takeIf { rated },
+        breathingDepth   = breathingDepth.takeIf { rated },
+        calmnessScore    = calmnessScore.takeIf { rated },
+        distractionCount = distractionCount ?: 0,
+        notes            = notes.orEmpty(),
+        timeOfDay        = timeOfDay.orEmpty(),
+    )
+}
 
 /** Minutes with two decimals: the server field is in minutes and accepts fractions. */
 internal fun secondsToMinutes(seconds: Int): Double = (seconds / 60.0 * 100).roundToInt() / 100.0
