@@ -433,14 +433,14 @@ private fun CtaCard(colors: AppColors) {
             lineHeight = 18.sp,
         )
         val context = androidx.compose.ui.platform.LocalContext.current
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Column {
             TextButton(onClick = { showSupport = true }) {
                 Text(stringResource(R.string.support_title), color = colors.primary, style = MaterialTheme.typography.labelLarge)
             }
             TextButton(onClick = { com.breatheonline.breathe.ui.components.openInstagram(context, "faq") }) {
                 Icon(Lucide.Instagram, contentDescription = null, tint = colors.primary, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(com.breatheonline.breathe.ui.components.INSTAGRAM_HANDLE, color = colors.primary, style = MaterialTheme.typography.labelLarge)
+                Text(com.breatheonline.breathe.ui.components.INSTAGRAM_HANDLE, color = colors.primary, style = MaterialTheme.typography.labelLarge, maxLines = 1)
             }
         }
     }
