@@ -1,5 +1,7 @@
 package com.breatheonline.breathe.ui.screens
 
+import com.composables.icons.lucide.Instagram
+import com.composables.icons.lucide.Lucide
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -430,8 +432,16 @@ private fun CtaCard(colors: AppColors) {
             color = colors.subtitle,
             lineHeight = 18.sp,
         )
-        TextButton(onClick = { showSupport = true }) {
-            Text(stringResource(R.string.support_title), color = colors.primary, style = MaterialTheme.typography.labelLarge)
+        val context = androidx.compose.ui.platform.LocalContext.current
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { showSupport = true }) {
+                Text(stringResource(R.string.support_title), color = colors.primary, style = MaterialTheme.typography.labelLarge)
+            }
+            TextButton(onClick = { com.breatheonline.breathe.ui.components.openInstagram(context, "faq") }) {
+                Icon(Lucide.Instagram, contentDescription = null, tint = colors.primary, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(com.breatheonline.breathe.ui.components.INSTAGRAM_HANDLE, color = colors.primary, style = MaterialTheme.typography.labelLarge)
+            }
         }
     }
     if (showSupport) SupportDialog(colors = colors, onDismiss = { showSupport = false })

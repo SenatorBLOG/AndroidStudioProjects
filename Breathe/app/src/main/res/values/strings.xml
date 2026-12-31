@@ -953,4 +953,6 @@
         <item quantity="one">%d minute</item>
         <item quantity="other">%d minutes</item>
     </plurals>
+    <string name="instagram_title">Breathe on Instagram</string>
+    <string name="instagram_subtitle">Breathing practices every day</string>
 </resources>

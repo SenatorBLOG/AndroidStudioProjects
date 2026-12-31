@@ -1,5 +1,7 @@
 package com.breatheonline.breathe.ui.screens.profile
 
+import com.composables.icons.lucide.Instagram
+import com.composables.icons.lucide.Lucide
 import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.Context
 import androidx.compose.ui.res.stringResource
@@ -592,6 +594,15 @@ private fun QuickNavSection(
                 )
             }
         }
+        val context = androidx.compose.ui.platform.LocalContext.current
+        NavCard(
+            icon     = Lucide.Instagram,
+            title    = stringResource(R.string.instagram_title),
+            subtitle = stringResource(R.string.instagram_subtitle) + " · " + com.breatheonline.breathe.ui.components.INSTAGRAM_HANDLE,
+            colors   = colors,
+            modifier = Modifier.fillMaxWidth(),
+            onClick  = { com.breatheonline.breathe.ui.components.openInstagram(context, "profile") },
+        )
     }
 }
 

@@ -973,4 +973,6 @@
         <item quantity="many">%d минут</item>
         <item quantity="other">%d минуты</item>
     </plurals>
+    <string name="instagram_title">Breathe в Instagram</string>
+    <string name="instagram_subtitle">Дыхательные практики каждый день</string>
 </resources>
