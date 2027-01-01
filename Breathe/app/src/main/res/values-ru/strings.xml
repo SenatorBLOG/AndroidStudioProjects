@@ -975,4 +975,13 @@
     </plurals>
     <string name="instagram_title">Breathe в Instagram</string>
     <string name="instagram_subtitle">Короткие дыхательные упражнения, которые можно делать прямо в ленте.</string>
+
+    <!-- Home-screen widget and launcher shortcuts -->
+    <string name="widget_description">Серия дней и старт дыхания в одно касание</string>
+    <string name="widget_start_streak">Начни серию сегодня</string>
+    <string name="widget_not_today">Сегодня ещё без практики</string>
+    <string name="widget_breathe_button">Дышать</string>
+    <string name="shortcut_breathe">Дышать сейчас</string>
+    <string name="shortcut_box">Квадратное дыхание</string>
+    <string name="shortcut_sleep">Сон</string>
 </resources>

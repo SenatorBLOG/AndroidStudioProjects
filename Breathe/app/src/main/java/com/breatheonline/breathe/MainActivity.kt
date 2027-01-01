@@ -14,7 +14,11 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import android.content.Intent
+import com.breatheonline.breathe.widget.OpenTarget
+import kotlinx.coroutines.flow.MutableStateFlow
 import com.breatheonline.breathe.ui.screens.AppNavGraph
 import com.breatheonline.breathe.ui.screens.Route
 import com.breatheonline.breathe.ui.theme.BreatheTheme
@@ -46,6 +50,15 @@ class MainActivity : AppCompatActivity() {
     @Inject lateinit var billing: com.breatheonline.breathe.billing.BillingClientWrapper
     @Inject lateinit var tokenManager: com.breatheonline.breathe.utils.TokenManager
 
+    /** A screen the widget or a launcher shortcut asked for, opened once the user is past sign-in. */
+    private val pendingOpen = MutableStateFlow<String?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        OpenTarget.routeFor(intent.getStringExtra(OpenTarget.EXTRA))?.let { pendingOpen.value = it }
+    }
+
     override fun onStart() {
         super.onStart()
         // Keeps the website's health numbers current; quiet when not allowed or synced recently
@@ -62,6 +75,7 @@ class MainActivity : AppCompatActivity() {
         // Health Connect opens the app to show how health data is used
         val startDestination =
             if (intent?.action in HEALTH_RATIONALE_ACTIONS) Route.PRIVACY_POLICY else Route.SPLASH
+        if (savedInstanceState == null) pendingOpen.value = OpenTarget.routeFor(intent?.getStringExtra(OpenTarget.EXTRA))
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
             val context       = LocalContext.current
@@ -87,6 +101,17 @@ class MainActivity : AppCompatActivity() {
                             popUpTo(0) { inclusive = true }
                         }
                     }
+                }
+
+                // Widget / shortcut: wait until splash and sign-in are done, then open the screen once
+                val open by pendingOpen.collectAsState()
+                val entry by navController.currentBackStackEntryAsState()
+                val route = entry?.destination?.route
+                LaunchedEffect(open, route) {
+                    val target = open ?: return@LaunchedEffect
+                    if (route == null || route in setOf(Route.SPLASH, Route.ONBOARDING, Route.LOGIN, Route.REGISTER)) return@LaunchedEffect
+                    pendingOpen.value = null
+                    navController.navigate(target) { launchSingleTop = true }
                 }
 
                 AppNavGraph(

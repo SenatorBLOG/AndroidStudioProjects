@@ -925,4 +925,13 @@
     </plurals>
     <string name="instagram_title">Breathe en Instagram</string>
     <string name="instagram_subtitle">Ejercicios de respiración cortos que puedes seguir en el propio feed.</string>
+
+    <!-- Home-screen widget and launcher shortcuts -->
+    <string name="widget_description">Tu racha de respiración y empezar con un toque</string>
+    <string name="widget_start_streak">Empieza una racha hoy</string>
+    <string name="widget_not_today">Aún no hoy</string>
+    <string name="widget_breathe_button">Respira</string>
+    <string name="shortcut_breathe">Respirar ahora</string>
+    <string name="shortcut_box">Respiración cuadrada</string>
+    <string name="shortcut_sleep">Sueño</string>
 </resources>

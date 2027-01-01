@@ -98,6 +98,19 @@
             </intent-filter>
         </service>
 
+        <!-- Home-screen widget: streak, today's minutes, Breathe button -->
+        <receiver
+            android:name=".widget.BreatheWidget"
+            android:exported="false"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_breathe_info" />
+        </receiver>
+
         <!-- Daily reminder alarm receiver — triggered by AlarmManager PendingIntent -->
         <receiver
             android:name=".receiver.ReminderReceiver"
