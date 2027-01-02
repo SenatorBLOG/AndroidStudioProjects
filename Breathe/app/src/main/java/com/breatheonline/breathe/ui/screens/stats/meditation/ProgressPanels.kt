@@ -25,6 +25,13 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.size
 import androidx.navigation.NavController
 import com.breatheonline.breathe.R
 import com.breatheonline.breathe.data.models.MeditationSession
@@ -109,11 +116,20 @@ private fun PracticeCard(sessions: List<MeditationSession>, colors: AppColors, s
     val today = ProgressInsights.practisedOn(sessions, now.toLocalDate(), now.zone)
     val suggestion = ProgressInsights.suggestTechnique(sessions, now)
     ProgressCard(colors) {
-        Text(
-            pluralStringResource(R.plurals.progress_streak, streak, streak),
-            style = MaterialTheme.typography.headlineSmall,
-            color = colors.title,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            // Warm flame badge: the streak is the thing to protect, it should feel alive
+            Box(
+                Modifier.size(52.dp).clip(RoundedCornerShape(16.dp))
+                    .background(Brush.linearGradient(if (streak > 0) listOf(Flame1, Flame2) else listOf(colors.subtitle.copy(alpha = 0.25f), colors.subtitle.copy(alpha = 0.10f)))),
+                contentAlignment = Alignment.Center,
+            ) { Text(if (streak > 0) "🔥" else "🌱", fontSize = 26.sp) }
+            Text(
+                pluralStringResource(R.plurals.progress_streak, streak, streak),
+                style = MaterialTheme.typography.headlineSmall,
+                color = if (streak > 0) Flame2 else colors.title,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
         val status = stringResource(
             when {
                 today      -> R.string.progress_streak_today
@@ -155,7 +171,10 @@ private fun PracticeCalendar(sessions: List<MeditationSession>, now: ZonedDateTi
                                 .fillMaxWidth()
                                 .aspectRatio(1f)
                                 .clip(RoundedCornerShape(3.dp))
-                                .background(colors.primary.copy(alpha = alpha)),
+                                .background(
+                                    if (day.sessions == 0 || day.future) colors.primary.copy(alpha = alpha)
+                                    else lerp(colors.primary, HeatHigh, day.minutes.toFloat() / most).copy(alpha = alpha),
+                                ),
                         )
                     }
                 }
@@ -221,34 +240,47 @@ private fun partIn(id: String) = stringResource(
 @Composable
 private fun LastMonthCard(sessions: List<MeditationSession>, colors: AppColors) {
     val (current, previous) = remember(sessions) { ProgressInsights.comparePeriods(sessions, 30, ZonedDateTime.now()) }
-    val rows = listOf(
-        Triple(stringResource(R.string.progress_time_practised), minutesText(current.minutes), minutesText(previous.minutes)),
-        Triple(stringResource(R.string.progress_sessions), "${current.sessions}", "${previous.sessions}"),
-        Triple(
-            stringResource(R.string.progress_days_practised),
-            stringResource(R.string.progress_of_days, current.days),
-            stringResource(R.string.progress_of_days, previous.days),
+    val tiles = listOf(
+        MonthTile("⏱", stringResource(R.string.progress_time_practised), minutesText(current.minutes), minutesText(previous.minutes), TileViolet),
+        MonthTile("🫁", stringResource(R.string.progress_sessions), "${current.sessions}", "${previous.sessions}", TileTeal),
+        MonthTile(
+            "📅", stringResource(R.string.progress_days_practised),
+            stringResource(R.string.progress_of_days, current.days), stringResource(R.string.progress_of_days, previous.days), TileAmber,
         ),
     )
     ProgressCard(colors, title = stringResource(R.string.progress_last30)) {
-        rows.forEachIndexed { i, (label, now, before) ->
-            if (i > 0) HorizontalDivider(color = colors.subtitle.copy(alpha = 0.15f))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(label, style = MaterialTheme.typography.bodyMedium, color = colors.subtitle, modifier = Modifier.weight(1f))
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(now, style = MaterialTheme.typography.titleMedium, color = colors.title, fontWeight = FontWeight.SemiBold)
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            tiles.forEach { t ->
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Brush.verticalGradient(listOf(t.color.copy(alpha = 0.20f), t.color.copy(alpha = 0.06f))))
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(t.emoji, fontSize = 18.sp)
+                    Text(t.value, style = MaterialTheme.typography.titleMedium, color = t.color, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(t.label, style = MaterialTheme.typography.labelSmall, color = colors.title)
                     if (previous.sessions > 0) {
-                        Text(
-                            stringResource(R.string.progress_was_before, before),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.subtitle,
-                        )
+                        Text(stringResource(R.string.progress_was_before, t.before), style = MaterialTheme.typography.labelSmall, color = colors.subtitle)
                     }
                 }
             }
         }
     }
 }
+
+private data class MonthTile(val emoji: String, val label: String, val value: String, val before: String, val color: Color)
+
+private val Flame1     = Color(0xFFFFB547)
+private val Flame2     = Color(0xFFFF7A45)
+private val HeatHigh   = Color(0xFF22D3EE)
+private val TileViolet = Color(0xFFA78BFA)
+private val TileTeal   = Color(0xFF2DD4BF)
+private val TileAmber  = Color(0xFFFBBF24)
+private val BadgeGold  = Color(0xFFF5B942)
 
 @Composable
 private fun NextBadgesCard(sessions: List<MeditationSession>, earned: Set<String>, colors: AppColors, onAll: () -> Unit) {
@@ -268,11 +300,11 @@ private fun NextBadgesCard(sessions: List<MeditationSession>, earned: Set<String
                 Spacer(Modifier.height(6.dp))
                 Box(
                     Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
-                        .background(colors.primary.copy(alpha = 0.15f)),
+                        .background(BadgeGold.copy(alpha = 0.15f)),
                 ) {
                     Box(
                         Modifier.fillMaxWidth((b.value.toFloat() / b.goal).coerceIn(0f, 1f)).height(6.dp)
-                            .clip(RoundedCornerShape(3.dp)).background(colors.primary),
+                            .clip(RoundedCornerShape(3.dp)).background(Brush.horizontalGradient(listOf(Flame2, BadgeGold))),
                     )
                 }
                 if (desc.isNotEmpty()) {

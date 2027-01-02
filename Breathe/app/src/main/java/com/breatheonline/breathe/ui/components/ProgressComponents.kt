@@ -192,7 +192,7 @@ fun MoodShiftRow(label: String, group: ProgressInsights.MoodGroup, best: Boolean
             Text(
                 if (shift != null) (if (shift >= 0) "+" else "") + "%.1f".format(appLocale(), shift) else "",
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (best) colors.primary else colors.subtitle,
+                color = moodShiftColor(shift, colors),
                 fontWeight = FontWeight.SemiBold,
             )
         }
@@ -221,6 +221,16 @@ fun MoodShiftRow(label: String, group: ProgressInsights.MoodGroup, best: Boolean
     }
 }
 
+/** Better mood in green, worse in coral, no change in the muted text colour. */
+val MoodUp   = Color(0xFF4ADE80)
+val MoodDown = Color(0xFFFB7185)
+fun moodShiftColor(shift: Double?, colors: AppColors): Color = when {
+    shift == null  -> colors.subtitle
+    shift >= 0.05  -> MoodUp
+    shift <= -0.05 -> MoodDown
+    else           -> colors.subtitle
+}
+
 @Composable
 private fun MoodBar(before: Double, after: Double, colors: AppColors) {
     val lo = ((minOf(before, after) - 1) / 9).toFloat().coerceIn(0f, 1f)
@@ -239,7 +249,11 @@ private fun MoodBar(before: Double, after: Double, colors: AppColors) {
                     .weight((hi - lo).coerceAtLeast(0.02f))
                     .height(6.dp)
                     .clip(RoundedCornerShape(3.dp))
-                    .background(if (after >= before) colors.primary else colors.subtitle),
+                    .background(
+                        Brush.horizontalGradient(
+                            moodShiftColor(after - before, colors).let { listOf(it.copy(alpha = 0.55f), it) },
+                        ),
+                    ),
             )
             if (hi < 1f) Spacer(Modifier.weight(1f - hi))
         }
