@@ -65,6 +65,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -87,6 +89,7 @@ import com.breatheonline.breathe.ui.components.HeartRateSensorRow
 import com.breatheonline.breathe.ui.components.PulseRed
 import com.breatheonline.breathe.ui.components.AmbientSoundRow
 import com.breatheonline.breathe.ui.theme.AppColors
+import com.breatheonline.breathe.ui.theme.orbLight
 import com.breatheonline.breathe.viewmodel.BREATH_PRESETS
 import com.breatheonline.breathe.viewmodel.BreathPhase
 import com.breatheonline.breathe.viewmodel.BreatheState
@@ -127,14 +130,16 @@ fun BreatheScreen(
     }
 
     // ── Circle scale animation ────────────────────────────────────────────────
-    val circleScale = remember { Animatable(0.92f) }
+    val circleScale = remember { Animatable(1f) }
     LaunchedEffect(state.phase, state.isPaused) {
+        // Same breathing range and easing as the website orb (0.76 ↔ 1.08, ease in-out)
+        val ease = FastOutSlowInEasing
         when {
-            state.isPaused                    -> circleScale.animateTo(0.88f, tween(600))
-            state.phase == BreathPhase.INHALE -> circleScale.animateTo(1.30f, tween(state.phaseDurationMs, easing = LinearEasing))
-            state.phase == BreathPhase.EXHALE -> circleScale.animateTo(0.85f, tween(state.phaseDurationMs, easing = LinearEasing))
-            state.phase == BreathPhase.DONE   -> circleScale.animateTo(0.85f, tween(500))
-            state.phase == BreathPhase.IDLE   -> circleScale.animateTo(0.92f, tween(800))
+            state.isPaused                    -> Unit
+            state.phase == BreathPhase.INHALE -> circleScale.animateTo(1.08f, tween(state.phaseDurationMs, easing = ease))
+            state.phase == BreathPhase.EXHALE -> circleScale.animateTo(0.76f, tween(state.phaseDurationMs, easing = ease))
+            state.phase == BreathPhase.DONE   -> circleScale.animateTo(1f, tween(800))
+            state.phase == BreathPhase.IDLE   -> circleScale.animateTo(1f, tween(800))
             else                              -> Unit
         }
     }
@@ -191,6 +196,10 @@ fun BreatheScreen(
                     scale = circleScale.value,
                     colors = colors,
                     expanded = immersiveMode,
+                    onTap = {
+                        if (state.phase == BreathPhase.IDLE) viewModel.startSession()
+                        else if (!state.isCompleted) viewModel.togglePause()
+                    },
                 )
             }
 
@@ -365,6 +374,19 @@ private fun MiniLiveStat(value: String, label: String, colors: AppColors) {
 }
 
 // ── Breathing Circle ──────────────────────────────────────────────────────────
+// Same orb as the website (CoachOrb): a dark sphere lit by the theme colour from the
+// top-left, a soft halo that blooms on the inhale and fades on the exhale, and the
+// phase + countdown in its lower third. Tap it to start or pause, like on the site.
+
+/** How bright the orb's glow is in each phase (website PHASE_GLOW); 0.28 at rest. */
+internal fun orbGlow(phase: BreathPhase, paused: Boolean): Float = when {
+    paused                    -> 0.28f
+    phase == BreathPhase.INHALE -> 1.00f
+    phase == BreathPhase.HOLD1  -> 0.80f
+    phase == BreathPhase.EXHALE -> 0.36f
+    phase == BreathPhase.HOLD2  -> 0.20f
+    else                        -> 0.28f
+}
 
 @Composable
 private fun BreathingCircle(
@@ -372,251 +394,125 @@ private fun BreathingCircle(
     scale: Float,
     colors: AppColors,
     expanded: Boolean = false,
+    onTap: () -> Unit = {},
 ) {
-    val phaseText = when (state.phase) {
-        BreathPhase.INHALE             -> stringResource(R.string.breathe_inhale)
-        BreathPhase.HOLD1, BreathPhase.HOLD2 -> stringResource(R.string.breathe_hold)
-        BreathPhase.EXHALE             -> stringResource(R.string.breathe_exhale)
-        else                           -> ""
-    }
-    val circleSize    = if (expanded) 300.dp else 240.dp
-    val containerHeight = if (expanded) 420.dp else 320.dp
     val isActive = state.phase != BreathPhase.IDLE && state.phase != BreathPhase.DONE
+    val label = when {
+        state.isPaused                                        -> stringResource(R.string.breathe_paused_state)
+        state.phase == BreathPhase.INHALE                     -> stringResource(R.string.breathe_inhale)
+        state.phase == BreathPhase.HOLD1 || state.phase == BreathPhase.HOLD2 -> stringResource(R.string.breathe_hold)
+        state.phase == BreathPhase.EXHALE                     -> stringResource(R.string.breathe_exhale)
+        else                                                  -> stringResource(R.string.breathe_ready_state)
+    }
+    val circleSize      = if (expanded) 300.dp else 264.dp
+    val containerHeight = if (expanded) 420.dp else 340.dp
 
-    // Theme-aware orb duet — every theme breathes in its own hues
-    val orbA = colors.primary
-    val orbB = colors.orbSecondary
+    val accent = colors.orbLight
+    // Website: deep navy / dark forest under the light; a soft light base on the day theme
+    val base = if (colors.isLight) lerp(Color.White, accent, 0.10f) else lerp(Color.Black, accent, 0.14f)
+    val ink  = if (colors.isLight) Color(0xFF1C1406) else Color.White
 
-    // Idle glow pulse — slower when active (breathing cycle drives the visual energy)
-    val infiniteTransition = rememberInfiniteTransition(label = "orb_glow")
-    val glowAlpha by infiniteTransition.animateFloat(
-        initialValue  = if (isActive) 0.35f else 0.20f,
-        targetValue   = if (isActive) 0.55f else 0.38f,
-        animationSpec = infiniteRepeatable(
-            animation  = tween(if (isActive) 1400 else 2800, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "glow_alpha",
+    val glow by animateFloatAsState(
+        targetValue   = orbGlow(state.phase, state.isPaused || !isActive),
+        animationSpec = tween(1400),
+        label         = "orb_glow",
     )
-    // Slow orbital drift of the petal layers — the orb feels alive even at rest
-    val petalAngle by infiniteTransition.animateFloat(
+    val motion = rememberInfiniteTransition(label = "orb_motion")
+    // Hold: the halo pulses instead of the orb growing
+    val holdPulse by motion.animateFloat(
+        initialValue  = 0.38f / 0.53f,
+        targetValue   = 0.68f / 0.53f,
+        animationSpec = infiniteRepeatable(tween(950, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label         = "hold_pulse",
+    )
+    // At rest the orb floats gently, as on the website
+    val float by motion.animateFloat(
         initialValue  = 0f,
-        targetValue   = 360f,
-        animationSpec = infiniteRepeatable(tween(48000, easing = LinearEasing)),
-        label = "petal_angle",
+        targetValue   = 1f,
+        animationSpec = infiniteRepeatable(tween(3500, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label         = "float",
     )
-
-    // Phase progress ring — sweeps once per phase, freezes on pause
-    val totalPhaseS = (state.phaseDurationMs / 1000f).coerceAtLeast(0.001f)
-    val animSecLeft by animateFloatAsState(
-        targetValue   = state.phaseSecondsLeft.toFloat(),
-        animationSpec = tween(900, easing = LinearEasing),
-        label = "phase_arc",
-    )
-    val phaseFraction = if (isActive) (1f - animSecLeft / totalPhaseS).coerceIn(0f, 1f) else 0f
+    val haloBoost = if (isActive && !state.isPaused && state.phase == BreathPhase.HOLD1) holdPulse else 1f
 
     Box(
         modifier         = Modifier.fillMaxWidth().height(containerHeight),
         contentAlignment = Alignment.Center,
     ) {
-        // Outer glow aura drawn behind the scaled circle
         Box(
             modifier = Modifier
                 .size(circleSize)
-                .scale(scale)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                    translationY = if (isActive) 0f else -9.dp.toPx() * float
+                }
                 .drawBehind {
-                    val cx = size.width / 2
-                    val cy = size.height / 2
-                    val baseR = size.width / 2
+                    val c = Offset(size.width / 2, size.height / 2)
+                    val r = size.width / 2
+                    // Halo + outer bloom (website: blurred halo and a box-shadow of size/2)
+                    val outer = r + size.width * 0.5f
                     drawCircle(
                         brush = Brush.radialGradient(
-                            0f   to orbA.copy(alpha = glowAlpha),
-                            0.45f to orbA.copy(alpha = glowAlpha * 0.40f),
-                            1f   to Color.Transparent,
-                            center = Offset(cx, cy),
-                            radius = baseR + 90.dp.toPx(),
+                            0f          to accent.copy(alpha = (glow * 0.40f * haloBoost).coerceAtMost(1f)),
+                            r / outer   to accent.copy(alpha = (glow * 0.30f * haloBoost).coerceAtMost(1f)),
+                            1f          to Color.Transparent,
+                            center = c, radius = outer,
                         ),
-                        radius = baseR + 90.dp.toPx(),
+                        radius = outer, center = c,
                     )
-                    if (isActive) {
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                0f   to orbB.copy(alpha = glowAlpha * 0.55f),
-                                0.6f to orbB.copy(alpha = glowAlpha * 0.15f),
-                                1f   to Color.Transparent,
-                                center = Offset(cx, cy),
-                                radius = baseR + 48.dp.toPx(),
-                            ),
-                            radius = baseR + 48.dp.toPx(),
-                        )
-                    }
-
-                    // ── Orbiting petals: two counter-rotating translucent layers ──
-                    val petalR  = baseR * 0.68f
-                    val orbitR  = baseR * 0.40f
-                    rotate(petalAngle, pivot = Offset(cx, cy)) {
-                        for (k in 0 until 3) {
-                            val a = Math.toRadians((k * 120).toDouble())
-                            val px = cx + (orbitR * Math.cos(a)).toFloat()
-                            val py = cy + (orbitR * Math.sin(a)).toFloat()
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    0f to orbA.copy(alpha = 0.26f),
-                                    1f to Color.Transparent,
-                                    center = Offset(px, py),
-                                    radius = petalR,
-                                ),
-                                radius = petalR,
-                                center = Offset(px, py),
-                            )
-                        }
-                    }
-                    rotate(-petalAngle * 0.7f, pivot = Offset(cx, cy)) {
-                        for (k in 0 until 2) {
-                            val a = Math.toRadians((90 + k * 180).toDouble())
-                            val px = cx + (orbitR * 0.8f * Math.cos(a)).toFloat()
-                            val py = cy + (orbitR * 0.8f * Math.sin(a)).toFloat()
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    0f to orbB.copy(alpha = 0.22f),
-                                    1f to Color.Transparent,
-                                    center = Offset(px, py),
-                                    radius = petalR * 1.1f,
-                                ),
-                                radius = petalR * 1.1f,
-                                center = Offset(px, py),
-                            )
-                        }
-                    }
-                },
-            contentAlignment = Alignment.Center,
+                    // Body: theme colour blooming from the top-left over the dark base
+                    drawCircle(color = base, radius = r, center = c)
+                    val lightR = size.width * 0.99f
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            0f    to accent.copy(alpha = 0.67f),
+                            0.40f to accent.copy(alpha = 0.33f),
+                            0.70f to Color.Transparent,
+                            center = Offset(size.width * 0.30f, size.height * 0.30f), radius = lightR,
+                        ),
+                        radius = r, center = c,
+                    )
+                    // Inner glow at the rim (website: inset box-shadow)
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            0f    to Color.Transparent,
+                            0.55f to Color.Transparent,
+                            1f    to accent.copy(alpha = glow * 0.20f),
+                            center = c, radius = r,
+                        ),
+                        radius = r, center = c,
+                    )
+                    // Thin rim
+                    drawCircle(
+                        color = accent.copy(alpha = if (colors.isLight) 0.40f else 0.22f),
+                        radius = r - 0.5.dp.toPx(), center = c,
+                        style = Stroke(width = 1.dp.toPx()),
+                    )
+                }
+                .clip(CircleShape)
+                .clickable(onClick = onTap),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(circleSize)
-                    .drawBehind {
-                        val cx = size.width / 2
-                        val cy = size.height / 2
-                        val r  = size.width / 2
-
-                        // Orb body: off-center radial gradient = lit sphere, not flat disc
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                0f    to orbA,
-                                0.55f to orbA.copy(alpha = 0.92f),
-                                1f    to orbB,
-                                center = Offset(cx * 0.72f, cy * 0.62f),
-                                radius = r * 1.65f,
-                            ),
-                            radius = r,
-                            center = Offset(cx, cy),
-                        )
-
-                        // Glassmorphism highlight: bright spot top-left
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                0f    to Color.White.copy(alpha = 0.50f),
-                                0.42f to Color.White.copy(alpha = 0.16f),
-                                1f    to Color.Transparent,
-                                center = Offset(cx * 0.50f, cy * 0.40f),
-                                radius = r * 0.68f,
-                            ),
-                            radius = r,
-                            center = Offset(cx, cy),
-                        )
-
-                        // Edge vignette for 3D depth
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                0f    to Color.Transparent,
-                                0.70f to Color.Transparent,
-                                1f    to Color.Black.copy(alpha = 0.28f),
-                                center = Offset(cx, cy),
-                                radius = r,
-                            ),
-                            radius = r,
-                            center = Offset(cx, cy),
-                        )
-
-                        // Rim stroke
-                        drawCircle(
-                            color  = orbA.copy(alpha = if (isActive) 0.65f else 0.35f),
-                            radius = r,
-                            center = Offset(cx, cy),
-                            style  = Stroke(width = 1.5.dp.toPx()),
-                        )
-
-                        // Phase progress ring — thin arc floating just outside the orb
-                        if (phaseFraction > 0f) {
-                            val ringPad = 14.dp.toPx()
-                            drawArc(
-                                color      = Color.White.copy(alpha = 0.85f),
-                                startAngle = -90f,
-                                sweepAngle = 360f * phaseFraction,
-                                useCenter  = false,
-                                topLeft    = Offset(-ringPad, -ringPad),
-                                size       = androidx.compose.ui.geometry.Size(size.width + ringPad * 2, size.height + ringPad * 2),
-                                style      = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
-                            )
-                        }
-                    },
-                contentAlignment = Alignment.Center,
+            // Phase label + countdown in the lower third, like the site
+            Column(
+                modifier            = Modifier.fillMaxWidth().fillMaxHeight(0.33f).align(Alignment.BottomCenter),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    when {
-                        state.isPaused -> {
-                            Icon(
-                                imageVector        = Icons.Filled.Pause,
-                                contentDescription = null,
-                                tint               = Color.White.copy(alpha = 0.90f),
-                                modifier           = Modifier.size(32.dp),
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                stringResource(R.string.breathe_paused_state),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color.White.copy(alpha = 0.85f),
-                            )
-                        }
-                        state.phase == BreathPhase.IDLE -> {
-                            Icon(
-                                imageVector        = Lucide.Sparkles,
-                                contentDescription = null,
-                                tint               = Color.White.copy(alpha = 0.70f),
-                                modifier           = Modifier.size(26.dp),
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                stringResource(R.string.breathe_ready_state),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color.White.copy(alpha = 0.85f),
-                            )
-                        }
-                        else -> {
-                            if (state.phaseSecondsLeft > 0) {
-                                Text(
-                                    text       = "${state.phaseSecondsLeft}",
-                                    style      = MaterialTheme.typography.displaySmall.copy(
-                                        fontSize      = 58.sp,
-                                        lineHeight    = 62.sp,
-                                        letterSpacing = (-1).sp,
-                                    ),
-                                    color      = Color.White,
-                                    fontWeight = FontWeight.ExtraLight,
-                                )
-                            }
-                            if (phaseText.isNotEmpty()) {
-                                Text(
-                                    text  = phaseText,
-                                    style = MaterialTheme.typography.bodyLarge.copy(
-                                        fontSize      = 20.sp,
-                                        letterSpacing = 3.sp,
-                                    ),
-                                    color = Color.White.copy(alpha = 0.88f),
-                                )
-                            }
-                        }
-                    }
+                Text(
+                    text          = if (isActive) label.uppercase() else label,
+                    color         = ink.copy(alpha = if (isActive) 0.72f else 0.60f),
+                    fontSize      = 13.sp,
+                    fontWeight    = FontWeight.SemiBold,
+                    letterSpacing = if (isActive) 2.8.sp else 1.5.sp,
+                )
+                if (isActive && !state.isPaused && state.phaseSecondsLeft > 0) {
+                    Text(
+                        text          = "${state.phaseSecondsLeft}",
+                        color         = ink.copy(alpha = 0.92f),
+                        fontSize      = if (expanded) 40.sp else 36.sp,
+                        fontWeight    = FontWeight.Bold,
+                        letterSpacing = (-0.5).sp,
+                    )
                 }
             }
         }
@@ -627,7 +523,7 @@ private fun BreathingCircle(
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
             ) {
                 repeat(state.cyclesCompleted.coerceAtMost(8)) {
-                    Box(Modifier.size(6.dp).background(orbA.copy(alpha = 0.75f), CircleShape))
+                    Box(Modifier.size(6.dp).background(accent.copy(alpha = 0.75f), CircleShape))
                 }
             }
         }

@@ -21,7 +21,12 @@ data class AppColors(
     val isLight: Boolean = false,
     // Second hue of the breathing orb gradient — pairs with [primary]
     val orbSecondary: Color = Color(0xFF818CF8),
+    // Light of the breathing orb (website CoachOrb accent); null = [primary]
+    val orbAccent: Color? = null,
 )
+
+/** Colour the breathing orb is lit with. */
+val AppColors.orbLight: Color get() = orbAccent ?: primary
 
 // ── Shared palette tokens ─────────────────────────────────────────────────────
 
@@ -71,6 +76,7 @@ val DefaultDarkColors = AppColors(
     glowInner     = Teal300.copy(alpha = 0.65f),
     glowBackground = Teal300.copy(alpha = 0.08f),
     orbSecondary  = Color(0xFF818CF8),   // indigo
+    orbAccent     = Color(0xFF2DD4BF),   // teal-400
 )
 
 // ── Ocean theme ───────────────────────────────────────────────────────────────
@@ -89,6 +95,7 @@ val OceanThemeColors = AppColors(
     glowInner     = Color(0xFF65A8FF).copy(alpha = 0.70f),
     glowBackground = Color(0xFF65A8FF).copy(alpha = 0.10f),
     orbSecondary  = Color(0xFF22D3EE),   // cyan
+    orbAccent     = Color(0xFF3A82F7),   // website night accent
 )
 
 // ── Forest theme ──────────────────────────────────────────────────────────────
@@ -107,6 +114,7 @@ val ForestThemeColors = AppColors(
     glowInner     = Color(0xFF4C8B6B).copy(alpha = 0.62f),
     glowBackground = Color(0xFF4C8B6B).copy(alpha = 0.08f),
     orbSecondary  = Color(0xFF86EFAC),   // spring green
+    orbAccent     = Color(0xFF2ECC71),   // website nature accent
 )
 
 // ── Sunset theme ──────────────────────────────────────────────────────────────
@@ -125,6 +133,7 @@ val SunsetThemeColors = AppColors(
     glowInner     = Color(0xFFD78C6A).copy(alpha = 0.60f),
     glowBackground = Color(0xFFD78C6A).copy(alpha = 0.08f),
     orbSecondary  = Color(0xFFF472B6),   // dusk pink
+    orbAccent     = Color(0xFFE07A52),
 )
 
 // ── Day (light) theme ─────────────────────────────────────────────────────────
