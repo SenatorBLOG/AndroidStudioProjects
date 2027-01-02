@@ -23,6 +23,12 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.breatheonline.breathe.data.health.WatchPulse
+import java.time.Duration
+import java.time.Instant
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -73,54 +79,162 @@ import kotlin.math.roundToInt
 
 val PulseRed = Color(0xFFFF6B8A)
 
-/** Live pulse on the breathing screen; a tap opens the sensor sheet. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Pulse card on the breathing screen: the live pulse from a watch or strap over Bluetooth,
+ * otherwise the last pulse the watch app put into Health Connect, otherwise an invitation to
+ * connect a watch. A tap opens the sheet with the search and per-brand instructions.
+ */
 @Composable
 fun HeartRateSensorRow(colors: AppColors, modifier: Modifier = Modifier, viewModel: HeartRateViewModel = hiltViewModel()) {
-    if (!viewModel.supported) return
     val state by viewModel.state.collectAsState()
+    val watch by viewModel.watchPulse.collectAsState()
     var open by rememberSaveable { mutableStateOf(false) }
-    val connected = state.status == SensorStatus.CONNECTED
-    val shape = RoundedCornerShape(20.dp)
+    PulseCard(state, watch, colors, modifier) { open = true }
+    if (open) PulseSheet(colors, viewModel) { open = false }
+}
 
-    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .clip(shape)
-                .background(colors.surface.copy(alpha = 0.75f))
-                .border(1.dp, if (connected) PulseRed.copy(alpha = 0.35f) else colors.subtitle.copy(alpha = 0.10f), shape)
-                .clickable { open = true }
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-        ) {
-            BeatingHeart(state.bpm, 18.dp, if (connected || state.status == SensorStatus.LOST) PulseRed else colors.subtitle)
+@Composable
+private fun PulseCard(state: HeartRateState, watch: WatchPulse?, colors: AppColors, modifier: Modifier, onClick: () -> Unit) {
+    val connected = state.status == SensorStatus.CONNECTED
+    val live = connected && state.bpm != null
+    val shape = RoundedCornerShape(22.dp)
+    val glow = if (live) PulseRed else if (watch != null) PulseRed.copy(alpha = 0.7f) else colors.primary
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Brush.horizontalGradient(listOf(glow.copy(alpha = 0.16f), colors.surface.copy(alpha = 0.85f))))
+            .border(1.dp, glow.copy(alpha = if (live) 0.45f else 0.22f), shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+    ) {
+        Box(Modifier.size(46.dp).background(PulseRed.copy(alpha = 0.14f), CircleShape), contentAlignment = Alignment.Center) {
+            BeatingHeart(if (live) state.bpm else null, 22.dp, if (live || watch != null) PulseRed else colors.subtitle)
+        }
+        Column(Modifier.weight(1f)) {
+            val bpm = if (live) state.bpm else watch?.bpm
+            if (bpm != null) {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text("$bpm", color = colors.title, fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
+                    Text(" " + tr("bpm"), color = colors.subtitle, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(bottom = 4.dp))
+                }
+                Text(
+                    text  = if (live) tr("Live pulse") + " · " + state.sensor?.name.orEmpty()
+                            else (watch?.brand ?: tr("Watch")) + " · " + ago(watch!!.time),
+                    color = colors.subtitle, style = MaterialTheme.typography.labelSmall, maxLines = 1,
+                )
+            } else {
+                Text(
+                    text = when {
+                        connected                               -> tr("Waiting for the pulse…")
+                        state.status == SensorStatus.CONNECTING -> tr("Connecting…")
+                        state.status == SensorStatus.LOST       -> tr("Sensor disconnected")
+                        else                                    -> tr("Connect your watch")
+                    },
+                    color = colors.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge,
+                )
+                Text(
+                    tr("See your pulse while you breathe: Garmin, Xiaomi, Amazfit, Huawei or a chest strap"),
+                    color = colors.subtitle, style = MaterialTheme.typography.labelSmall,
+                )
+            }
+        }
+        if (live) {
+            val zone = heartRateZone(state.bpm!!)
             Text(
-                text = when {
-                    connected && state.bpm != null        -> tr("%1\$s bpm", state.bpm!!)
-                    connected                             -> tr("Waiting for the pulse…")
-                    state.status == SensorStatus.CONNECTING -> tr("Connecting…")
-                    state.status == SensorStatus.LOST     -> tr("Sensor disconnected")
-                    else                                  -> tr("Connect a pulse sensor")
-                },
-                style = MaterialTheme.typography.labelLarge,
-                color = if (connected) colors.title else colors.subtitle,
+                zoneLabel(zone), style = MaterialTheme.typography.labelSmall, color = zoneColor(zone),
+                modifier = Modifier.background(zoneColor(zone).copy(alpha = 0.12f), RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 5.dp),
+            )
+        } else {
+            Text(
+                if (watch != null) tr("Live") else tr("Connect"),
+                style = MaterialTheme.typography.labelLarge, color = colors.onPrimary,
+                modifier = Modifier.background(colors.primary, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 8.dp),
             )
         }
     }
+}
 
-    if (open) ModalBottomSheet(
-        onDismissRequest = { open = false; viewModel.stopSearch() },
+/** "5m ago" / "2h ago"; "now" for the last minute. */
+private fun ago(time: Instant): String {
+    val minutes = Duration.between(time, Instant.now()).toMinutes().coerceAtLeast(0)
+    return when {
+        minutes < 1  -> tr("now")
+        minutes < 60 -> tr("%1\$sm ago", minutes)
+        else         -> tr("%1\$sh ago", minutes / 60)
+    }
+}
+
+/** Search, live pulse and how to make each watch brand broadcast its pulse. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PulseSheet(colors: AppColors, viewModel: HeartRateViewModel = hiltViewModel(), onDismiss: () -> Unit) {
+    val state by viewModel.state.collectAsState()
+    val watch by viewModel.watchPulse.collectAsState()
+    val connected = state.status == SensorStatus.CONNECTED
+    ModalBottomSheet(
+        onDismissRequest = { onDismiss(); viewModel.stopSearch() },
         sheetState       = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor   = colors.surface,
         dragHandle       = { BottomSheetDefaults.DragHandle(color = colors.subtitle.copy(alpha = 0.4f)) },
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 28.dp).navigationBarsPadding(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp).padding(bottom = 28.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(tr("Live pulse"), style = MaterialTheme.typography.titleMedium, color = colors.title, fontWeight = FontWeight.SemiBold)
-            if (connected) LivePulse(state, colors, viewModel::disconnect) else SensorSearch(state, colors, viewModel)
+            if (connected) LivePulse(state, colors, viewModel::disconnect)
+            else {
+                if (!viewModel.supported) Text(tr("This phone has no Bluetooth LE."), style = MaterialTheme.typography.bodySmall, color = colors.subtitle)
+                else SensorSearch(state, colors, viewModel)
+                watch?.let {
+                    Text(
+                        tr("Last pulse from your watch app: %1\$s bpm", it.bpm) + " · " + ago(it.time),
+                        style = MaterialTheme.typography.bodySmall, color = colors.subtitle,
+                    )
+                }
+                WatchGuide(colors)
+            }
+        }
+    }
+}
+
+private data class BrandGuide(val brand: String, val color: Color, val steps: String)
+
+@Composable
+private fun WatchGuide(colors: AppColors) {
+    val guides = listOf(
+        BrandGuide("Garmin", Color(0xFF1E90FF), tr("On the watch: hold the menu button, open Settings › Health & Wellness (or Sensors & Accessories) › Wrist Heart Rate › Broadcast Heart Rate. On many models it is also in the controls menu. Then tap Find a sensor.")),
+        BrandGuide("Xiaomi · Redmi", Color(0xFFFF6900), tr("Smart Band 7 and newer, Redmi Watch: on the band open Settings › Heart rate broadcast, or in Mi Fitness open your device › Heart rate broadcast. Then tap Find a sensor.")),
+        BrandGuide("Amazfit", Color(0xFF22C55E), tr("In the Zepp app open Profile › your watch › Heart rate sharing (Discoverable) and turn it on. Some models share only during a workout.")),
+        BrandGuide("Huawei · Honor", Color(0xFFE11D48), tr("In the Huawei Health app open your watch › Heart rate sharing and turn it on (Watch GT, Watch Fit and newer).")),
+        BrandGuide(tr("Chest strap"), PulseRed, tr("Polar, Wahoo, Garmin HRM and others: put it on with a little moisture on the pads and tap Find a sensor.")),
+        BrandGuide("Apple Watch", Color(0xFFA3A3A3), tr("Apple Watch works only with an iPhone. Breathe for iPhone will read your pulse from Apple Health and show it here too.")),
+    )
+    var expanded by rememberSaveable { mutableStateOf<String?>(null) }
+    Text(tr("How to turn on pulse broadcast"), style = MaterialTheme.typography.labelLarge, color = colors.title, fontWeight = FontWeight.SemiBold)
+    Text(tr("Also keep your watch app syncing to Health Connect: then Breathe shows your pulse even without broadcast."), style = MaterialTheme.typography.bodySmall, color = colors.subtitle)
+    guides.forEach { g ->
+        val open = expanded == g.brand
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(colors.background.copy(alpha = 0.5f))
+                .clickable { expanded = if (open) null else g.brand }
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(10.dp).background(g.color, CircleShape))
+                Text(g.brand, style = MaterialTheme.typography.bodyMedium, color = colors.title, modifier = Modifier.weight(1f))
+                Text(if (open) "−" else "+", style = MaterialTheme.typography.titleMedium, color = colors.subtitle)
+            }
+            if (open) Text(g.steps, style = MaterialTheme.typography.bodySmall, color = colors.subtitle, modifier = Modifier.padding(top = 8.dp))
         }
     }
 }

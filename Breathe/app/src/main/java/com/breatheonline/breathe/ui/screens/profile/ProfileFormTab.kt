@@ -149,24 +149,18 @@ internal fun ProfileFormTab(
                     else -> "en"
                 })
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    "en" to R.string.language_english,
-                    "ru" to R.string.language_russian,
-                    "es" to R.string.language_spanish,
-                ).forEach { (code, labelRes) ->
-                    val label = when (code) {
-                        "en" -> "🇬🇧 ${stringResource(labelRes)}"
-                        "ru" -> "🇷🇺 ${stringResource(labelRes)}"
-                        else -> "🇪🇸 ${stringResource(labelRes)}"
-                    }
-                    ProfileChip(
-                        text    = label,
-                        colors  = colors,
-                        active  = selectedLang == code,
-                        onClick = {
-                            selectedLang = code
-                            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(code))
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                APP_LANGUAGES.forEach { lang ->
+                    LanguageRow(
+                        lang     = lang,
+                        subtitle = stringResource(lang.labelRes),
+                        selected = selectedLang == lang.code,
+                        colors   = colors,
+                        onClick  = {
+                            if (selectedLang != lang.code) {
+                                selectedLang = lang.code
+                                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(lang.code))
+                            }
                         },
                     )
                 }
@@ -454,5 +448,51 @@ private fun MiniInput(
             )
             Text(unit, color = colors.subtitle.copy(alpha = 0.65f), style = MaterialTheme.typography.labelSmall)
         }
+    }
+}
+
+
+// ── Language picker ───────────────────────────────────────────────────────────
+
+/** A language the app is translated into: its own name stays the same in every UI language. */
+private data class AppLanguage(val code: String, val flag: String, val nativeName: String, val labelRes: Int)
+
+private val APP_LANGUAGES = listOf(
+    AppLanguage("en", "🇬🇧", "English", R.string.language_english),
+    AppLanguage("ru", "🇷🇺", "Русский", R.string.language_russian),
+    AppLanguage("es", "🇪🇸", "Español", R.string.language_spanish),
+)
+
+@Composable
+private fun LanguageRow(lang: AppLanguage, subtitle: String, selected: Boolean, colors: AppColors, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(if (selected) colors.primary.copy(alpha = 0.14f) else colors.background.copy(alpha = 0.35f), shape)
+            .border(1.dp, if (selected) colors.primary.copy(alpha = 0.55f) else colors.subtitle.copy(alpha = 0.10f), shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier         = Modifier.size(36.dp).background(colors.surface, androidx.compose.foundation.shape.CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { Text(lang.flag, fontSize = 20.sp) }
+        Spacer(Modifier.size(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(lang.nativeName, color = colors.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge)
+            // Name in the current UI language, hidden when it's the same word
+            if (!subtitle.equals(lang.nativeName, ignoreCase = true)) {
+                Text(subtitle, color = colors.subtitle.copy(alpha = 0.75f), style = MaterialTheme.typography.labelSmall)
+            }
+        }
+        Box(
+            modifier = Modifier
+                .size(22.dp)
+                .border(2.dp, if (selected) colors.primary else colors.subtitle.copy(alpha = 0.35f), androidx.compose.foundation.shape.CircleShape)
+                .padding(4.dp)
+                .background(if (selected) colors.primary else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.foundation.shape.CircleShape),
+        )
     }
 }

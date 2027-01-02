@@ -28,4 +28,7 @@ object UserPrefsKeys {
     val GUIDANCE_MODE           = stringPreferencesKey("guidance_mode")
     // When we last asked Google Play to show the rating sheet (epoch millis)
     val REVIEW_ASKED_AT         = longPreferencesKey("review_asked_at")
+    // Last pulse sensor / watch, reconnected automatically on the breathing screen
+    val HR_SENSOR_ADDRESS       = stringPreferencesKey("hr_sensor_address")
+    val HR_SENSOR_NAME          = stringPreferencesKey("hr_sensor_name")
 }

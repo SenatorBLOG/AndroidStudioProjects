@@ -217,7 +217,7 @@ fun BreatheScreen(
                 )
             }
 
-            item(key = "heart_rate") { HeartRateSensorRow(colors = colors, modifier = Modifier.padding(top = 14.dp)) }
+            item(key = "heart_rate") { HeartRateSensorRow(colors = colors, modifier = Modifier.padding(top = 14.dp).padding(horizontal = 20.dp)) }
 
             item(key = "ambient") { AmbientSoundRow(colors = colors, modifier = Modifier.padding(top = 14.dp)) }
 

@@ -22,6 +22,42 @@ internal fun translate(english: String, language: String, vararg args: Any): Str
 internal class Translation(val ru: String, val es: String)
 
 internal val TRANSLATIONS: Map<String, Translation> = mapOf(
+    "Watch connected" to
+        Translation("Часы подключены", "Reloj conectado"),
+    "bpm" to
+        Translation("уд/мин", "lpm"),
+    "Watch" to
+        Translation("Часы", "Reloj"),
+    "Live" to
+        Translation("Живой", "En vivo"),
+    "now" to
+        Translation("только что", "ahora"),
+    "Connect your watch" to
+        Translation("Подключите часы", "Conecta tu reloj"),
+    "See your pulse while you breathe: Garmin, Xiaomi, Amazfit, Huawei or a chest strap" to
+        Translation("Пульс прямо во время дыхания: Garmin, Xiaomi, Amazfit, Huawei или нагрудный датчик", "Tu pulso mientras respiras: Garmin, Xiaomi, Amazfit, Huawei o una banda de pecho"),
+    "This phone has no Bluetooth LE." to
+        Translation("В этом телефоне нет Bluetooth LE.", "Este teléfono no tiene Bluetooth LE."),
+    "Last pulse from your watch app: %1\$s bpm" to
+        Translation("Последний пульс из приложения часов: %1\$s уд/мин", "Último pulso de la app del reloj: %1\$s lpm"),
+    "How to turn on pulse broadcast" to
+        Translation("Как включить трансляцию пульса", "Cómo activar la transmisión del pulso"),
+    "Also keep your watch app syncing to Health Connect: then Breathe shows your pulse even without broadcast." to
+        Translation("Включите в приложении часов синхронизацию с Health Connect: тогда Breathe покажет пульс даже без трансляции.", "Activa también la sincronización de la app del reloj con Health Connect: así Breathe muestra tu pulso incluso sin transmisión."),
+    "Chest strap" to
+        Translation("Нагрудный датчик", "Banda de pecho"),
+    "On the watch: hold the menu button, open Settings › Health & Wellness (or Sensors & Accessories) › Wrist Heart Rate › Broadcast Heart Rate. On many models it is also in the controls menu. Then tap Find a sensor." to
+        Translation("На часах: зажмите кнопку меню, откройте Настройки › Здоровье и самочувствие (или Датчики и аксессуары) › Пульс на запястье › Трансляция пульса. На многих моделях это есть и в меню управления. Затем нажмите «Найти датчик».", "En el reloj: mantén pulsado el botón de menú, abre Configuración › Salud y bienestar (o Sensores y accesorios) › Frecuencia cardiaca en la muñeca › Transmitir frecuencia cardiaca. En muchos modelos también está en el menú de controles. Luego toca «Buscar sensor»."),
+    "Smart Band 7 and newer, Redmi Watch: on the band open Settings › Heart rate broadcast, or in Mi Fitness open your device › Heart rate broadcast. Then tap Find a sensor." to
+        Translation("Smart Band 7 и новее, Redmi Watch: на браслете откройте Настройки › Трансляция пульса, или в Mi Fitness откройте устройство › Трансляция пульса. Затем нажмите «Найти датчик».", "Smart Band 7 y posteriores, Redmi Watch: en la pulsera abre Ajustes › Transmisión de frecuencia cardiaca, o en Mi Fitness abre tu dispositivo › Transmisión de frecuencia cardiaca. Luego toca «Buscar sensor»."),
+    "In the Zepp app open Profile › your watch › Heart rate sharing (Discoverable) and turn it on. Some models share only during a workout." to
+        Translation("В приложении Zepp откройте Профиль › ваши часы › Передача пульса (Обнаружение) и включите. Некоторые модели передают пульс только во время тренировки.", "En la app Zepp abre Perfil › tu reloj › Compartir frecuencia cardiaca (Detectable) y actívalo. Algunos modelos solo lo comparten durante un entrenamiento."),
+    "In the Huawei Health app open your watch › Heart rate sharing and turn it on (Watch GT, Watch Fit and newer)." to
+        Translation("В приложении Huawei Health откройте часы › Передача данных о пульсе и включите (Watch GT, Watch Fit и новее).", "En la app Huawei Health abre tu reloj › Compartir frecuencia cardiaca y actívalo (Watch GT, Watch Fit y posteriores)."),
+    "Polar, Wahoo, Garmin HRM and others: put it on with a little moisture on the pads and tap Find a sensor." to
+        Translation("Polar, Wahoo, Garmin HRM и другие: наденьте, слегка смочив электроды, и нажмите «Найти датчик».", "Polar, Wahoo, Garmin HRM y otras: póntela con los electrodos un poco húmedos y toca «Buscar sensor»."),
+    "Apple Watch works only with an iPhone. Breathe for iPhone will read your pulse from Apple Health and show it here too." to
+        Translation("Apple Watch работает только с iPhone. Breathe для iPhone будет брать пульс из Apple Health и показывать его и здесь.", "El Apple Watch solo funciona con iPhone. Breathe para iPhone leerá tu pulso de Apple Health y también lo mostrará aquí."),
     "AI COACH" to
         Translation("AI-ТРЕНЕР", "COACH DE IA"),
     "%1\$s left today" to

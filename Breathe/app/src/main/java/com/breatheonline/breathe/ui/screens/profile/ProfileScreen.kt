@@ -2,6 +2,10 @@ package com.breatheonline.breathe.ui.screens.profile
 
 import com.composables.icons.lucide.Instagram
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Watch
+import com.composables.icons.lucide.ChevronRight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.Context
 import androidx.compose.ui.res.stringResource
@@ -473,6 +477,16 @@ private fun ReminderTimePickerDialog(
 
 // ── Quick-nav section ─────────────────────────────────────────────────────────
 
+// Each tile has its own colour so the grid doesn't read as one block of the theme colour
+private val TileGold    = Color(0xFFF5B942)
+private val TileCyan    = Color(0xFF38BDF8)
+private val TileViolet  = Color(0xFFA78BFA)
+private val TileAmber   = Color(0xFFFBBF24)
+private val TileTeal    = Color(0xFF2DD4BF)
+private val TilePink    = Color(0xFFF472B6)
+private val TileOrange  = Color(0xFFFB923C)
+private val TileGreen   = Color(0xFF4ADE80)
+
 @Composable
 private fun QuickNavSection(
     colors: AppColors,
@@ -490,119 +504,35 @@ private fun QuickNavSection(
             color         = colors.subtitle,
             letterSpacing = 1.sp,
         )
-        NavCard(
-            icon     = LucideAppIcons.Sparkles,
-            title    = tr("Premium"),
-            subtitle = if (isPremium) tr("Active") else tr("Unlimited AI coach, sleep stories and diary insights"),
-            colors   = colors,
-            modifier = Modifier.fillMaxWidth(),
-            onClick  = { navController.navigate(Route.PREMIUM) },
+        WatchCard(colors)
+        WideCard(LucideAppIcons.Sparkles, tr("Premium"), if (isPremium) tr("Active") else tr("Unlimited AI coach, sleep stories and diary insights"), TileGold, colors) { navController.navigate(Route.PREMIUM) }
+        TileRow(
+            { NavCard(LucideAppIcons.Globe, stringResource(R.string.profile_community_title), stringResource(R.string.profile_community_subtitle), TileCyan, colors, it) { navController.navigate(Route.GLOBE) } },
+            { NavCard(LucideAppIcons.NotebookPen, stringResource(R.string.profile_journal_title), stringResource(R.string.profile_journal_subtitle), TileViolet, colors, it) { navController.navigate(Route.JOURNAL) } },
         )
-        Row(
-            modifier              = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            NavCard(
-                icon     = LucideAppIcons.Globe,
-                title    = stringResource(R.string.profile_community_title),
-                subtitle = stringResource(R.string.profile_community_subtitle),
-                colors   = colors,
-                modifier = Modifier.weight(1f),
-                onClick  = { navController.navigate(Route.GLOBE) },
-            )
-            NavCard(
-                icon     = LucideAppIcons.NotebookPen,
-                title    = stringResource(R.string.profile_journal_title),
-                subtitle = stringResource(R.string.profile_journal_subtitle),
-                colors   = colors,
-                modifier = Modifier.weight(1f),
-                onClick  = { navController.navigate(Route.JOURNAL) },
-            )
-        }
-        Row(
-            modifier              = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            NavCard(
-                icon     = LucideAppIcons.Trophy,
-                title    = stringResource(R.string.profile_achievements_title),
-                subtitle = stringResource(R.string.profile_achievements_subtitle),
-                colors   = colors,
-                modifier = Modifier.weight(1f),
-                onClick  = { navController.navigate(Route.ACHIEVEMENTS) },
-            )
-            NavCard(
-                icon     = LucideAppIcons.CircleHelp,
-                title    = stringResource(R.string.profile_help_faq_title),
-                subtitle = stringResource(R.string.profile_help_faq_subtitle),
-                colors   = colors,
-                modifier = Modifier.weight(1f),
-                onClick  = { navController.navigate(Route.FAQ) },
-            )
-        }
-        Row(
-            modifier              = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            NavCard(
-                icon     = LucideAppIcons.Music4,
-                title    = stringResource(R.string.profile_music_title),
-                subtitle = stringResource(R.string.profile_music_subtitle),
-                colors   = colors,
-                modifier = Modifier.weight(1f),
-                onClick  = { navController.navigate(Route.MUSIC) },
-            )
-            NavCard(
-                icon     = LucideAppIcons.Trophy,
-                title    = stringResource(R.string.leaderboard_title),
-                subtitle = stringResource(R.string.leaderboard_subtitle),
-                colors   = colors,
-                modifier = Modifier.weight(1f),
-                onClick  = { navController.navigate(Route.LEADERBOARD) },
-            )
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .background(
-                    brush = Brush.horizontalGradient(
-                        colors = listOf(
-                            colors.primary.copy(alpha = 0.18f),
-                            colors.primary.copy(alpha = 0.08f),
-                        )
-                    )
-                )
-                .border(1.dp, colors.primary.copy(alpha = 0.22f), RoundedCornerShape(18.dp))
-                .clickable(onClick = onChallengesClick)
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-        ) {
-            Row(
-                verticalAlignment     = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier              = Modifier.fillMaxWidth(),
-            ) {
-                Column {
-                    Text(stringResource(R.string.profile_challenges_title), color = colors.title, style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(R.string.profile_challenges_subtitle), color = colors.subtitle.copy(alpha = 0.80f), style = MaterialTheme.typography.labelSmall)
-                }
-                Icon(
-                    imageVector = LucideAppIcons.Trophy,
-                    contentDescription = null,
-                    tint = colors.primary,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-        }
+        TileRow(
+            { NavCard(LucideAppIcons.Trophy, stringResource(R.string.profile_achievements_title), stringResource(R.string.profile_achievements_subtitle), TileAmber, colors, it) { navController.navigate(Route.ACHIEVEMENTS) } },
+            { NavCard(LucideAppIcons.CircleHelp, stringResource(R.string.profile_help_faq_title), stringResource(R.string.profile_help_faq_subtitle), TileTeal, colors, it) { navController.navigate(Route.FAQ) } },
+        )
+        TileRow(
+            { NavCard(LucideAppIcons.Music4, stringResource(R.string.profile_music_title), stringResource(R.string.profile_music_subtitle), TilePink, colors, it) { navController.navigate(Route.MUSIC) } },
+            { NavCard(LucideAppIcons.Trophy, stringResource(R.string.leaderboard_title), stringResource(R.string.leaderboard_subtitle), TileOrange, colors, it) { navController.navigate(Route.LEADERBOARD) } },
+        )
+        WideCard(LucideAppIcons.Trophy, stringResource(R.string.profile_challenges_title), stringResource(R.string.profile_challenges_subtitle), TileGreen, colors, onChallengesClick)
         val context = androidx.compose.ui.platform.LocalContext.current
-        NavCard(
-            icon     = Lucide.Instagram,
-            title    = stringResource(R.string.instagram_title),
-            subtitle = com.breatheonline.breathe.ui.components.INSTAGRAM_HANDLE + " · " + stringResource(R.string.instagram_subtitle),
-            colors   = colors,
-            modifier = Modifier.fillMaxWidth(),
-            onClick  = { com.breatheonline.breathe.ui.components.openInstagram(context, "profile") },
-        )
+        InstagramCard(colors) { com.breatheonline.breathe.ui.components.openInstagram(context, "profile") }
+    }
+}
+
+/** Two tiles side by side, always the same height whatever their text. */
+@Composable
+private fun TileRow(left: @Composable (Modifier) -> Unit, right: @Composable (Modifier) -> Unit) {
+    Row(
+        modifier              = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        left(Modifier.weight(1f).fillMaxHeight())
+        right(Modifier.weight(1f).fillMaxHeight())
     }
 }
 
@@ -611,26 +541,125 @@ private fun NavCard(
     icon:     ImageVector,
     title:    String,
     subtitle: String,
-    colors: AppColors,
+    accent:   Color,
+    colors:   AppColors,
     modifier: Modifier = Modifier,
     onClick:  () -> Unit,
 ) {
+    val shape = RoundedCornerShape(20.dp)
     Column(
         modifier = modifier
-            .background(colors.surface, RoundedCornerShape(20.dp))
-            .border(1.dp, colors.subtitle.copy(alpha = 0.08f), RoundedCornerShape(20.dp))
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.16f), colors.surface, colors.surface)))
+            .border(1.dp, accent.copy(alpha = 0.22f), shape)
             .clickable(onClick = onClick)
             .padding(16.dp),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = title,
-            tint = colors.primary,
-            modifier = Modifier.size(26.dp),
-        )
-        Spacer(Modifier.height(8.dp))
+        Box(
+            modifier         = Modifier.size(40.dp).background(accent.copy(alpha = 0.18f), RoundedCornerShape(12.dp)),
+            contentAlignment = Alignment.Center,
+        ) { Icon(imageVector = icon, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp)) }
+        Spacer(Modifier.height(10.dp))
         Text(title,    color = colors.title,                        fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
         Text(subtitle, color = colors.subtitle.copy(alpha = 0.72f), style = MaterialTheme.typography.labelSmall)
+    }
+}
+
+/** Full-width tile: icon on the left, text beside it, so it isn't a tall empty box. */
+@Composable
+private fun WideCard(icon: ImageVector, title: String, subtitle: String, accent: Color, colors: AppColors, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.18f), colors.surface)))
+            .border(1.dp, accent.copy(alpha = 0.25f), shape)
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+    ) {
+        Box(Modifier.size(44.dp).background(accent.copy(alpha = 0.18f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, color = colors.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge)
+            Text(subtitle, color = colors.subtitle, style = MaterialTheme.typography.labelSmall)
+        }
+        Icon(Lucide.ChevronRight, contentDescription = null, tint = colors.subtitle, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** Watch status with a beating heart; opens the pulse sheet (search + per-brand instructions). */
+@Composable
+private fun WatchCard(colors: AppColors, viewModel: com.breatheonline.breathe.viewmodel.HeartRateViewModel = androidx.hilt.navigation.compose.hiltViewModel()) {
+    val state by viewModel.state.collectAsState()
+    val watch by viewModel.watchPulse.collectAsState()
+    var open by remember { mutableStateOf(false) }
+    val live = state.status == com.breatheonline.breathe.data.ble.SensorStatus.CONNECTED && state.bpm != null
+    val red = com.breatheonline.breathe.ui.components.PulseRed
+    val shape = RoundedCornerShape(20.dp)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Brush.horizontalGradient(listOf(red.copy(alpha = 0.22f), Color(0xFF7C3AED).copy(alpha = 0.14f), colors.surface)))
+            .border(1.dp, red.copy(alpha = 0.30f), shape)
+            .clickable { open = true }
+            .padding(16.dp),
+    ) {
+        Box(Modifier.size(44.dp).background(red.copy(alpha = 0.18f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+            Icon(Lucide.Watch, contentDescription = null, tint = red, modifier = Modifier.size(24.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = when {
+                    live          -> tr("Watch connected")
+                    watch != null -> watch!!.brand ?: tr("Watch")
+                    else          -> tr("Connect your watch")
+                },
+                color = colors.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                text = when {
+                    live          -> tr("Live pulse") + " · " + tr("%1\$s bpm", state.bpm!!)
+                    watch != null -> tr("Last pulse from your watch app: %1\$s bpm", watch!!.bpm)
+                    else          -> tr("See your pulse while you breathe: Garmin, Xiaomi, Amazfit, Huawei or a chest strap")
+                },
+                color = colors.subtitle, style = MaterialTheme.typography.labelSmall,
+            )
+        }
+        Icon(Lucide.ChevronRight, contentDescription = null, tint = colors.subtitle, modifier = Modifier.size(18.dp))
+    }
+    if (open) com.breatheonline.breathe.ui.components.PulseSheet(colors, viewModel) { open = false }
+}
+
+/** Instagram in its own colours, so it stands out from the app tiles. */
+@Composable
+private fun InstagramCard(colors: AppColors, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    val ig = listOf(Color(0xFFFEDA75), Color(0xFFFA7E1E), Color(0xFFD62976), Color(0xFF962FBF), Color(0xFF4F5BD5))
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Brush.horizontalGradient(listOf(Color(0xFFD62976).copy(alpha = 0.20f), Color(0xFF4F5BD5).copy(alpha = 0.14f), colors.surface)))
+            .border(1.dp, Color(0xFFD62976).copy(alpha = 0.30f), shape)
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+    ) {
+        Box(Modifier.size(44.dp).background(Brush.linearGradient(ig), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+            Icon(Lucide.Instagram, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.instagram_title), color = colors.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge)
+            Text(com.breatheonline.breathe.ui.components.INSTAGRAM_HANDLE + " · " + stringResource(R.string.instagram_subtitle), color = colors.subtitle, style = MaterialTheme.typography.labelSmall)
+        }
     }
 }
 
