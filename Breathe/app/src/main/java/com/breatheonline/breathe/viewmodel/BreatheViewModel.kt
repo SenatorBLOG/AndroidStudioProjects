@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.breatheonline.breathe.R
 import com.breatheonline.breathe.data.repository.MeditationRepository
+import com.breatheonline.breathe.review.ReviewPolicy
 import com.breatheonline.breathe.utils.SessionCalculations
 import com.breatheonline.breathe.utils.UserPrefsKeys
 import com.breatheonline.breathe.utils.userPrefs
@@ -99,6 +100,8 @@ data class BreatheState(
     val heartRateChange:   HeartRateChange? = null,
     // Achievements the server unlocked for the session just finished
     val unlockedAchievements: List<String> = emptyList(),
+    // True once: the screen should show Google Play's rating sheet
+    val askForReview:      Boolean      = false,
 )
 
 // ── ViewModel — orchestrates state; delegates business logic to controllers ────
@@ -215,8 +218,22 @@ class BreatheViewModel @Inject constructor(
                 feedback       = feedback,
             )
             _state.update { it.copy(unlockedAchievements = unlocked.mapNotNull { a -> a.title }) }
+            maybeAskForReview(feedback)
         }
     }
+
+    /** After a good session (the 3rd or later), ask once for a Play rating; then not again for 90 days. */
+    private suspend fun maybeAskForReview(feedback: SessionFeedback?) {
+        val now = System.currentTimeMillis()
+        val lastAsked = context.userPrefs.data.first()[UserPrefsKeys.REVIEW_ASKED_AT]
+        val count = meditationRepo.getSessionsOnce().size
+        if (!ReviewPolicy.shouldAsk(count, feedback?.moodBefore, feedback?.moodAfter, lastAsked, now)) return
+        context.userPrefs.edit { it[UserPrefsKeys.REVIEW_ASKED_AT] = now }
+        _state.update { it.copy(askForReview = true) }
+    }
+
+    /** The screen has shown (or tried to show) the rating sheet. */
+    fun reviewHandled() = _state.update { it.copy(askForReview = false) }
 
     // ── Pattern editor (only when IDLE) ───────────────────────────────────────
 

@@ -77,6 +77,9 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.breatheonline.breathe.R
+import com.breatheonline.breathe.review.InAppReview
+import com.breatheonline.breathe.utils.findActivity
+import androidx.compose.ui.platform.LocalContext
 import com.breatheonline.breathe.ui.components.AtmosphericBackground
 import com.breatheonline.breathe.ui.components.GlowButton
 import com.breatheonline.breathe.ui.components.SessionFeedbackModal
@@ -114,6 +117,14 @@ fun BreatheScreen(
 
     BackHandler(enabled = isRunning && !state.isCompleted) { showExitDialog = true }
     BackHandler(enabled = state.showFeedbackModal) { viewModel.skipFeedback() }
+
+    // Google Play rating sheet after a good session (ViewModel decides when)
+    val activity = LocalContext.current.findActivity()
+    LaunchedEffect(state.askForReview) {
+        if (!state.askForReview) return@LaunchedEffect
+        activity?.let { InAppReview.launch(it) }
+        viewModel.reviewHandled()
+    }
 
     // ── Circle scale animation ────────────────────────────────────────────────
     val circleScale = remember { Animatable(0.92f) }

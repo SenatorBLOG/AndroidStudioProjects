@@ -170,6 +170,8 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     // Premium: one-time purchase through Google Play
     implementation("com.android.billingclient:billing-ktx:8.0.0")
+    // Google Play in-app rating sheet
+    implementation("com.google.android.play:review-ktx:2.0.2")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
 
     // ── OkHttp3 (single BOM, removes the duplicate declaration) ──────────────

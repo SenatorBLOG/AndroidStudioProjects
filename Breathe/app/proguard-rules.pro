@@ -106,3 +106,6 @@
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
 }
+
+# Play In-App Review (review-ktx) references a compile-time-only annotation from play-services-basement
+-dontwarn com.google.android.gms.common.annotation.NoNullnessRewrite

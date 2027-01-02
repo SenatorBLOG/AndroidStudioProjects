@@ -1,8 +1,5 @@
 package com.breatheonline.breathe.ui.screens
 
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -44,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.breatheonline.breathe.utils.findActivity
 import com.breatheonline.breathe.ui.icons.LucideAppIcons
 import com.breatheonline.breathe.ui.theme.AppColors
 import com.breatheonline.breathe.utils.tr
@@ -179,10 +177,4 @@ private fun Benefit(icon: ImageVector, title: String, text: String, colors: AppC
             Text(tr(text), style = MaterialTheme.typography.bodySmall, color = colors.subtitle)
         }
     }
-}
-
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity       -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else              -> null
 }

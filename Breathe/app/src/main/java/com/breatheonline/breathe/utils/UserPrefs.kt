@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 
@@ -25,4 +26,6 @@ object UserPrefsKeys {
     val DATA_COLLECTION_ENABLED = booleanPreferencesKey("data_collection_enabled")
     val ONBOARDED               = booleanPreferencesKey("onboarded")
     val GUIDANCE_MODE           = stringPreferencesKey("guidance_mode")
+    // When we last asked Google Play to show the rating sheet (epoch millis)
+    val REVIEW_ASKED_AT         = longPreferencesKey("review_asked_at")
 }
