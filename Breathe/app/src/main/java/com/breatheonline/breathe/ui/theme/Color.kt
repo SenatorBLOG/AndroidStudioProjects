@@ -21,7 +21,7 @@ data class AppColors(
     val isLight: Boolean = false,
     // Second hue of the breathing orb gradient — pairs with [primary]
     val orbSecondary: Color = Color(0xFF818CF8),
-    // Light of the breathing orb (website CoachOrb accent); null = [primary]
+    // Glow of the breathing orb (the v1.00 colours); null = [primary]
     val orbAccent: Color? = null,
 )
 
@@ -76,7 +76,7 @@ val DefaultDarkColors = AppColors(
     glowInner     = Teal300.copy(alpha = 0.65f),
     glowBackground = Teal300.copy(alpha = 0.08f),
     orbSecondary  = Color(0xFF818CF8),   // indigo
-    orbAccent     = Color(0xFF2DD4BF),   // teal-400
+    orbAccent     = Color(0xFF5EEAD4),   // teal-300
 )
 
 // ── Ocean theme ───────────────────────────────────────────────────────────────
@@ -95,7 +95,7 @@ val OceanThemeColors = AppColors(
     glowInner     = Color(0xFF65A8FF).copy(alpha = 0.70f),
     glowBackground = Color(0xFF65A8FF).copy(alpha = 0.10f),
     orbSecondary  = Color(0xFF22D3EE),   // cyan
-    orbAccent     = Color(0xFF3A82F7),   // website night accent
+    orbAccent     = Color(0xFF65A8FF),   // v1.00 ocean glow
 )
 
 // ── Forest theme ──────────────────────────────────────────────────────────────
@@ -114,7 +114,7 @@ val ForestThemeColors = AppColors(
     glowInner     = Color(0xFF4C8B6B).copy(alpha = 0.62f),
     glowBackground = Color(0xFF4C8B6B).copy(alpha = 0.08f),
     orbSecondary  = Color(0xFF86EFAC),   // spring green
-    orbAccent     = Color(0xFF2ECC71),   // website nature accent
+    orbAccent     = Color(0xFF4CAF50),   // v1.00 forest glow
 )
 
 // ── Sunset theme ──────────────────────────────────────────────────────────────
@@ -133,7 +133,7 @@ val SunsetThemeColors = AppColors(
     glowInner     = Color(0xFFD78C6A).copy(alpha = 0.60f),
     glowBackground = Color(0xFFD78C6A).copy(alpha = 0.08f),
     orbSecondary  = Color(0xFFF472B6),   // dusk pink
-    orbAccent     = Color(0xFFE07A52),
+    orbAccent     = Color(0xFFFF5722),   // v1.00 sunset glow
 )
 
 // ── Day (light) theme ─────────────────────────────────────────────────────────
